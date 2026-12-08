@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BookFinder — Trouve tes livres en un clic</title>
+  <style>
+    :root { --primary: #2563eb; --primary-dark: #1d4ed8; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --warning: #d97706; --danger: #dc2626; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0 0 85px 0; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+    header h1 { margin: 0; font-size: 20px; color: var(--primary); }
+    .container { max-width: 720px; margin: 20px auto; padding: 0 16px; }
+    .notif-bar { background: #fef3c7; border-left: 4px solid var(--warning); padding: 12px 16px; border-radius: 8px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; }
+    .notif-bar button { width: auto; padding: 6px 10px; font-size: 12px; margin: 0; background: var(--warning); }
+    .card { background: var(--card); padding: 20px; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 16px; border: 1px solid var(--border); }
+    h2, h3 { margin-top: 0; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; color: var(--muted); }
+    input, select, textarea, button { width: 100%; padding: 11px 12px; margin-top: 6px; border-radius: 8px; border: 1px solid var(--border); font-size: 15px; font-family: inherit; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    button { background: var(--primary); color: white; border: none; font-weight: 600; cursor: pointer; }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    button.danger { background: var(--danger); }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .mic-btn { width: 48px; flex-shrink: 0; background: #e0e7ff; color: var(--primary); font-size: 18px; }
+    .mic-btn.recording { background: var(--danger); color: white; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 20; }
+    nav button { background: none; color: var(--muted); border: none; margin: 0; padding: 6px; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; border-radius: 8px; }
+    nav button.active { color: var(--primary); background: #eff6ff; }
+    .book-card { display: flex; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; align-items: center; cursor: pointer; background: #fff; }
+    .book-card:hover { border-color: var(--primary); }
+    .book-thumb { width: 52px; height: 72px; border-radius: 6px; object-fit: cover; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-top: 4px; }
+    .badge-loc { background: #dcfce7; color: #166534; }
+    .badge-read { background: #dbeafe; color: #1e40af; }
+    .badge-loan { background: #fef3c7; color: #92400e; }
+    .badge-gone { background: #f1f5f9; color: #475569; }
+    .progress { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--primary); }
+    .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-content { background: white; border-radius: 14px; max-width: 480px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div id="authScreen" class="container" style="margin-top: 60px;">
+  <div class="card">
+    <h1 style="text-align:center; color:var(--primary);">📚 BookFinder</h1>
+    <p style="text-align:center; color:var(--muted);">Retrouve l'emplacement exact de chaque livre de ta bibliothèque en un clic.</p>
+    <label>Adresse e-mail</label>
+    <input type="email" id="authEmail" placeholder="exemple@mail.com">
+    <label>Mot de passe</label>
+    <input type="password" id="authPass" placeholder="••••••••">
+    <button onclick="loginOrRegister()">Se connecter / Créer mon compte</button>
+    <p style="font-size:12px; color:var(--muted); text-align:center; margin-top:12px;">Si le compte n'existe pas encore, il sera créé automatiquement sur cet appareil.</p>
+  </div>
+</div>
+
+<div id="appScreen" class="hidden">
+  <header>
+    <h1>📚 BookFinder</h1>
+    <span id="userBadge" style="font-size:13px; color:var(--muted);"></span>
+  </header>
+
+  <div class="container">
+    <div id="notificationsArea"></div>
+
+    <section id="tab-collection">
+      <div class="card">
+        <input type="text" id="searchInput" placeholder="🔍 Chercher un titre (ex: Le Voleur d'art), un auteur, un lieu..." oninput="renderCollection()">
+      </div>
+      <div id="collectionList"></div>
+    </section>
+
+    <section id="tab-add" class="hidden">
+      <div class="card">
+        <h2>➕ Ajouter un livre</h2>
+        <label>Titre du livre *</label>
+        <div class="row">
+          <input type="text" id="bookTitle" placeholder="Ex: Le Voleur d'art">
+          <button type="button" class="mic-btn" onclick="dictate('bookTitle', this)">🎤</button>
+        </div>
+        <label>Auteur (facultatif)</label>
+        <div class="row">
+          <input type="text" id="bookAuthor" placeholder="Ex: Michael Finkel">
+          <button type="button" class="mic-btn" onclick="dictate('bookAuthor', this)">🎤</button>
+        </div>
+        <label>Éditeur (facultatif)</label>
+        <input type="text" id="bookPublisher" placeholder="Ex: Marchialy">
+        <label>Photo du livre (facultatif)</label>
+        <input type="file" id="bookPhoto" accept="image/*" capture="environment">
+        <label>Bibliothèque *</label>
+        <select id="bookLibSelect" onchange="updateShelfOptions()"></select>
+        <label>Rangement / Étagère *</label>
+        <select id="bookShelfSelect"></select>
+        <button onclick="addBook()" style="margin-top:16px;">Enregistrer le livre</button>
+      </div>
+    </section>
+
+    <section id="tab-libraries" class="hidden">
+      <div class="card">
+        <h2>🗄️ Créer une bibliothèque</h2>
+        <label>Nom de la bibliothèque *</label>
+        <input type="text" id="libName" placeholder="Ex: Bibliothèque Salon, Étagère Chambre...">
+        <div class="row">
+          <div style="flex:1"><label>Nombre de rangements</label><input type="number" id="libShelves" value="4" min="1" max="30"></div>
+          <div style="flex:1"><label>Livres max / rangement</label><input type="number" id="libCapacity" value="25" min="1" max="200"></div>
+        </div>
+        <button onclick="addLibrary()" style="margin-top:14px;">Ajouter cette bibliothèque</button>
+      </div>
+      <div id="librariesList"></div>
+    </section>
+
+    <section id="tab-loans" class="hidden">
+      <div class="card">
+        <h2>🤝 Livres prêtés</h2>
+        <div id="loansList"></div>
+      </div>
+    </section>
+
+    <section id="tab-discover" class="hidden">
+      <div class="card">
+        <h2>✨ Idées & Suggestions de lecture</h2>
+        <label>Type de recherche</label>
+        <select id="recoType">
+          <option value="subject:">Par catégorie / genre (ex: Roman, Thriller, Histoire)</option>
+          <option value="inauthor:">Par auteur que j'aime</option>
+          <option value="intitle:">Livre similaire à un titre lu</option>
+        </select>
+        <label>Ta recherche</label>
+        <input type="text" id="recoQuery" placeholder="Ex: Roman, Stephen King, Le Voleur d'art...">
+        <button onclick="searchRecommendations()" style="margin-top:12px;">Trouver des idées</button>
+      </div>
+      <div id="recoResults"></div>
+    </section>
+
+    <section id="tab-profile" class="hidden">
+      <div class="card">
+        <h2>👤 Mon Profil</h2>
+        <p><strong>Compte :</strong> <span id="profileEmail"></span></p>
+        <label>Ma biographie</label>
+        <textarea id="profileBio" rows="3" placeholder="Parle de tes goûts littéraires..."></textarea>
+        <label>Mes 5 livres préférés</label>
+        <input type="text" id="fav1" placeholder="1. Livre préféré #1">
+        <input type="text" id="fav2" placeholder="2. Livre préféré #2">
+        <input type="text" id="fav3" placeholder="3. Livre préféré #3">
+        <input type="text" id="fav4" placeholder="4. Livre préféré #4">
+        <input type="text" id="fav5" placeholder="5. Livre préféré #5">
+        <button onclick="saveProfile()" style="margin-top:14px;">Enregistrer mon profil</button>
+        <button onclick="logout()" class="secondary" style="margin-top:10px;">Se déconnecter</button>
+      </div>
+    </section>
+  </div>
+
+  <nav>
+    <button class="active" onclick="switchTab('collection', this)"><span>🔍</span>Collection</button>
+    <button onclick="switchTab('add', this)"><span>➕</span>Ajouter</button>
+    <button onclick="switchTab('libraries', this)"><span>🗄️</span>Meubles</button>
+    <button onclick="switchTab('loans', this)"><span>🤝</span>Prêts</button>
+    <button onclick="switchTab('discover', this)"><span>✨</span>Idées</button>
+    <button onclick="switchTab('profile', this)"><span>👤</span>Profil</button>
+  </nav>
+</div>
+
+<div id="bookModal" class="modal hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal-content" id="modalBody"></div>
+</div>
+
+<script>
