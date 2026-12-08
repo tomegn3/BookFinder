@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Où est mon livre ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1e8;--cd:#fdfaf5;--fg:#2a2420;--mu:#6f655b;--pr:#7a2e39;--pf:#fff;--bd:#e0d6c8;--ok:#2d6a4f;--wn:#a5531c;--sh:#d9c9b0;--hf:'Fraunces',Georgia,serif;--bf:'Manrope',system-ui,sans-serif}
+[data-t=foret]{--bg:#eff4f0;--cd:#f8fbf8;--fg:#16261f;--mu:#55675d;--pr:#285c4a;--bd:#d3e0d6;--sh:#b9cfc0}
+[data-t=terra]{--bg:#f8f0e8;--cd:#fdf9f4;--fg:#2b1f18;--mu:#75645a;--pr:#9b4b31;--bd:#e5d6c8;--sh:#dcc3ad}
+[data-t=nuit]{--bg:#15171d;--cd:#1e2128;--fg:#ece7dc;--mu:#a9a498;--pr:#d8b263;--pf:#15171d;--bd:#30343d;--ok:#6fcf97;--wn:#f2a65a;--sh:#3a3f4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--bf);padding-bottom:92px}
+h1,h2,h3{font-family:var(--hf);margin:0}h1{font-size:1.9rem;line-height:1.1;margin:4px 0 8px}h2{margin:22px 0 10px}
+main{max-width:760px;margin:0 auto;padding:20px 16px}
+.mu{color:var(--mu);font-size:13.5px}
+.cd{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0}.cd.warn{border-color:var(--wn)}.cd.it{padding:12px}
+label:not(.btn){display:block;font-size:12px;font-weight:700;color:var(--mu);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;font-size:16px}
+input.big{padding:15px;background:var(--cd)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border:0;border-radius:12px;background:var(--pr);color:var(--pf);font:700 14px var(--bf);cursor:pointer;margin-top:12px}
+.btn.g{background:var(--cd);color:var(--fg);border:1px solid var(--bd);margin-top:8px}
+.lk{background:none;border:0;color:var(--pr);font:700 13px var(--bf);padding:6px 8px 6px 0;cursor:pointer}
+.row{display:flex;gap:8px;align-items:center}.row>div{flex:1}.row.w{flex-wrap:wrap}
+.mic{margin:0;width:48px;flex:none}.mic.rec{background:var(--wn);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid var(--bd);background:var(--cd);color:var(--mu);border-radius:99px;padding:7px 12px;font:600 13px var(--bf);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip.on{border-color:var(--pr);color:var(--pr)}
+.bar{display:flex;gap:6px}.bar select{flex:1;padding:9px}.bar .btn{margin:0;padding:9px 12px}
+.it{display:flex;gap:12px;align-items:center;cursor:pointer}.ib{flex:1;min-width:0}
+.cv{position:relative;width:56px;height:80px;border-radius:8px;overflow:hidden;color:#fff;font:600 10px/1.15 var(--hf);padding:5px;flex:none;box-shadow:0 2px 6px #0003}
+.cv.big{width:100%;height:auto;aspect-ratio:2/3;font-size:12px}.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px}@media(min-width:600px){.grid{grid-template-columns:repeat(5,1fr)}}
+.gi{cursor:pointer;font-size:13px;line-height:1.25}.gi b{display:block;margin-top:6px}
+.bd{display:inline-block;color:#fff;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700}
+.pl{color:var(--pr);font-weight:700;font-size:13px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.stats .cd{text-align:center;margin:4px 0;padding:12px;font-size:12px;color:var(--mu)}.stats b{display:block;font:700 1.5rem var(--hf);color:var(--fg)}
+.rw{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--bd);cursor:pointer}
+.sh{border-top:1px solid var(--bd);padding:10px 0}
+.sp{display:flex;align-items:flex-end;gap:2px;height:50px;margin-top:6px;padding:0 4px;border-bottom:6px solid var(--sh)}.sp i{flex:1;max-width:14px;border-radius:2px 2px 0 0;cursor:pointer}
+.star{font-size:22px;color:var(--bd);cursor:pointer}.star.on{color:#e0a526}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.md{display:none;position:fixed;inset:0;background:#0008;align-items:flex-end;justify-content:center;z-index:50}.md.open{display:flex}
+.mc{background:var(--cd);border-radius:18px 18px 0 0;padding:18px;width:100%;max-width:560px;max-height:88vh;overflow:auto}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--cd);border-top:1px solid var(--bd);display:flex;padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav button{flex:1;background:none;border:0;color:var(--mu);font:600 10px var(--bf);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0}
+nav b{font-size:18px}nav .on{color:var(--pr)}
+</style></head>
+<body>
+<main id="app"></main>
+<div id="md" class="md" onclick="if(event.target===this)closeM()"></div>
+<nav id="nav"></nav>
+<script>
+const K={
+book:{l:'Livres',cr:'Auteur',pu:'Éditeur',co:'Collection',ic:'📖',g:['Roman','Policier','Science-fiction','Fantasy','Biographie','Histoire','Essai','BD et manga','Jeunesse','Poésie','Cuisine','Sciences','Art','Voyage','Autre']},
+dvd:{l:'DVD',cr:'Réalisateur',pu:'Studio',co:'Série',ic:'🎬',g:['Action','Comédie','Drame','Thriller','Science-fiction','Horreur','Animation','Documentaire','Série','Jeunesse','Autre']},
+music:{l:'Musique',cr:'Artiste',pu:'Label',co:'Album',ic:'💿',g:['Rock','Pop','Jazz','Classique','Électro','Hip-hop','Chanson','Reggae','Metal','Variété','Autre']},
+game:{l:'Jeux',cr:'Studio',pu:'Éditeur',co:'Série',ic:'🎮',g:['Action','Aventure','RPG','Sport','Course','Stratégie','Simulation','Plateforme','Puzzle','Familial','Autre']}};
+const ST={in:['Rangé','var(--ok)'],reading:['En lecture','var(--wn)'],lent:['Prêté','var(--wn)'],given:['Donné','var(--mu)'],sold:['Vendu','var(--mu)']};
+const EV={add:'ajouté',reading:'sorti pour lecture',lent:'prêté',given:'donné',sold:'vendu',back:'remis en place',move:'déplacé',edit:'modifié'};
+const PAL=['#2744d8','#1b7a4b','#b4541a','#7a3b8c','#0f6b74','#8c2f4a','#6b4a1f','#33415c','#c9a227'];
+const TABS=[['home','🔍','Accueil'],['col','📚','Collection'],['add','➕','Ajouter'],['rg','🗄️','Rangements'],['wi','⭐','Envies'],['pf','👤','Profil']];
+const DEF={theme:'papier',bio:'',favs:[],fu:[],sh:[],it:[],ev:[],wi:[]};
+let S;try{S=JSON.parse(localStorage.getItem('bf3'))}catch(e){}
+S=Object.assign({},DEF,S||{});
+let tab='home',hq='',F={kind:'',status:'',sort:'title',view:'grid',q:''},edit=null,pre={},fk='book',fcov='',gres=[],_u=0;
+
+const $=id=>document.getElementById(id),M=h=>{$('app').innerHTML=h};
+const uid=()=>Date.now()*1000+(_u=(_u+1)%1000);
+const save=()=>{try{localStorage.setItem('bf3',JSON.stringify(S))}catch(e){alert("Stockage plein : retire des photos ou exporte tes données.")}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const gc=g=>{let h=0;for(const c of String(g||'?'))h=(h*31+c.charCodeAt(0))%997;return PAL[h%PAL.length]};
+const ev=(item,k,who,pl)=>S.ev.push({id:uid(),item,k,who:who||'',pl:pl||'',d:new Date().toISOString()});
+const shelfById=id=>S.sh.find(s=>s.id===id);
+const shelvesOf=fid=>S.sh.filter(s=>s.f===fid).sort((a,b)=>a.lv-b.lv);
+const onShelf=id=>S.it.filter(i=>i.status==='in'&&i.shelf===id);
+const free=s=>Math.max(0,s.cap-onShelf(s.id).length);
+const nextSlot=id=>{const t=new Set(onShelf(id).map(i=>i.slot));let n=1;while(t.has(n))n++;return n};
+const firstFree=()=>{for(const f of S.fu)for(const s of shelvesOf(f.id))if(free(s)>0)return s.id;return 0};
+const freeOr=i=>{const s=shelfById(i.shelf);return s&&free(s)>0?s.id:firstFree()};
+const lvl=s=>{const n=shelvesOf(s.f).length;return n<=1?'étagère unique':s.lv===1?'étagère du haut':s.lv===n?'étagère du bas':s.lv+'e étagère en partant du haut'};
+const placeOf=(sid,slot)=>{const s=shelfById(sid);if(!s)return 'Emplacement à définir';const f=S.fu.find(x=>x.id===s.f);return(f?f.name:'Meuble')+' · '+lvl(s)+(slot?' · place n° '+slot+' en partant de la gauche':'')};
+const stat=i=>i.status==='in'?'<div class="pl">📍 '+esc(placeOf(i.shelf,i.slot))+'</div>':'<span class="bd" style="background:'+ST[i.status][1]+'">'+ST[i.status][0]+(i.who?' · '+esc(i.who):'')+'</span>';
+const cov=(i,c)=>{const isb=String(i.isbn||'').replace(/[^0-9Xx]/g,'');const src=i.cover||(isb.length>=10?'https://covers.openlibrary.org/b/isbn/'+isb+'-M.jpg?default=false':'');
+return '<div class="cv '+(c||'')+'" style="background:'+gc(i.genre)+'"><span>'+esc(i.title)+'</span>'+(src?'<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div>'};
+const card=i=>'<div class="cd it" onclick="openItem('+i.id+')">'+cov(i)+'<div class="ib"><b>'+esc(i.title)+'</b><div class="mu">'+esc([i.author,i.publisher].filter(Boolean).join(' · ')||'—')+'</div>'+stat(i)+'</div></div>';
+const dl=(t,n,m)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m+';charset=utf-8'}));a.download=n;a.click()};
+
+function go(t){tab=t;document.documentElement.dataset.t=S.theme;
+ $('nav').innerHTML=TABS.map(x=>'<button class="'+(x[0]===t?'on':'')+'" onclick="'+(x[0]==='add'?'edit=null;pre={};':'')+'go(\''+x[0]+'\')"><b>'+x[1]+'</b>'+x[2]+'</button>').join('');
+ ({home:vHome,col:vCol,add:vAdd,rg:vRg,wi:vWi,pf:vPf})[t]();window.scrollTo(0,0)}
+
+/* ---------- Accueil ---------- */
+function vHome(){
+ if(!S.fu.length){M('<h1>Chaque objet,<br>à sa place.</h1><div class="cd"><h3>Commençons par votre rangement</h3><p class="mu">Décrivez vos meubles une seule fois (étagères et capacité). Ensuite chaque objet aura une place précise, retrouvée en une recherche.</p><button class="btn" onclick="go(\'rg\')">Créer mon premier meuble</button></div>');return}
+ M('<h1>Où est mon livre ?</h1><p class="mu">Tapez un titre : l\'appli vous dit sur quelle étagère il vous attend.</p><input id="hq" class="big" placeholder="Titre, auteur, éditeur…" value="'+esc(hq)+'" oninput="hq=this.value;homeRes()"><div id="hres"></div>');homeRes()}
+function homeRes(){const q=fold(hq.trim()),el=$('hres');
+ if(q){const r=S.it.filter(i=>fold([i.title,i.author,i.publisher,i.collection].join(' ')).includes(q));el.innerHTML=r.length?r.map(card).join(''):'<div class="cd mu">Aucun résultat pour « '+esc(hq)+' ».</div>';return}
+ const out=S.it.filter(i=>i.status!=='in'),fr=S.sh.reduce((a,s)=>a+free(s),0),n=out.length;
+ el.innerHTML=(n?'<div class="cd warn"><h3>🔔 '+n+(n>1?' objets ne sont pas à leur place':' objet n\'est pas à sa place')+'</h3>'+out.map(i=>'<div class="rw" onclick="openItem('+i.id+')"><b>'+esc(i.title)+'</b><span class="mu">'+(i.who?'chez '+esc(i.who):ST[i.status][0])+'</span></div>').join('')+'</div>':'')+
+ '<div class="stats"><div class="cd"><b>'+(S.it.length-n)+'</b>rangés</div><div class="cd"><b>'+n+'</b>sortis</div><div class="cd"><b>'+fr+'</b>places libres</div></div>'+
+ '<div class="stats">'+Object.keys(K).map(k=>'<div class="cd"><b>'+S.it.filter(i=>i.kind===k).length+'</b>'+K[k].ic+' '+K[k].l+'</div>').join('')+'</div>'}
+
+/* ---------- Collection ---------- */
+const chip=(k,l)=>'<button class="chip'+(F.kind===k?' on':'')+'" onclick="F.kind=\''+k+'\';vCol()">'+l+'</button>';
+function vCol(){
+ const so=[['title','Titre'],['author','Créateur'],['genre','Genre'],['rating','Ma note'],['recent','Ajout récent']];
+ M('<h1>Ma collection</h1><input class="big" placeholder="Titre, nom, collection…" value="'+esc(F.q)+'" oninput="F.q=this.value;colList()"><div class="chips">'+chip('','Tout')+Object.keys(K).map(k=>chip(k,K[k].ic+' '+K[k].l)).join('')+'</div>'+
+ '<div class="bar"><select onchange="F.sort=this.value;colList()">'+so.map(s=>'<option value="'+s[0]+'"'+(F.sort===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select>'+
+ '<select onchange="F.status=this.value;colList()"><option value="">Tous statuts</option>'+Object.keys(ST).map(k=>'<option value="'+k+'"'+(F.status===k?' selected':'')+'>'+ST[k][0]+'</option>').join('')+'</select>'+
+ '<button class="btn g" onclick="F.view=F.view===\'grid\'?\'list\':\'grid\';colList()">▦ ☰</button><button class="btn g" onclick="exportCsv()">⬇ CSV</button></div><p class="mu" id="cn"></p><div id="clist"></div>');colList()}
+function colRows(){const q=fold(F.q.trim());
+ const key={title:i=>fold(i.title),author:i=>fold(i.author)||'zzz',genre:i=>fold(i.genre)||'zzz',rating:i=>-(i.rating||0),recent:i=>-i.id}[F.sort];
+ return S.it.filter(i=>(!F.kind||i.kind===F.kind)&&(!F.status||i.status===F.status)&&(!q||fold([i.title,i.author,i.publisher,i.collection,i.isbn].join(' ')).includes(q))).sort((a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:0)}
+function colList(){const r=colRows();$('cn').textContent=r.length+' objet'+(r.length>1?'s':'');
+ $('clist').innerHTML=!r.length?'<div class="cd mu">Rien ici pour l\'instant.</div>':F.view==='grid'?'<div class="grid">'+r.map(i=>'<div class="gi" onclick="openItem('+i.id+')">'+cov(i,'big')+'<b>'+esc(i.title)+'</b><div class="mu">'+esc(i.author||'—')+'</div></div>').join('')+'</div>':r.map(card).join('')}
+function exportCsv(){const r=[['Titre','Type','Créateur','Éditeur','Collection','Genre','Référence','Note','Statut','Personne','Emplacement']].concat(colRows().map(i=>[i.title,K[i.kind].l,i.author,i.publisher,i.collection,i.genre,i.isbn,i.rating||'',ST[i.status][0],i.who,i.status==='in'?placeOf(i.shelf,i.slot):'']));
+ dl('\ufeff'+r.map(x=>x.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'ma-collection.csv','text/csv')}
+
+/* ---------- Ajouter / modifier ---------- */
+function shelfOpts(sel,cur){return S.fu.map(f=>{const L=shelvesOf(f.id);return L.length?'<optgroup label="'+esc(f.name)+'">'+L.map(s=>'<option value="'+s.id+'"'+(s.id===sel?' selected':'')+(free(s)<1&&s.id!==cur?' disabled':'')+'>'+lvl(s)+' · '+(free(s)<1?'plein':free(s)+' place'+(free(s)>1?'s':''))+'</option>').join('')+'</optgroup>':''}).join('')}
+function setKind(k){fk=k;const c=K[k];document.querySelectorAll('.kb').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ $('lc').textContent=c.cr;$('lp').textContent=c.pu;$('lo').textContent=c.co;$('gl').innerHTML=c.g.map(g=>'<option value="'+g+'">').join('');$('auto').style.display=k==='book'?'':'none'}
+const pv=()=>{$('pv').innerHTML=fcov?'<img src="'+esc(fcov)+'" style="height:90px;border-radius:8px;margin-top:6px" alt="">':''};
+function vAdd(){
+ if(!S.sh.length){M('<h1>Ajouter</h1><div class="cd"><p>Créez d\'abord un meuble pour savoir où ranger vos objets.</p><button class="btn" onclick="go(\'rg\')">Créer un meuble</button></div>');return}
+ const e=edit?S.it.find(i=>i.id===edit):null,v=e||{kind:pre.kind||'book',title:pre.title||'',author:pre.author||''};fk=v.kind;fcov=v.cover||'';
+ M('<h1>'+(e?'Modifier':'Ajouter un objet')+'</h1><div class="cd"><div class="chips">'+Object.keys(K).map(k=>'<button class="chip kb" data-k="'+k+'" onclick="setKind(\''+k+'\')">'+K[k].ic+' '+K[k].l+'</button>').join('')+'</div>'+
+ '<label>Titre</label><div class="row"><input id="f_t" value="'+esc(v.title)+'"><button class="btn g mic" onclick="dict(\'f_t\',this)">🎤</button></div>'+
+ '<label id="lc"></label><div class="row"><input id="f_a" value="'+esc(v.author)+'"><button class="btn g mic" onclick="dict(\'f_a\',this)">🎤</button></div>'+
+ '<label id="lp"></label><input id="f_p" value="'+esc(v.publisher)+'"><label id="lo"></label><input id="f_c" value="'+esc(v.collection)+'">'+
+ '<label>Genre</label><input id="f_g" list="gl" value="'+esc(v.genre)+'"><datalist id="gl"></datalist>'+
+ '<label>ISBN / référence (facultatif)</label><input id="f_i" value="'+esc(v.isbn)+'">'+
+ '<button id="auto" class="btn g" onclick="autofill()">✨ Compléter via Google Books</button>'+
+ '<label>Photo de couverture (facultatif)</label><input type="file" accept="image/*" onchange="photo(this)"><div id="pv"></div>'+
+ (e?'':'<label>Où le ranger ?</label><select id="f_s">'+shelfOpts(firstFree())+'</select>')+
+ '<p id="fm" class="mu"></p><button class="btn" onclick="saveItem()">'+(e?'Enregistrer':'Ranger cet objet')+'</button></div>');
+ setKind(fk);pv()}
+function dict(id,b){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert('Dictée non disponible sur ce navigateur.');return}
+ const r=new R();r.lang='fr-FR';b.classList.add('rec');r.onresult=e=>{const el=$(id);el.value=(el.value+' '+e.results[0][0].transcript).trim()};r.onend=r.onerror=()=>b.classList.remove('rec');r.start()}
+function photo(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
+ r.onload=e=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=240;c.height=Math.round(im.height*240/im.width);c.getContext('2d').drawImage(im,0,0,c.width,c.height);fcov=c.toDataURL('image/jpeg',.7);pv()};im.src=e.target.result};r.readAsDataURL(f)}
+async function autofill(){const t=$('f_t').value.trim(),a=$('f_a').value.trim(),n=$('f_i').value.replace(/[^0-9Xx]/g,'');
+ if(!t&&!a&&!n){$('fm').textContent="Renseignez le titre, l'auteur ou l'ISBN.";return}
+ $('fm').textContent='Recherche…';
+ try{const q=n.length>=10?'isbn:'+n:[t&&'intitle:'+t,a&&'inauthor:'+a].filter(Boolean).join(' ');
+  const d=await(await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=1&q='+encodeURIComponent(q))).json();
+  const v=d.items&&d.items[0]&&d.items[0].volumeInfo;if(!v){$('fm').textContent='Rien trouvé : complétez à la main.';return}
+  const set=(id,x)=>{if(x&&!$(id).value.trim())$(id).value=x};
+  set('f_t',v.title);set('f_a',(v.authors||[])[0]);set('f_p',v.publisher);set('f_g',(v.categories||[])[0]);
+  const id=(v.industryIdentifiers||[]).find(x=>x.type==='ISBN_13');if(id)set('f_i',id.identifier);
+  if(!fcov&&v.imageLinks&&v.imageLinks.thumbnail){fcov=v.imageLinks.thumbnail.replace('http:','https:');pv()}
+  $('fm').textContent='Fiche complétée : vérifiez avant de ranger.'}
+ catch(e){$('fm').textContent='Recherche indisponible (connexion ?).'}}
+function saveItem(){const t=$('f_t').value.trim();if(!t){$('fm').textContent='Saisissez au moins le titre.';return}
+ const d={kind:fk,title:t,author:$('f_a').value.trim(),publisher:$('f_p').value.trim(),collection:$('f_c').value.trim(),genre:$('f_g').value.trim(),isbn:$('f_i').value.trim(),cover:fcov};
+ if(edit){Object.assign(S.it.find(i=>i.id===edit),d);ev(edit,'edit');save();edit=null;go('col');return}
+ const sid=+$('f_s').value;if(!sid){$('fm').textContent='Choisissez une étagère.';return}
+ if(S.it.some(i=>fold(i.title)===fold(t))&&!confirm('« '+t+' » est déjà dans votre bibliothèque. L\'ajouter quand même ?'))return;
+ const it=Object.assign({id:uid(),rating:0,status:'in',shelf:sid,slot:nextSlot(sid),who:'',since:''},d);
+ S.it.unshift(it);ev(it.id,'add','',placeOf(sid,it.slot));save();pre={};go('add');$('fm').textContent='✓ Rangé : '+placeOf(sid,it.slot)}
+
+/* ---------- Fiche d'un objet ---------- */
+function openItem(id){const i=S.it.find(x=>x.id===id);if(!i)return;const out=i.status!=='in',fav=S.favs.includes(id);
+ const h=S.ev.filter(e=>e.item===id).sort((a,b)=>b.id-a.id).slice(0,12);
+ $('md').innerHTML='<div class="mc"><div class="it" style="cursor:default">'+cov(i)+'<div class="ib"><h2 style="margin:0">'+esc(i.title)+'</h2><div class="mu">'+esc([i.author,i.publisher,i.collection,i.genre].filter(Boolean).join(' · ')||'—')+'</div><div>'+[1,2,3,4,5].map(n=>'<span class="star'+(n<=i.rating?' on':'')+'" onclick="rate('+id+','+n+')">★</span>').join('')+'</div></div></div>'+
+ '<p>'+stat(i)+'</p>'+
+ (out?'<p class="mu">Emplacement habituel : '+esc(placeOf(i.shelf,i.slot))+(i.since?' · sorti le '+new Date(i.since).toLocaleDateString('fr-FR'):'')+'</p><label>Le remettre dans</label><select id="mb">'+shelfOpts(freeOr(i))+'</select><button class="btn" onclick="act('+id+',\'back\')">Remettre en place</button>'
+ :'<div class="row w"><button class="btn g" onclick="act('+id+',\'reading\')">📖 En cours</button><button class="btn g" onclick="act('+id+',\'lent\')">🤝 Prêter</button><button class="btn g" onclick="act('+id+',\'given\')">🎁 Donner</button><button class="btn g" onclick="act('+id+',\'sold\')">💶 Vendu</button></div><label>Changer de place</label><div class="row"><select id="mv">'+shelfOpts(i.shelf,i.shelf)+'</select><button class="btn g" style="margin:0" onclick="moveIt('+id+')">Déplacer</button></div>')+
+ '<div class="row w" style="margin-top:10px"><button class="btn g" onclick="favIt('+id+')">'+(fav?'★ Retirer des favoris':'☆ Favori')+'</button><button class="btn g" onclick="edit='+id+';closeM();go(\'add\')">✏️ Modifier</button><button class="btn g" onclick="delIt('+id+')">🗑 Supprimer</button></div>'+
+ (h.length?'<h3 style="margin-top:14px">Historique</h3>'+h.map(e=>'<div class="mu">'+new Date(e.d).toLocaleDateString('fr-FR')+' · '+EV[e.k]+(e.who?' · '+esc(e.who):'')+'</div>').join(''):'')+
+ '<button class="btn" style="margin-top:12px;width:100%" onclick="closeM()">Fermer</button></div>';$('md').classList.add('open')}
+function closeM(){$('md').classList.remove('open');go(tab)}
+function act(id,k){const i=S.it.find(x=>x.id===id);let who='';
+ if(k==='back'){const sid=+$('mb').value;if(!sid)return;i.shelf=sid;i.slot=nextSlot(sid);i.status='in';i.who='';i.since='';ev(id,'back','',placeOf(sid,i.slot))}
+ else{if(k!=='reading'){who=prompt({lent:'À qui le prêtez-vous ? (facultatif)',given:'À qui le donnez-vous ? (facultatif)',sold:"À qui l'avez-vous vendu ? (facultatif)"}[k]);if(who===null)return}
+  i.status=k;i.who=(who||'').trim();i.since=new Date().toISOString();ev(id,k,i.who,placeOf(i.shelf,i.slot))}
+ save();closeM()}
+function moveIt(id){const i=S.it.find(x=>x.id===id),sid=+$('mv').value;if(sid!==i.shelf){i.shelf=sid;i.slot=nextSlot(sid);ev(id,'move','',placeOf(sid,i.slot));save()}closeM()}
+function rate(id,n){const i=S.it.find(x=>x.id===id);i.rating=i.rating===n?0:n;save();openItem(id)}
+function favIt(id){S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):S.favs.concat(id);save();openItem(id)}
+function delIt(id){if(!confirm('Supprimer définitivement cet objet ?'))return;S.it=S.it.filter(i=>i.id!==id);S.favs=S.favs.filter(x=>x!==id);S.ev=S.ev.filter(e=>e.item!==id);save();closeM()}
+
+/* ---------- Rangements ---------- */
+function vRg(){M('<h1>Mes rangements</h1><div class="cd"><h3>Ajouter un meuble</h3><label>Nom</label><input id="r_n" placeholder="Ex. Bibliothèque du salon"><div class="row"><div><label>Étagères</label><input id="r_l" type="number" value="4" min="1" max="30"></div><div><label>Objets par étagère</label><input id="r_c" type="number" value="30" min="1" max="500"></div></div><button class="btn" onclick="addFu()">Créer ce meuble</button></div>'+S.fu.map(furCard).join(''))}
+function furCard(f){const L=shelvesOf(f.id),n=L.reduce((a,s)=>a+onShelf(s.id).length,0);
+ return '<div class="cd"><div class="row" style="justify-content:space-between"><h3>'+esc(f.name)+'</h3><span class="mu">'+n+' rangé'+(n>1?'s':'')+'</span></div><p class="mu">'+esc(f.memo||'Aucun repère.')+'</p>'+
+ L.map(s=>{const b=onShelf(s.id).sort((a,c)=>a.slot-c.slot);return '<div class="sh"><div class="row" style="justify-content:space-between"><b>'+lvl(s)+'</b><span class="mu">'+b.length+'/'+s.cap+'</span></div><div class="sp">'+b.map(x=>'<i title="'+esc(x.title)+'" style="background:'+gc(x.genre)+';height:'+(50+(x.title.length*7)%50)+'%" onclick="openItem('+x.id+')"></i>').join('')+'</div><button class="lk" onclick="capSh('+s.id+')">Changer la capacité</button></div>'}).join('')+
+ '<div class="row w"><button class="btn g" onclick="addSh('+f.id+')">+ Étagère</button><button class="btn g" onclick="memoFu('+f.id+')">Repère</button><button class="btn g" onclick="delFu('+f.id+')">Retirer</button></div></div>'}
+function addFu(){const l=Math.min(30,Math.max(1,+$('r_l').value||4)),c=Math.min(500,Math.max(1,+$('r_c').value||30)),f={id:uid(),name:$('r_n').value.trim()||'Meuble '+(S.fu.length+1),memo:''};
+ S.fu.push(f);for(let i=1;i<=l;i++)S.sh.push({id:uid(),f:f.id,lv:i,cap:c});save();vRg()}
+function addSh(fid){const L=shelvesOf(fid);if(L.length>=30)return alert('Maximum 30 étagères.');S.sh.push({id:uid(),f:fid,lv:(L.length?L[L.length-1].lv:0)+1,cap:L.length?L[L.length-1].cap:30});save();vRg()}
+function capSh(id){const s=shelfById(id),v=+prompt('Combien d\'objets peut contenir cette étagère ?',s.cap);if(v>=Math.max(1,onShelf(id).length)&&v<=500){s.cap=v;save();vRg()}else if(v)alert('Valeur invalide (elle contient déjà '+onShelf(id).length+' objets).')}
+function memoFu(id){const f=S.fu.find(x=>x.id===id),m=prompt('Repère pour retrouver ce meuble (ex. à gauche de la fenêtre)',f.memo||'');if(m!==null){f.memo=m.trim();save();vRg()}}
+function delFu(id){const ids=shelvesOf(id).map(s=>s.id);if(S.it.some(i=>ids.includes(i.shelf)))return alert('Déplacez ou supprimez d\'abord les objets de ce meuble.');if(!confirm('Retirer ce meuble ?'))return;S.sh=S.sh.filter(s=>s.f!==id);S.fu=S.fu.filter(f=>f.id!==id);save();vRg()}
+
+/* ---------- Envies et idées ---------- */
+function vWi(){M('<h1>Mes envies</h1><div class="cd"><label>Titre</label><input id="w_t"><label>Auteur, artiste…</label><input id="w_a"><label>Type</label><select id="w_k">'+Object.keys(K).map(k=>'<option value="'+k+'">'+K[k].l+'</option>').join('')+'</select><button class="btn" onclick="addWi()">Ajouter à mes envies</button></div><div id="wl"></div>'+
+ '<h2>Idées de lecture</h2><div class="cd"><label>Chercher par</label><select id="g_t"><option value="">Mots-clés</option><option value="inauthor:">Auteur</option><option value="intitle:">Titre</option><option value="subject:">Catégorie</option></select><label>Ta recherche</label><input id="g_q" placeholder="Ex. Stephen King, Dune, roman policier…" onkeydown="if(event.key===\'Enter\')ideas()"><button class="btn" onclick="ideas()">Chercher</button></div><div id="gr"></div>');wlist()}
+function wlist(){$('wl').innerHTML=S.wi.length?S.wi.map(w=>'<div class="cd"><b>'+esc(w.title)+'</b> <span class="mu">'+K[w.kind].l+'</span><div class="mu">'+esc(w.author)+'</div><button class="lk" onclick="wishAdd('+w.id+')">Je l\'ai : le ranger</button><button class="lk" onclick="delWi('+w.id+')">Retirer</button></div>').join(''):'<p class="mu">Aucune envie pour l\'instant.</p>'}
+function addWi(){const t=$('w_t').value.trim();if(!t)return;S.wi.unshift({id:uid(),title:t,author:$('w_a').value.trim(),kind:$('w_k').value});save();vWi()}
+function delWi(id){S.wi=S.wi.filter(w=>w.id!==id);save();wlist()}
+function wishAdd(id){const w=S.wi.find(x=>x.id===id);pre={title:w.title,author:w.author,kind:w.kind};edit=null;go('add')}
+async function ideas(){const q=$('g_q').value.trim();if(!q)return;$('gr').innerHTML='<p class="mu">Recherche…</p>';
+ try{const d=await(await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=10&langRestrict=fr&q='+encodeURIComponent($('g_t').value+q))).json();
+  gres=(d.items||[]).map(x=>x.volumeInfo||{});
+  $('gr').innerHTML=gres.length?gres.map((v,n)=>{const o=S.it.find(i=>fold(i.title)===fold(v.title));
+   return '<div class="cd"><b>'+esc(v.title)+'</b><div class="mu">'+esc((v.authors||[]).join(', '))+'</div>'+(o?'<div class="mu">✅ Déjà chez vous</div>'+stat(o):'<button class="lk" onclick="keepIdea('+n+')">Mettre de côté</button>')+'</div>'}).join(''):'<p class="mu">Rien trouvé.</p>'}
+ catch(e){$('gr').innerHTML='<p class="mu">Recherche indisponible (connexion ?).</p>'}}
+function keepIdea(n){const v=gres[n];S.wi.unshift({id:uid(),title:v.title,author:(v.authors||[])[0]||'',kind:'book'});save();wlist();alert('« '+v.title+' » ajouté à vos envies.')}
+
+/* ---------- Profil ---------- */
+function vPf(){const T=[['papier','Papier et encre','#7a2e39'],['foret','Bibliothèque verte','#285c4a'],['terra','Médiathèque','#9b4b31'],['nuit','Cabinet de nuit','#d8b263']];
+ const fv=S.favs.map(id=>S.it.find(i=>i.id===id)).filter(Boolean);
+ M('<h1>Mon profil</h1><div class="cd"><label>Ma bio</label><textarea id="p_b" rows="3" placeholder="Ce que j\'aime lire, voir, écouter…">'+esc(S.bio)+'</textarea><button class="btn g" onclick="S.bio=$(\'p_b\').value;save();this.textContent=\'✓ Enregistrée\'">Enregistrer la bio</button></div>'+
+ '<div class="cd"><h3>Apparence</h3><div class="chips">'+T.map(t=>'<button class="chip'+(S.theme===t[0]?' on':'')+'" onclick="S.theme=\''+t[0]+'\';save();go(\'pf\')"><i class="dot" style="background:'+t[2]+'"></i>'+t[1]+'</button>').join('')+'</div></div>'+
+ '<div class="cd"><h3>Mes favoris</h3>'+(fv.length?fv.map(card).join(''):'<p class="mu">Épinglez un objet depuis sa fiche (☆ Favori).</p>')+'</div>'+
+ '<div class="cd"><h3>Sauvegarde</h3><p class="mu">Vos données restent sur cet appareil. Exportez-les pour les transférer (Mac ↔ iPhone) ou les protéger.</p><div class="row w"><button class="btn g" onclick="dl(JSON.stringify(S),\'ma-bibliotheque.json\',\'application/json\')">⬇ Exporter</button><label class="btn g">⬆ Importer<input type="file" accept=".json" hidden onchange="imp(this)"></label></div></div>')}
+function imp(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
+ r.onload=e=>{try{const d=JSON.parse(e.target.result);if(!Array.isArray(d.it))throw 0;if(!confirm('Remplacer les données actuelles par ce fichier ?'))return;S=Object.assign({},DEF,d);save();go('pf')}catch(x){alert('Fichier invalide.')}};r.readAsText(f)}
+
+go('home');
+</script></body></html>
