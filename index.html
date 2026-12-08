@@ -1,67 +1,69 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BookFinder — Trouve tes livres en un clic</title>
-  <style>
-    :root { --primary: #2563eb; --primary-dark: #1d4ed8; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --warning: #d97706; --danger: #dc2626; }
-    * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0 0 85px 0; }
-    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
-    header h1 { margin: 0; font-size: 20px; color: var(--primary); }
-    .container { max-width: 720px; margin: 20px auto; padding: 0 16px; }
-    .notif-bar { background: #fef3c7; border-left: 4px solid var(--warning); padding: 12px 16px; border-radius: 8px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; }
-    .notif-bar button { width: auto; padding: 6px 10px; font-size: 12px; margin: 0; background: var(--warning); }
-    .card { background: var(--card); padding: 20px; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 16px; border: 1px solid var(--border); }
-    h2, h3 { margin-top: 0; }
-    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; color: var(--muted); }
-    input, select, textarea, button { width: 100%; padding: 11px 12px; margin-top: 6px; border-radius: 8px; border: 1px solid var(--border); font-size: 15px; font-family: inherit; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
-    button { background: var(--primary); color: white; border: none; font-weight: 600; cursor: pointer; }
-    button:hover { background: var(--primary-dark); }
-    button.secondary { background: #e2e8f0; color: var(--text); }
-    button.danger { background: var(--danger); }
-    .row { display: flex; gap: 8px; align-items: center; }
-    .mic-btn { width: 48px; flex-shrink: 0; background: #e0e7ff; color: var(--primary); font-size: 18px; }
-    .mic-btn.recording { background: var(--danger); color: white; }
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 20; }
-    nav button { background: none; color: var(--muted); border: none; margin: 0; padding: 6px; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; border-radius: 8px; }
-    nav button.active { color: var(--primary); background: #eff6ff; }
-    .book-card { display: flex; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; align-items: center; cursor: pointer; background: #fff; }
-    .book-card:hover { border-color: var(--primary); }
-    .book-thumb { width: 52px; height: 72px; border-radius: 6px; object-fit: cover; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-top: 4px; }
-    .badge-loc { background: #dcfce7; color: #166534; }
-    .badge-read { background: #dbeafe; color: #1e40af; }
-    .badge-loan { background: #fef3c7; color: #92400e; }
-    .badge-gone { background: #f1f5f9; color: #475569; }
-    .progress { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-top: 6px; }
-    .progress-fill { height: 100%; background: var(--primary); }
-    .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-    .modal-content { background: white; border-radius: 14px; max-width: 480px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
-    .hidden { display: none !important; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookFinder — Trouve tes livres en un clic</title>
+<style>
+  :root { --primary:#2563eb; --primary-dark:#1d4ed8; --bg:#f1f5f9; --card:#ffffff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --warning:#d97706; --danger:#dc2626; }
+  * { box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:0 0 90px 0; }
+  header { background:var(--card); border-bottom:1px solid var(--border); padding:14px 20px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:10; }
+  header h1 { margin:0; font-size:20px; color:var(--primary); }
+  .container { max-width:720px; margin:20px auto; padding:0 16px; }
+  .notif-bar { background:#fef3c7; border-left:4px solid var(--warning); padding:12px 16px; border-radius:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:14px; }
+  .notif-bar button { width:auto; padding:6px 10px; font-size:12px; margin:0; background:var(--warning); }
+  .card { background:var(--card); padding:20px; border-radius:14px; box-shadow:0 1px 4px rgba(0,0,0,.06); margin-bottom:16px; border:1px solid var(--border); }
+  h2,h3 { margin-top:0; }
+  label { display:block; font-size:13px; font-weight:600; margin-top:10px; color:var(--muted); }
+  input,select,textarea,button { width:100%; padding:11px 12px; margin-top:6px; border-radius:8px; border:1px solid var(--border); font-size:16px; font-family:inherit; }
+  button { background:var(--primary); color:#fff; border:none; font-weight:600; cursor:pointer; }
+  button:hover { background:var(--primary-dark); }
+  button.secondary { background:#e2e8f0; color:var(--text); }
+  button.danger { background:var(--danger); }
+  .row { display:flex; gap:8px; align-items:center; }
+  .mic-btn { width:48px; flex-shrink:0; background:#e0e7ff; color:var(--primary); font-size:18px; }
+  .mic-btn.recording { background:var(--danger); color:#fff; }
+  nav { position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 4px; z-index:20; }
+  nav button { width:auto; background:none; color:var(--muted); border:none; margin:0; padding:6px; font-size:11px; display:flex; flex-direction:column; align-items:center; gap:3px; border-radius:8px; }
+  nav button.active { color:var(--primary); background:#eff6ff; }
+  nav .ico { font-size:18px; }
+  .book-card { display:flex; gap:12px; padding:14px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px; align-items:center; cursor:pointer; background:#fff; }
+  .book-thumb { width:50px; height:70px; border-radius:6px; object-fit:cover; background:#e2e8f0; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+  .badge { display:inline-block; padding:3px 9px; border-radius:20px; font-size:12px; font-weight:600; margin-top:5px; }
+  .badge-loc { background:#dcfce7; color:#166534; }
+  .badge-read { background:#dbeafe; color:#1e40af; }
+  .badge-loan { background:#fef3c7; color:#92400e; }
+  .badge-gone { background:#f1f5f9; color:#475569; }
+  .progress { height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden; margin-top:6px; }
+  .progress-fill { height:100%; background:var(--primary); }
+  .modal { position:fixed; inset:0; background:rgba(15,23,42,.5); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
+  .modal-content { background:#fff; border-radius:14px; max-width:480px; width:100%; padding:20px; max-height:90vh; overflow-y:auto; }
+  .muted { color:var(--muted); font-size:13px; }
+  .hidden { display:none !important; }
+</style>
 </head>
 <body>
 
-<div id="authScreen" class="container" style="margin-top: 60px;">
+<!-- CONNEXION -->
+<div id="authScreen" class="container" style="margin-top:50px;">
   <div class="card">
-    <h1 style="text-align:center; color:var(--primary);">📚 BookFinder</h1>
-    <p style="text-align:center; color:var(--muted);">Retrouve l'emplacement exact de chaque livre de ta bibliothèque en un clic.</p>
+    <h1 style="text-align:center;color:var(--primary);">📚 BookFinder</h1>
+    <p style="text-align:center;color:var(--muted);">Retrouve l'emplacement exact de chaque livre en un clic.</p>
     <label>Adresse e-mail</label>
     <input type="email" id="authEmail" placeholder="exemple@mail.com">
     <label>Mot de passe</label>
     <input type="password" id="authPass" placeholder="••••••••">
-    <button onclick="loginOrRegister()">Se connecter / Créer mon compte</button>
-    <p style="font-size:12px; color:var(--muted); text-align:center; margin-top:12px;">Si le compte n'existe pas encore, il sera créé automatiquement sur cet appareil.</p>
+    <button onclick="loginOrRegister()" style="margin-top:14px;">Se connecter / Créer mon compte</button>
+    <p class="muted" style="text-align:center;">Le compte est créé automatiquement s'il n'existe pas. Il est enregistré sur cet appareil uniquement.</p>
   </div>
 </div>
 
+<!-- APPLICATION -->
 <div id="appScreen" class="hidden">
   <header>
     <h1>📚 BookFinder</h1>
-    <span id="userBadge" style="font-size:13px; color:var(--muted);"></span>
+    <span id="userBadge" class="muted"></span>
   </header>
 
   <div class="container">
@@ -69,7 +71,7 @@
 
     <section id="tab-collection">
       <div class="card">
-        <input type="text" id="searchInput" placeholder="🔍 Chercher un titre (ex: Le Voleur d'art), un auteur, un lieu..." oninput="renderCollection()">
+        <input type="text" id="searchInput" placeholder="🔍 Chercher un titre, un auteur, un lieu..." oninput="renderCollection()" style="margin-top:0;">
       </div>
       <div id="collectionList"></div>
     </section>
@@ -79,21 +81,21 @@
         <h2>➕ Ajouter un livre</h2>
         <label>Titre du livre *</label>
         <div class="row">
-          <input type="text" id="bookTitle" placeholder="Ex: Le Voleur d'art">
+          <input type="text" id="bookTitle" placeholder="Ex : Le Voleur d'art">
           <button type="button" class="mic-btn" onclick="dictate('bookTitle', this)">🎤</button>
         </div>
         <label>Auteur (facultatif)</label>
         <div class="row">
-          <input type="text" id="bookAuthor" placeholder="Ex: Michael Finkel">
+          <input type="text" id="bookAuthor" placeholder="Ex : Michael Finkel">
           <button type="button" class="mic-btn" onclick="dictate('bookAuthor', this)">🎤</button>
         </div>
         <label>Éditeur (facultatif)</label>
-        <input type="text" id="bookPublisher" placeholder="Ex: Marchialy">
+        <input type="text" id="bookPublisher" placeholder="Ex : Marchialy">
         <label>Photo du livre (facultatif)</label>
-        <input type="file" id="bookPhoto" accept="image/*" capture="environment">
+        <input type="file" id="bookPhoto" accept="image/*">
         <label>Bibliothèque *</label>
         <select id="bookLibSelect" onchange="updateShelfOptions()"></select>
-        <label>Rangement / Étagère *</label>
+        <label>Rangement *</label>
         <select id="bookShelfSelect"></select>
         <button onclick="addBook()" style="margin-top:16px;">Enregistrer le livre</button>
       </div>
@@ -102,8 +104,8 @@
     <section id="tab-libraries" class="hidden">
       <div class="card">
         <h2>🗄️ Créer une bibliothèque</h2>
-        <label>Nom de la bibliothèque *</label>
-        <input type="text" id="libName" placeholder="Ex: Bibliothèque Salon, Étagère Chambre...">
+        <label>Nom *</label>
+        <input type="text" id="libName" placeholder="Ex : Bibliothèque du salon">
         <div class="row">
           <div style="flex:1"><label>Nombre de rangements</label><input type="number" id="libShelves" value="4" min="1" max="30"></div>
           <div style="flex:1"><label>Livres max / rangement</label><input type="number" id="libCapacity" value="25" min="1" max="200"></div>
@@ -122,15 +124,15 @@
 
     <section id="tab-discover" class="hidden">
       <div class="card">
-        <h2>✨ Idées & Suggestions de lecture</h2>
-        <label>Type de recherche</label>
+        <h2>✨ Suggestions de lecture</h2>
+        <label>Chercher par</label>
         <select id="recoType">
-          <option value="subject:">Par catégorie / genre (ex: Roman, Thriller, Histoire)</option>
-          <option value="inauthor:">Par auteur que j'aime</option>
-          <option value="intitle:">Livre similaire à un titre lu</option>
+          <option value="subject:">Catégorie (Roman, Thriller, Histoire...)</option>
+          <option value="inauthor:">Auteur que j'aime</option>
+          <option value="intitle:">Livre similaire à un titre</option>
         </select>
         <label>Ta recherche</label>
-        <input type="text" id="recoQuery" placeholder="Ex: Roman, Stephen King, Le Voleur d'art...">
+        <input type="text" id="recoQuery" placeholder="Ex : Roman, Stephen King, Dune...">
         <button onclick="searchRecommendations()" style="margin-top:12px;">Trouver des idées</button>
       </div>
       <div id="recoResults"></div>
@@ -138,34 +140,315 @@
 
     <section id="tab-profile" class="hidden">
       <div class="card">
-        <h2>👤 Mon Profil</h2>
+        <h2>👤 Mon profil</h2>
         <p><strong>Compte :</strong> <span id="profileEmail"></span></p>
         <label>Ma biographie</label>
-        <textarea id="profileBio" rows="3" placeholder="Parle de tes goûts littéraires..."></textarea>
+        <textarea id="profileBio" rows="3" placeholder="Tes goûts littéraires..."></textarea>
         <label>Mes 5 livres préférés</label>
-        <input type="text" id="fav1" placeholder="1. Livre préféré #1">
-        <input type="text" id="fav2" placeholder="2. Livre préféré #2">
-        <input type="text" id="fav3" placeholder="3. Livre préféré #3">
-        <input type="text" id="fav4" placeholder="4. Livre préféré #4">
-        <input type="text" id="fav5" placeholder="5. Livre préféré #5">
+        <input type="text" id="fav1" placeholder="1.">
+        <input type="text" id="fav2" placeholder="2.">
+        <input type="text" id="fav3" placeholder="3.">
+        <input type="text" id="fav4" placeholder="4.">
+        <input type="text" id="fav5" placeholder="5.">
         <button onclick="saveProfile()" style="margin-top:14px;">Enregistrer mon profil</button>
-        <button onclick="logout()" class="secondary" style="margin-top:10px;">Se déconnecter</button>
+        <button onclick="logout()" class="secondary" style="margin-top:8px;">Se déconnecter</button>
       </div>
     </section>
   </div>
 
   <nav>
-    <button class="active" onclick="switchTab('collection', this)"><span>🔍</span>Collection</button>
-    <button onclick="switchTab('add', this)"><span>➕</span>Ajouter</button>
-    <button onclick="switchTab('libraries', this)"><span>🗄️</span>Meubles</button>
-    <button onclick="switchTab('loans', this)"><span>🤝</span>Prêts</button>
-    <button onclick="switchTab('discover', this)"><span>✨</span>Idées</button>
-    <button onclick="switchTab('profile', this)"><span>👤</span>Profil</button>
+    <button class="active" onclick="switchTab('collection', this)"><span class="ico">🔍</span>Collection</button>
+    <button onclick="switchTab('add', this)"><span class="ico">➕</span>Ajouter</button>
+    <button onclick="switchTab('libraries', this)"><span class="ico">🗄️</span>Meubles</button>
+    <button onclick="switchTab('loans', this)"><span class="ico">🤝</span>Prêts</button>
+    <button onclick="switchTab('discover', this)"><span class="ico">✨</span>Idées</button>
+    <button onclick="switchTab('profile', this)"><span class="ico">👤</span>Profil</button>
   </nav>
 </div>
 
-<div id="bookModal" class="modal hidden" onclick="if(event.target===this) closeModal()">
+<!-- FENÊTRE LIVRE -->
+<div id="bookModal" class="modal hidden" onclick="if(event.target===this)closeModal()">
   <div class="modal-content" id="modalBody"></div>
 </div>
 
 <script>
+let currentUser = null, userData = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function getUsers() { try { return JSON.parse(localStorage.getItem('bf_users') || '{}'); } catch (e) { return {}; } }
+function saveUsers(u) { localStorage.setItem('bf_users', JSON.stringify(u)); }
+function saveUserData() { const u = getUsers(); u[currentUser] = userData; saveUsers(u); }
+
+/* ---------- Compte ---------- */
+function loginOrRegister() {
+  const email = document.getElementById('authEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('authPass').value;
+  if (!email || !pass) { alert("Remplis l'e-mail et le mot de passe."); return; }
+  const users = getUsers();
+  if (!users[email]) {
+    users[email] = {
+      password: pass, bio: '', favs: ['', '', '', '', ''],
+      libraries: [{ id: 1, name: 'Bibliothèque principale', shelves: 4, capacity: 25 }],
+      books: [{ id: 1, title: "Le Voleur d'art", author: 'Michael Finkel', publisher: 'Marchialy', libId: 1, shelf: 1, photo: null, status: 'range', loanTo: '', loanDuration: '' }]
+    };
+    saveUsers(users);
+  } else if (users[email].password !== pass) {
+    alert("Mot de passe incorrect."); return;
+  }
+  currentUser = email;
+  localStorage.setItem('bf_session', email);
+  loadApp();
+}
+function logout() {
+  localStorage.removeItem('bf_session');
+  currentUser = null; userData = null;
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+}
+function loadApp() {
+  userData = getUsers()[currentUser];
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.getElementById('userBadge').textContent = currentUser;
+  document.getElementById('profileEmail').textContent = currentUser;
+  document.getElementById('profileBio').value = userData.bio || '';
+  (userData.favs || []).forEach((f, i) => { const el = document.getElementById('fav' + (i + 1)); if (el) el.value = f; });
+  refreshAll();
+}
+function saveProfile() {
+  userData.bio = document.getElementById('profileBio').value.trim();
+  userData.favs = [1, 2, 3, 4, 5].map(i => document.getElementById('fav' + i).value.trim());
+  saveUserData();
+  alert("Profil enregistré !");
+}
+
+/* ---------- Navigation ---------- */
+function refreshAll() { renderNotifications(); renderCollection(); renderLibraries(); renderLoans(); populateLibSelects(); }
+function switchTab(tab, btn) {
+  document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  refreshAll();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Dictée vocale ---------- */
+function dictate(inputId, btn) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert("La dictée vocale n'est pas disponible sur ce navigateur."); return; }
+  const rec = new SR();
+  rec.lang = 'fr-FR';
+  btn.classList.add('recording');
+  rec.onresult = e => { document.getElementById(inputId).value = e.results[0][0].transcript; };
+  rec.onend = () => btn.classList.remove('recording');
+  rec.onerror = () => btn.classList.remove('recording');
+  rec.start();
+}
+
+/* ---------- Bibliothèques ---------- */
+function countOnShelf(libId, shelf) {
+  return userData.books.filter(b => b.libId === libId && b.shelf === shelf && b.status !== 'donne' && b.status !== 'vendu').length;
+}
+function addLibrary() {
+  const name = document.getElementById('libName').value.trim();
+  const shelves = parseInt(document.getElementById('libShelves').value) || 1;
+  const capacity = parseInt(document.getElementById('libCapacity').value) || 20;
+  if (!name) { alert("Donne un nom à la bibliothèque."); return; }
+  userData.libraries.push({ id: Date.now(), name, shelves, capacity });
+  saveUserData();
+  document.getElementById('libName').value = '';
+  refreshAll();
+  alert("Bibliothèque ajoutée !");
+}
+function populateLibSelects() {
+  const sel = document.getElementById('bookLibSelect');
+  const prev = sel.value;
+  sel.innerHTML = userData.libraries.map(l => '<option value="' + l.id + '">' + esc(l.name) + '</option>').join('');
+  if (prev && userData.libraries.some(l => String(l.id) === prev)) sel.value = prev;
+  updateShelfOptions();
+}
+function updateShelfOptions() {
+  const lib = userData.libraries.find(l => String(l.id) === document.getElementById('bookLibSelect').value);
+  const sel = document.getElementById('bookShelfSelect');
+  if (!lib) { sel.innerHTML = ''; return; }
+  const prev = sel.value;
+  let html = '';
+  for (let i = 1; i <= lib.shelves; i++) {
+    html += '<option value="' + i + '">Rangement ' + i + ' (' + countOnShelf(lib.id, i) + ' / ' + lib.capacity + ' livres)</option>';
+  }
+  sel.innerHTML = html;
+  if (prev && Number(prev) <= lib.shelves) sel.value = prev;
+}
+function renderLibraries() {
+  document.getElementById('librariesList').innerHTML = userData.libraries.map(lib => {
+    let s = '';
+    for (let i = 1; i <= lib.shelves; i++) {
+      const c = countOnShelf(lib.id, i);
+      const pct = Math.min(100, Math.round(c / lib.capacity * 100));
+      s += '<div style="margin-top:8px;font-size:13px;"><div style="display:flex;justify-content:space-between;"><span>Rangement ' + i + '</span><span>' + c + ' / ' + lib.capacity + '</span></div>' +
+           '<div class="progress"><div class="progress-fill" style="width:' + pct + '%;background:' + (pct >= 100 ? 'var(--danger)' : 'var(--primary)') + '"></div></div></div>';
+    }
+    return '<div class="card"><h3>🗄️ ' + esc(lib.name) + '</h3>' + s + '</div>';
+  }).join('');
+}
+
+/* ---------- Livres ---------- */
+function addBook() {
+  const title = document.getElementById('bookTitle').value.trim();
+  const author = document.getElementById('bookAuthor').value.trim();
+  const publisher = document.getElementById('bookPublisher').value.trim();
+  const libId = parseInt(document.getElementById('bookLibSelect').value);
+  const shelf = parseInt(document.getElementById('bookShelfSelect').value);
+  const fileInput = document.getElementById('bookPhoto');
+  if (!title) { alert("Le titre est obligatoire !"); return; }
+  if (!libId) { alert("Crée d'abord une bibliothèque dans l'onglet Meubles."); return; }
+
+  const done = photo => {
+    userData.books.unshift({ id: Date.now(), title, author, publisher, libId, shelf, photo: photo || null, status: 'range', loanTo: '', loanDuration: '' });
+    saveUserData();
+    ['bookTitle', 'bookAuthor', 'bookPublisher'].forEach(id => document.getElementById(id).value = '');
+    fileInput.value = '';
+    switchTab('collection', document.querySelector('nav button'));
+    alert("Livre enregistré !");
+  };
+
+  if (fileInput.files && fileInput.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = 200; c.height = Math.round(img.height * (200 / img.width));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        done(c.toDataURL('image/jpeg', 0.7));
+      };
+      img.onerror = () => done(null);
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(fileInput.files[0]);
+  } else {
+    done(null);
+  }
+}
+function getLoc(b) {
+  const lib = userData.libraries.find(l => l.id === b.libId);
+  return lib ? lib.name + ' — Rangement ' + b.shelf : 'Non rangé';
+}
+function thumb(b) {
+  return b.photo ? '<img class="book-thumb" src="' + b.photo + '" alt="">' : '<div class="book-thumb">📘</div>';
+}
+function renderNotifications() {
+  const active = userData.books.filter(b => b.status === 'lecture' || b.status === 'prete');
+  document.getElementById('notificationsArea').innerHTML = active.map(b => {
+    const txt = b.status === 'lecture'
+      ? '📖 <strong>' + esc(b.title) + '</strong> est en cours de lecture.'
+      : '🤝 <strong>' + esc(b.title) + '</strong> est prêté' + (b.loanTo ? ' à <strong>' + esc(b.loanTo) + '</strong>' : '') + (b.loanDuration ? ' (' + esc(b.loanDuration) + ')' : '') + '.';
+    return '<div class="notif-bar"><div>' + txt + '</div><button onclick="returnBook(' + b.id + ')">Remettre à sa place</button></div>';
+  }).join('');
+}
+function returnBook(id) {
+  const b = userData.books.find(x => x.id === id);
+  if (b) { b.status = 'range'; b.loanTo = ''; b.loanDuration = ''; saveUserData(); refreshAll(); }
+}
+function renderCollection() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const list = document.getElementById('collectionList');
+  const res = userData.books.filter(b =>
+    b.title.toLowerCase().includes(q) || (b.author || '').toLowerCase().includes(q) || getLoc(b).toLowerCase().includes(q));
+  if (!res.length) { list.innerHTML = '<div class="card muted" style="text-align:center;">Aucun livre trouvé.</div>'; return; }
+  list.innerHTML = res.map(b => {
+    let badge = '<span class="badge badge-loc">📍 ' + esc(getLoc(b)) + '</span>';
+    if (b.status === 'lecture') badge = '<span class="badge badge-read">📖 En lecture (' + esc(getLoc(b)) + ')</span>';
+    if (b.status === 'prete') badge = '<span class="badge badge-loan">🤝 Prêté' + (b.loanTo ? ' à ' + esc(b.loanTo) : '') + '</span>';
+    if (b.status === 'donne') badge = '<span class="badge badge-gone">🎁 Donné</span>';
+    if (b.status === 'vendu') badge = '<span class="badge badge-gone">💶 Vendu</span>';
+    const sub = (b.author || b.publisher) ? '<div class="muted">' + esc(b.author) + (b.author && b.publisher ? ' • ' : '') + esc(b.publisher) + '</div>' : '';
+    return '<div class="book-card" onclick="openBookModal(' + b.id + ')">' + thumb(b) + '<div style="flex:1"><strong>' + esc(b.title) + '</strong>' + sub + badge + '</div></div>';
+  }).join('');
+}
+
+/* ---------- Fenêtre d'un livre ---------- */
+function openBookModal(id) {
+  const b = userData.books.find(x => x.id === id);
+  if (!b) return;
+  const sel = v => b.status === v ? ' selected' : '';
+  document.getElementById('modalBody').innerHTML =
+    '<h3>' + esc(b.title) + '</h3>' +
+    '<p class="muted">' + esc(b.author || 'Auteur inconnu') + (b.publisher ? ' — ' + esc(b.publisher) : '') + '</p>' +
+    '<p><strong>Emplacement :</strong> 📍 ' + esc(getLoc(b)) + '</p>' +
+    '<label>Que fais-tu avec ce livre ?</label>' +
+    '<select id="mStatus" onchange="toggleLoan()">' +
+      '<option value="range"' + sel('range') + '>📍 À sa place dans la bibliothèque</option>' +
+      '<option value="lecture"' + sel('lecture') + '>📖 Je suis en train de le lire</option>' +
+      '<option value="prete"' + sel('prete') + '>🤝 Je le prête à quelqu\'un</option>' +
+      '<option value="donne"' + sel('donne') + '>🎁 Je l\'ai donné</option>' +
+      '<option value="vendu"' + sel('vendu') + '>💶 Je l\'ai vendu</option>' +
+    '</select>' +
+    '<div id="loanFields" class="' + (b.status === 'prete' ? '' : 'hidden') + '">' +
+      '<label>Prêté à qui ? (facultatif)</label><input type="text" id="mTo" value="' + esc(b.loanTo) + '">' +
+      '<label>Durée du prêt (facultatif)</label><input type="text" id="mDur" value="' + esc(b.loanDuration) + '" placeholder="Ex : 2 semaines">' +
+    '</div>' +
+    '<button onclick="saveStatus(' + b.id + ')" style="margin-top:16px;">Valider</button>' +
+    '<button class="danger" onclick="deleteBook(' + b.id + ')" style="margin-top:8px;">Supprimer ce livre</button>' +
+    '<button class="secondary" onclick="closeModal()" style="margin-top:8px;">Fermer</button>';
+  document.getElementById('bookModal').classList.remove('hidden');
+}
+function toggleLoan() {
+  document.getElementById('loanFields').classList.toggle('hidden', document.getElementById('mStatus').value !== 'prete');
+}
+function saveStatus(id) {
+  const b = userData.books.find(x => x.id === id);
+  b.status = document.getElementById('mStatus').value;
+  b.loanTo = b.status === 'prete' ? document.getElementById('mTo').value.trim() : '';
+  b.loanDuration = b.status === 'prete' ? document.getElementById('mDur').value.trim() : '';
+  saveUserData(); closeModal(); refreshAll();
+}
+function deleteBook(id) {
+  if (!confirm("Supprimer ce livre ?")) return;
+  userData.books = userData.books.filter(x => x.id !== id);
+  saveUserData(); closeModal(); refreshAll();
+}
+function closeModal() { document.getElementById('bookModal').classList.add('hidden'); }
+
+/* ---------- Prêts ---------- */
+function renderLoans() {
+  const loans = userData.books.filter(b => b.status === 'prete');
+  document.getElementById('loansList').innerHTML = loans.length
+    ? loans.map(b => '<div class="book-card" style="cursor:default;"><div style="flex:1"><strong>' + esc(b.title) + '</strong><br><span class="muted">Prêté à : <strong>' + esc(b.loanTo || 'Non précisé') + '</strong>' + (b.loanDuration ? ' • ' + esc(b.loanDuration) : '') + '</span></div><button style="width:auto;padding:6px 10px;font-size:12px;margin:0;" onclick="returnBook(' + b.id + ')">Récupéré</button></div>').join('')
+    : '<p class="muted">Aucun livre prêté en ce moment.</p>';
+}
+
+/* ---------- Suggestions (Google Books) ---------- */
+async function searchRecommendations() {
+  const q = document.getElementById('recoQuery').value.trim();
+  const div = document.getElementById('recoResults');
+  if (!q) { alert("Entre un mot-clé."); return; }
+  div.innerHTML = '<p class="muted">Recherche en cours...</p>';
+  try {
+    const url = 'https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(document.getElementById('recoType').value + q) + '&langRestrict=fr&maxResults=8';
+    const r = await fetch(url);
+    const d = await r.json();
+    if (!d.items) { div.innerHTML = '<p class="muted">Aucune suggestion trouvée.</p>'; return; }
+    div.innerHTML = d.items.map(it => {
+      const v = it.volumeInfo || {};
+      const img = v.imageLinks && v.imageLinks.thumbnail ? v.imageLinks.thumbnail.replace('http:', 'https:') : '';
+      const th = img ? '<img class="book-thumb" src="' + esc(img) + '" alt="">' : '<div class="book-thumb">📖</div>';
+      return '<div class="book-card" style="cursor:default;">' + th + '<div><strong>' + esc(v.title) + '</strong><div class="muted">' + esc((v.authors || ['Auteur inconnu']).join(', ')) + '</div>' +
+        (v.description ? '<p style="font-size:12px;margin:4px 0 0;">' + esc(v.description.slice(0, 120)) + '...</p>' : '') + '</div></div>';
+    }).join('');
+  } catch (e) {
+    div.innerHTML = '<p class="muted">Erreur de connexion. Vérifie ton accès internet.</p>';
+  }
+}
+
+/* ---------- Démarrage ---------- */
+window.onload = () => {
+  const s = localStorage.getItem('bf_session');
+  if (s && getUsers()[s]) { currentUser = s; loadApp(); }
+};
+</script>
+</body>
+</html>
