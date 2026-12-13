@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Bookfinder · Pilotage</title>
+<meta name="claude:search" content="Espace de pilotage du projet Bookfinder : dossier stratégique (problème, marché, solution, business model, terrain) et roadmap kanban. Thème sombre avec cartes arrondies, matrice de chaleur et simulateur de rentabilité. Ressemble à un tableau de bord de startup weekend ou à un Trello.">
+<style>
+:root{--bg:#0b1220;--pn:#121b2e;--pn2:#18233a;--fg:#f2f4f8;--mu:#8b93a7;--or:#ee8352;--bd:#243049;--ok:#7be0a0;--ye:#e5c05b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:0 18px 60px}
+.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:22px 0}.top b{font-size:17px}.top .mu{margin-left:auto}
+.cta{background:var(--or);color:#1a0f08;border-radius:99px;padding:10px 18px;font-weight:700;text-decoration:none}
+.mu{color:var(--mu)}h2{font-size:2rem;letter-spacing:-.03em;margin:26px 0 6px}h3{margin:0 0 6px}p{margin:6px 0}
+.tabs,.sub{display:flex;gap:8px;flex-wrap:wrap}.sub{border-bottom:1px solid var(--bd);margin-top:14px;gap:22px}
+.tb{background:var(--pn);color:var(--mu);border:0;border-radius:99px;padding:12px 20px;font:600 17px system-ui;cursor:pointer;display:flex;gap:10px;align-items:center}
+.tb i{font-style:normal;font-size:12px;background:#ffffff14;border-radius:99px;padding:2px 9px}.tb.on{background:#f4f5f8;color:#101524}.tb.on i{background:var(--or);color:#fff}
+.sb{background:none;border:0;color:var(--mu);font:600 16px system-ui;padding:12px 0;cursor:pointer;border-bottom:3px solid transparent}.sb.on{color:var(--fg);border-color:var(--or)}
+.pn{background:var(--pn);border-radius:22px;padding:22px;margin:14px 0}.pn2{background:var(--pn2);border-radius:14px;padding:14px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.tag{display:inline-block;border-radius:99px;padding:2px 11px;font-size:12px;font-weight:700;background:#ffffff14}.tag.ok{background:#1d3a2c;color:var(--ok)}.tag.ye{background:#3a3217;color:var(--ye)}.tag.or{background:#3a2316;color:var(--or)}
+.hm{display:grid;grid-template-columns:150px repeat(6,minmax(96px,1fr));gap:6px;overflow-x:auto;min-width:760px}.hw{overflow-x:auto}
+.hm .ch{font-size:12.5px;color:var(--mu);font-weight:700;padding:4px}.hm .rn b{display:block}.hm .rn{font-size:12px;color:var(--mu);align-self:center}
+.hc{border-radius:12px;padding:10px;font-size:12.5px;min-height:74px;display:flex;align-items:center;font-weight:600}
+.map{position:relative;height:340px;background:var(--pn2);border-radius:16px;border:1px solid var(--bd)}.map .zone{position:absolute;right:0;top:0;width:50%;height:55%;background:#3a23161f;border:1px dashed var(--or);border-radius:0 16px 0 0}
+.dot{position:absolute;transform:translate(-50%,50%);display:flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}.dot i{width:16px;height:16px;border-radius:50%;display:block}
+.rk{display:grid;gap:10px}.rk .pn2{display:grid;grid-template-columns:30px 1fr auto;gap:10px}.rk .n{color:var(--or);font-size:22px;font-weight:800}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top;font-size:14px}th{color:var(--mu)}
+input,textarea,select{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:9px;font:inherit;width:100%}
+label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px;font-weight:700}.bar{height:10px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--or)}
+.kb{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:12px;overflow-x:auto;align-items:start}.kc{background:#1a2338;border-radius:16px;padding:12px}.kc h3{display:flex;gap:8px;align-items:center}.kc .n{margin-left:auto;color:var(--mu)}
+.wip{border:1px solid #c44;color:#f88;border-radius:8px;padding:0 7px;font-size:12px}
+.k{background:#f4efe6;color:#1d1d1d;border-radius:12px;padding:12px;margin-top:10px;border-left:6px solid #bbb}.k p{margin:4px 0;font-size:13.5px;color:#444}.k .mu{color:#777;font-size:12.5px}
+.k.pu{border-color:#c0392b}.k.ph{border-color:var(--or)}.k.pm{border-color:#e2b93b}.k.pb{border-color:#9aa}
+.ka{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ka button,.add{border:1px solid #bbb;background:#fff;border-radius:8px;padding:4px 9px;font:600 12.5px system-ui;cursor:pointer}.add{width:100%;padding:10px;font-size:14px;margin-top:6px}
+.ck{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}.ck input{width:auto}
+.ov{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:16px}.dg{background:var(--pn2);border-radius:16px;padding:18px;width:min(440px,100%)}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#f4f5f8;color:#101524;padding:10px 16px;border-radius:99px;z-index:60;font-weight:600}
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+</style></head><body><div class="w">
+<div class="top"><b>Bookfinder · Espace de pilotage</b><span class="mu">Mis à jour le 8 décembre 2026 · hypothèses à confirmer sur le terrain</span></div>
+<div class="tabs" id="t1"></div><div class="sub" id="t2"></div><div id="v"></div></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const H={cols:['Temps perdu','Achats en double','Prêts oubliés','Désordre','Partage','Budget'],rows:[
+['Lecteur occasionnel','quelques dizaines de livres',[[2,'Cherche 10 min un livre'],[1,'Rachète sans le savoir'],[2,'Prêté, jamais rendu'],[1,'Piles au hasard'],[0,''],[0,'']]],
+['Gros lecteur','plusieurs centaines de livres',[[3,'Plus aucun repère'],[3,'Doublons à répétition'],[1,'Quelques prêts'],[3,'Rangement saturé'],[2,'Veut conseiller'],[2,'Budget livres élevé']]],
+['Collectionneur','BD, éditions rares',[[3,'Cherche une édition précise'],[3,'Même édition deux fois'],[2,'Prêt à risque'],[3,'Séries éclatées'],[2,'Montrer sa collection'],[3,'Valeur à protéger']]],
+['Famille','livres dans plusieurs pièces',[[2,'Livres dispersés'],[1,''],[3,'Enfants et amis empruntent'],[2,'Salon, chambres, cave'],[0,''],[1,'']]],
+['Cercle d\'amis','prêts et échanges',[[1,''],[0,''],[3,'Qui a quoi ?'],[0,''],[3,'Échanger des idées'],[0,'']]]]};
+const MON=[['Collectionneurs',75,72,'ok','Paient pour protéger et retrouver une collection','Tester : forums et groupes de collectionneurs BD'],['Gros lecteurs',82,55,'ok','Beaucoup de livres, vrai besoin de localisation','Tester : clubs de lecture, comptes Instagram de lecteurs'],['Familles',55,38,'ok','Livres dans plusieurs pièces, prêts fréquents','Tester : entourage, parents d\'élèves'],['Bibliothèques associatives',30,66,'ye','Gros volumes mais budget faible, cycle long','À contacter après les premiers retours'],['Libraires d\'occasion',42,58,'ye','Besoin de stock, mais outils métier existants','À observer'],['Lecteurs occasionnels',25,18,'x','Besoin faible, peu de volonté de payer','Écartés pour l\'instant']];
+const COL={ok:'#ee8352',ye:'#e5c05b',x:'#6b7388'};
+const FEAT=[['Localiser un livre (meuble › étagère › place)','Livré','Haute','Le cœur de l\'offre'],['Livres, DVD, musique, jeux','Livré','Haute',''],['Prêts et historique','Livré','Haute',''],['Interface blanche/noire, thèmes, animations','Prêt','Haute','Gratuits : blanc, noir, Dark Academia'],['Comptes e-mail (local) et tarifs simulés','Prêt','Haute','Serveur requis pour de vrai'],['Profil, 5 favoris, parrainage (code)','Prêt','Moyenne',''],['Wishlist ❤️ et librairies proches','Prêt','Moyenne','Géolocalisation sur autorisation'],['Amis, messagerie, partage de collection','Backlog','Moyenne','Backend requis'],['Nouveautés et meilleures ventes','Backlog','Basse','Source de données à choisir'],['Bibliothèque 3D depuis une photo (IA)','Backlog','Basse','Coût IA à chiffrer']];
+const CMP=[['Goodreads','Social, notes, listes','Étagères = listes, pas l\'emplacement réel'],['The StoryGraph','Statistiques, recommandations','Idem : pas de localisation physique'],['Libib / CLZ Books','Catalogage, scan de codes-barres, prêts','À vérifier : finesse de la localisation (meuble › étagère › place)'],['Gleeph','Réseau social du livre : étagères virtuelles, scan, avis, wishlist','Étagères = catégories, pas l\'emplacement réel (à vérifier). Un titre d\'ActuaLitté évoque un redressement judiciaire : article non lu en détail, à suivre'],['Notion / tableurs','Totalement libres','Long à monter, pas de recherche « où est-il ? »']];
+const DEC=[['08/12','Interface blanche ou noire par défaut','Plus premium : les couvertures apportent la couleur'],['08/12','Valeur vendue = retrouver son livre','Quotas d\'emplacements : 2 € → 250, 3,50 € → 500'],['08/12','Le site reste statique pour l\'instant','Comptes, paiement et amis demandent un backend à choisir'],['08/12','Thèmes gratuits : Blanc, Noir, Dark Academia','Premium : Halloween, Automne, Noël'],['08/12','Parrainage : +10 emplacements par ami abonné','À comptabiliser côté serveur']];
+const VAL=['Valider le nom et le logo','Chiffrer les coûts réels avant de fixer les prix','Choisir le backend (comptes, base, paiement)','Faire relire mentions légales, CGU et confidentialité','Tester avec 5 lecteurs','Choisir le prestataire de paiement','Vérifier la conformité cookies / RGPD'];
+const INT=['Combien de livres avez-vous ? Où sont-ils rangés ?','La dernière fois que vous avez cherché un livre : combien de temps ?','Avez-vous déjà racheté un livre que vous possédiez ?','Prêtez-vous des livres ? Comment suivez-vous qui a quoi ?','Quel serait un prix juste par mois pour retrouver n\'importe quel livre en 10 secondes ?','Que feriez-vous de plus : recommandations, amis, notes ?'];
+const PLN=[['Gratuit',0,30],['Découverte',2,250],['Confort',3.5,500],['Premium','?','illimité']];
+const V={
+Projet:{'Vision':()=>`<h2>Vision</h2><div class="g3"><div class="pn"><h3>Promesse</h3><p>« Ne perdez plus jamais vos livres de vue. »</p></div><div class="pn"><h3>Idée de base</h3><p>Vendre la localisation : retrouver un livre en un clic, puis recharger ses emplacements.</p></div><div class="pn"><h3>Identité</h3><p>Nom Bookfinder en haut à gauche, interface blanche ou noire, couleur portée par les couvertures et les illustrations.</p></div></div>`,
+'Décisions':()=>`<h2>Journal des décisions</h2><div class="pn"><table><tr><th>Date</th><th>Décision</th><th>Pourquoi</th></tr>${DEC.map(d=>`<tr><td>${d[0]}</td><td><b>${d[1]}</b></td><td class="mu">${d[2]}</td></tr>`).join('')}</table></div>`,
+'Identité':()=>IDN(),'À valider':()=>{const c=ld('bfval',{});return `<h2>À valider avant le lancement</h2><div class="pn">${VAL.map((v,i)=>`<label class="ck" style="font-size:15px;color:var(--fg);margin:0"><input type="checkbox" ${c[i]?'checked':''} onchange="tg(${i},this.checked)">${v}</label>`).join('')}</div>`}},
+'Problème':{'Qui subit quoi':()=>`<h2>Qui subit quoi</h2><div class="g3">${H.rows.map(r=>`<div class="pn"><h3>${r[0]}</h3><p class="mu">${r[1]}</p>${r[2].map((c,i)=>c[0]>=2&&c[1]?`<p>• <b>${H.cols[i]}</b> : ${c[1]}</p>`:'').join('')}</div>`).join('')}</div>`,
+'Zones de chaleur':()=>`<h2>Zones de chaleur</h2><p class="mu">Qui subit quoi, et avec quelle intensité. Plus la case est foncée, plus la conséquence est lourde pour cette cible. Hypothèses de départ, à confirmer par les interviews.</p><div class="pn hw"><div class="hm"><div></div>${H.cols.map(c=>`<div class="ch">${c}</div>`).join('')}${H.rows.map(r=>`<div class="rn"><b>${r[0]}</b>${r[1]}</div>`+r[2].map(c=>`<div class="hc" style="background:rgba(238,131,82,${[.07,.3,.62,1][c[0]]});color:${c[0]==3?'#2a1408':'#fff'}">${c[1]||'·'}</div>`).join('')).join('')}</div></div>`},
+'Marché':{'Cibles':()=>`<h2>Où est l'argent</h2><p class="mu">Segments replacés sur le potentiel et la chance de payer. Positions estimées, à revoir après les interviews.</p><div class="g3" style="grid-template-columns:1.1fr 1fr"><div class="pn"><h3>La carte</h3><p><span class="tag or">Retenu</span> <span class="tag ye">En réserve</span> <span class="tag">Écarté</span></p><div class="map"><div class="zone"></div>${MON.map(m=>`<div class="dot" style="left:${m[1]}%;bottom:${m[2]}%"><i style="background:${COL[m[3]]}"></i>${m[0]}</div>`).join('')}<span class="mu" style="position:absolute;left:8px;top:6px;font-size:11px">Potentiel € ↑</span><span class="mu" style="position:absolute;right:8px;bottom:6px;font-size:11px">Chance de payer →</span></div></div><div class="pn"><h3>Le classement</h3><div class="rk">${MON.map((m,i)=>`<div class="pn2"><span class="n">${i+1}</span><div><b>${m[0]}</b><p class="mu">${m[4]}</p><p>${m[5]}</p></div><span class="tag ${m[3]=='x'?'':m[3]}">${{ok:'retenu',ye:'en réserve',x:'écarté'}[m[3]]}</span></div>`).join('')}</div></div></div>`,
+'Concurrents':()=>`<h2>Concurrents et alternatives</h2><p class="mu">Position à tester : localiser physiquement un livre, pas seulement le cataloguer. À vérifier outil par outil avant de l'affirmer.</p><div class="pn"><table><tr><th>Outil</th><th>Ce qu'il fait bien</th><th>Ce qui manque (hypothèse)</th></tr>${CMP.map(c=>`<tr><td><b>${c[0]}</b></td><td>${c[1]}</td><td class="mu">${c[2]}</td></tr>`).join('')}</table></div>`},
+'Solution':{'Fonctionnalités':()=>`<h2>Catalogue des fonctionnalités</h2><div class="pn"><table><tr><th>Fonction</th><th>État</th><th>Priorité</th><th>Note</th></tr>${FEAT.map(f=>`<tr><td><b>${f[0]}</b></td><td><span class="tag ${f[1]=='Livré'?'ok':f[1]=='Prêt'?'ye':''}">${f[1]}</span></td><td>${f[2]}</td><td class="mu">${f[3]}</td></tr>`).join('')}</table></div>`,
+'Coûts et rentabilité':()=>vCost(),'Business model':()=>`<h2>Business model</h2><p class="mu">Le service vendu : retrouver où est son livre. Les offres montent avec le nombre d'emplacements ; social, thèmes et nouveautés viennent en option.</p><div class="g3">${PLN.map(p=>`<div class="pn"><h3>${p[0]}</h3><h2 style="margin:0">${p[1]===0?'0 €':p[1]=='?'?'À définir':p[1].toString().replace('.',',')+' € / mois'}</h2><p class="mu">${p[2]} emplacements</p></div>`).join('')}</div><div class="pn"><h3>Simulateur de rentabilité</h3><p class="mu">Valeurs d'exemple, pas des prévisions : remplacez-les par vos vrais coûts.</p><div class="g3"><div><label>Prix mensuel (€)</label><input id="s_p" type="number" step=".5" value="2" oninput="sim()"></div><div><label>Abonnés</label><input id="s_n" type="number" value="100" oninput="sim()"></div><div><label>Coûts fixes / mois (€)</label><input id="s_f" type="number" value="20" oninput="sim()"></div><div><label>Frais de paiement (%)</label><input id="s_e" type="number" value="3" oninput="sim()"></div></div><div id="sim" class="pn2" style="margin-top:12px"></div></div>`},
+'Terrain':{'Trame d\'interview':()=>`<h2>Trame d'interview</h2><div class="g3" style="grid-template-columns:1fr 1fr"><div class="pn"><ol>${INT.map(q=>`<li style="margin:8px 0">${q}</li>`).join('')}</ol></div><div class="pn"><h3>Compte rendu</h3><textarea id="nt" rows="12" placeholder="Notes d'entretien : nom, ce qui a surpris, prix cité, citation utile…" oninput="sv('bfnote',this.value)">${esc(ld('bfnote',''))}</textarea><p class="mu">Enregistré dans ce navigateur.</p></div></div>`},
+'Roadmap':{'Kanban':()=>vRoad()}};
+const LOGOS=[['A · Dos de livres + repère','<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0b0b0f"/><rect x="7" y="9" width="4" height="15" rx="1" fill="#fff"/><rect x="13" y="6" width="4" height="18" rx="1" fill="#fff"/><rect x="19" y="11" width="4" height="13" rx="1" fill="#fff" transform="rotate(8 21 17)"/><circle cx="25" cy="8" r="3.2" fill="#ff5a36"/></svg>'],['B · Livre ouvert','<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#ff5a36"/><path d="M8 22V10l8 3 8-3v12l-8-3z" fill="#fff"/></svg>'],['C · « b » + loupe','<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0b0b0f"/><rect x="9" y="6" width="4" height="20" rx="2" fill="#fff"/><circle cx="19" cy="18" r="5.5" fill="none" stroke="#fff" stroke-width="3"/></svg>']];
+const NAMES=[['Bookfinder','Actuel : explicite, mais proche de noms déjà utilisés'],['Rayon','Court, évoque l\'étagère et le rayon de librairie'],['Tomo','Court, évoque le « tome »'],['Livrio','Inventé, facile à retenir'],['Bookspot','Le « point » où se trouve le livre'],['Shelfie','Jeu de mots shelf + selfie'],['Rangé','Simple, en français']];
+function IDN(){return '<h2>Identité : logos et noms</h2><p class="mu">Pistes à comparer. Avant d\'en retenir une, vérifier la disponibilité du nom (domaine, INPI, stores) : je ne l\'ai pas fait.</p><div class="g3">'+LOGOS.map(l=>'<div class="pn" style="text-align:center"><div style="width:96px;margin:0 auto">'+l[1]+'</div><p><b>'+l[0]+'</b></p></div>').join('')+'</div><div class="pn"><h3>Noms</h3><table>'+NAMES.map(n=>'<tr><td><b>'+n[0]+'</b></td><td class="mu">'+n[1]+'</td></tr>').join('')+'</table></div>'}
+/* ----- Coûts et rentabilité ----- */
+const PROV={stripe:['Stripe · cartes européennes',1.5,0.25,0],stripeb:['Stripe + Stripe Billing (abonnements)',1.5,0.25,0.7],paypal:['PayPal · paiement commercial en France',2.9,0.35,0],autre:['Autre prestataire (à saisir)',2,0.2,0]};
+const ROWS=[
+['host','Hébergement du site (GitHub Pages)','Technique',0,'m',1,'Gratuit tant que le site reste statique.'],
+['dom','Nom de domaine (.fr, .com)','Technique',12,'a',1,'Environ 10 à 15 € par an chez un registrar (estimation).'],
+['back','Base de données, comptes et paiements (Supabase Pro)','Technique',23,'m',1,'25 $ par mois (≈ 23 €) pour une appli en production. Le plan gratuit met le projet en pause après 1 semaine sans activité et se limite à 500 Mo.'],
+['mail','E-mails de confirmation et mot de passe oublié','Technique',0,'m',1,'Gratuit au début avec les offres gratuites d\'envoi d\'e-mails, payant au-delà de quelques centaines par jour (estimation).'],
+['api','Catalogue de livres (Google Books, Open Library)','Technique',0,'m',1,'Gratuit avec des limites quotidiennes ; une clé gratuite élargit la limite.'],
+['ia','Reconnaissance IA des photos d\'étagères','Technique',0,'m',0,'À chiffrer quand la fonction existera : coût par photo × nombre de photos par mois.'],
+['compta','Comptable (si vous créez une société)','Administratif',100,'m',0,'0 € en micro-entreprise ; environ 80 à 150 € par mois pour une société (estimation).'],
+['rc','Assurance responsabilité civile professionnelle','Administratif',15,'m',1,'Environ 10 à 40 € par mois selon l\'assureur (estimation).'],
+['bank','Compte bancaire professionnel','Administratif',0,'m',1,'Gratuit chez certaines banques en ligne. En micro-entreprise, un compte dédié devient obligatoire quand le chiffre d\'affaires dépasse 10 000 € deux années de suite (à vérifier).'],
+['tools','Outils (design, e-mail pro, statistiques)','Outils',10,'m',1,'Estimation.'],
+['seo1','Référencement : outils et rédaction faits par vous','Marketing',20,'m',1,'0 à 30 € par mois d\'outils ; le vrai coût est votre temps.'],
+['seo2','Référencement : consultant SEO freelance','Marketing',500,'m',0,'Environ 500 € par jour (Malt, août 2026) ; forfaits mensuels de 500 € à plusieurs milliers.'],
+['ads','Publicité en ligne (Google, Instagram, Apple Search Ads)','Marketing',200,'m',0,'Budget libre ; ce qui compte est le coût par inscription (réglage plus bas).'],
+['stk','Stickers avec QR code de l\'appli','Marketing',0,'m',1,'Calculé avec le bloc « Stickers » : quantité × prix unitaire. Un autocollant se trouve entre 0,02 et 0,27 € la pièce chez les grossistes dès 100 pièces ; les imprimeurs en ligne sont plus chers en petite quantité.'],
+['apple','Compte développeur Apple (appli iPhone native)','Boutiques',92,'a',0,'99 $ par an. Apple prend 15 à 30 % des abonnements vendus dans l\'appli : à éviter avec une appli web.'],
+['play','Compte Google Play (appli Android)','Boutiques',23,'u',0,'25 $ une seule fois ; commission de 15 % environ sur les ventes dans l\'appli.'],
+['jur','Textes légaux relus par un juriste (CGU, mentions, confidentialité)','Lancement',800,'u',1,'Estimation de 500 à 1 500 €.'],
+['inpi','Dépôt de la marque (INPI)','Lancement',190,'u',1,'Environ 190 € pour une classe (à vérifier sur inpi.fr).'],
+['logo','Logo et identité visuelle','Lancement',200,'u',1,'0 € si vous le faites vous-même, quelques centaines d\'euros avec un designer (estimation).']];
+const CD={prov:'stripe',pct:1.5,fix:0.25,extra:0,soc:21.2,tvaMode:'auto',tvaRate:20,p1:2,p2:3.5,p3:6.9,m1:50,m2:35,m3:15,annual:30,disc:20,subs:150,churn:5,stk:200,stkU:0.15,scan:2,paid:10,seoSig:5,seo2Sig:30,adsCps:3,r:{}};
+let C=Object.assign({},CD,ld('bfcost',{}));C.r=C.r||{};
+const eur=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',E0=n=>Math.round(n).toLocaleString('fr-FR')+' €';
+const rOn=r=>C.r[r[0]]&&C.r[r[0]].on!=null?C.r[r[0]].on:r[5];
+const rV=r=>r[0]==='stk'?C.stk*C.stkU:(C.r[r[0]]&&C.r[r[0]].v!=null?C.r[r[0]].v:r[3]);
+const monthlyFixed=()=>ROWS.reduce((s,r)=>s+(rOn(r)&&r[4]!=='u'?rV(r)/(r[4]==='a'?12:1):0),0);
+const setupCost=()=>ROWS.reduce((s,r)=>s+(rOn(r)&&r[4]==='u'?rV(r):0),0);
+const mktSpend=()=>ROWS.filter(r=>r[2]==='Marketing'&&rOn(r)).reduce((s,r)=>s+rV(r),0);
+const rid=id=>ROWS.find(r=>r[0]===id);
+function newPaid(){const q=C.paid/100;let s=C.stk*C.scan/100*q;if(rOn(rid('seo1')))s+=C.seoSig*q;if(rOn(rid('seo2')))s+=C.seo2Sig*q;if(rOn(rid('ads')))s+=rV(rid('ads'))/C.adsCps*q;return s}
+function cmodel(N,sc){sc=sc||1;const P=[C.p1,C.p2,C.p3].map(x=>x*sc),M=[C.m1,C.m2,C.m3],ms=M[0]+M[1]+M[2]||1,a=C.annual/100,d=C.disc/100,pc=(C.pct+C.extra)/100;let ttc=0,fee=0;
+ P.forEach((p,i)=>{const n=N*M[i]/ms,nM=n*(1-a),nA=n*a;ttc+=nM*p+nA*p*(1-d);fee+=nM*(pc*p+C.fix)+nA*(pc*p*(1-d)+C.fix/12)});
+ const f=C.tvaMode==='always'?1/(1+C.tvaRate/100):C.tvaMode==='never'?1:(ttc*12>37500?1/(1+C.tvaRate/100):1),ht=ttc*f,soc=ht*C.soc/100,fx=monthlyFixed();
+ return{ttc,ht,fee,soc,fx,vat:ttc-ht,net:ht-fee-soc-fx}}
+const cs=(k,v)=>{C[k]=+v;sv('bfcost',C);calc()};
+const cr=(id,f,v)=>{C.r[id]=C.r[id]||{};C.r[id][f]=f==='on'?(v?1:0):+v;sv('bfcost',C);calc();const t=$('c_tot');if(t)t.innerHTML=totRow()};
+const setProv=v=>{C.prov=v;if(v!=='autre'){C.pct=PROV[v][1];C.fix=PROV[v][2];C.extra=PROV[v][3]}sv('bfcost',C);render()};
+const setSoc=v=>{C.soc=+v;sv('bfcost',C);render()};
+const setTva=v=>{C.tvaMode=v;sv('bfcost',C);calc()};
+const resetC=()=>{C=Object.assign({},CD,{r:{}});sv('bfcost',C);render()};
+const ci=(k,l,st)=>`<div><label>${l}</label><input type="number" step="${st||1}" min="0" value="${C[k]}" oninput="cs('${k}',this.value)"></div>`;
+const totRow=()=>`Coûts récurrents : <b>${eur(monthlyFixed())}</b> par mois (${E0(monthlyFixed()*12)} par an) · Lancement unique : <b>${E0(setupCost())}</b>`;
+function vCost(){const cats=[...new Set(ROWS.map(r=>r[2]))];
+ return `<h2>Coûts et rentabilité</h2><p class="mu">Tout ce que Bookfinder peut coûter, ce que prennent les paiements, et ce qu'il reste. Modifiez les cases : tout se recalcule. Les tarifs de Stripe, PayPal, des charges de micro-entreprise 2026, de Supabase et d'Apple viennent de leurs pages officielles ou de sources citées en bas ; le reste est une estimation à remplacer par vos devis.</p>
+<div class="pn"><h3>1. Paiement, charges et TVA</h3><div class="g3"><div><label>Prestataire de paiement</label><select onchange="setProv(this.value)">${Object.keys(PROV).map(k=>`<option value="${k}"${C.prov===k?' selected':''}>${PROV[k][0]}</option>`).join('')}</select></div>${ci('pct','Commission (%)',0.1)}${ci('fix','Frais fixes par paiement (€)',0.01)}${ci('extra','Frais en plus (%)',0.1)}
+<div><label>Statut</label><select onchange="setSoc(this.value)"><option value="21.2"${C.soc==21.2?' selected':''}>Micro-entreprise · services (BIC) 21,2 %</option><option value="25.6"${C.soc==25.6?' selected':''}>Micro-entreprise · libéral (BNC) 25,6 %</option><option value="0"${C.soc==0?' selected':''}>Société (charges non modélisées)</option></select></div>
+<div><label>TVA</label><select onchange="setTva(this.value)"><option value="auto"${C.tvaMode==='auto'?' selected':''}>Franchise, puis 20 % au-delà de 37 500 €</option><option value="always"${C.tvaMode==='always'?' selected':''}>Toujours 20 %</option><option value="never"${C.tvaMode==='never'?' selected':''}>Jamais (franchise)</option></select></div></div>
+<p class="mu">Stripe : 1,5 % + 0,25 € par carte européenne, + 0,7 % avec Stripe Billing, + 2 % si conversion de devise. PayPal : 2,9 % + 0,35 € d'après les sources consultées (page PayPal du 15 juillet 2026 : à vérifier sur votre compte). Les frais fixes pèsent lourd sur les petits prix : l'abonnement à 2 € est le plus touché, et le paiement annuel réduit cet effet.</p></div>
+<div class="pn"><h3>2. Forfaits, répartition et abonnés</h3><div class="g3">${ci('p1','Découverte : prix TTC / mois (€)',0.1)}${ci('p2','Confort : prix TTC / mois (€)',0.1)}${ci('p3','Premium : prix TTC / mois (€)',0.1)}${ci('m1','Part des abonnés Découverte (%)')}${ci('m2','Part Confort (%)')}${ci('m3','Part Premium (%)')}${ci('annual','Abonnés en paiement annuel (%)')}${ci('disc','Remise du paiement annuel (%)')}${ci('subs','Nombre d\'abonnés payants')}${ci('churn','Abonnés qui partent chaque mois (%)',0.5)}</div></div>
+<div class="pn"><h3>3. Tableau des coûts</h3><div class="hw"><table><tr><th>Poste</th><th>Montant (€)</th><th>Période</th><th>Inclus</th></tr>${cats.map(c=>`<tr><td colspan="4" style="color:var(--or);font-weight:700">${c}</td></tr>`+ROWS.filter(r=>r[2]===c).map(r=>`<tr><td><b>${r[1]}</b><div class="mu" style="font-size:12.5px">${r[6]}</div></td><td>${r[0]==='stk'?`<b>${eur(rV(r))}</b>`:`<input type="number" step="1" min="0" value="${rV(r)}" style="width:100px" oninput="cr('${r[0]}','v',this.value)">`}</td><td class="mu">${{m:'par mois',a:'par an',u:'une fois'}[r[4]]}</td><td><input type="checkbox" ${rOn(r)?'checked':''} onchange="cr('${r[0]}','on',this.checked)"></td></tr>`).join('')).join('')}</table></div><p id="c_tot" style="margin-top:10px">${totRow()}</p></div>
+<div class="pn"><h3>4. Stickers QR et acquisition</h3><div class="g3">${ci('stk','Stickers imprimés par mois')}${ci('stkU','Prix par sticker (€)',0.01)}${ci('scan','Scans qui donnent une inscription (%)',0.5)}${ci('paid','Inscrits qui deviennent payants (%)',0.5)}${ci('seoSig','Inscriptions par mois grâce au SEO fait maison')}${ci('seo2Sig','Inscriptions par mois avec un consultant SEO')}${ci('adsCps','Coût par inscription en publicité (€)',0.1)}</div><p class="mu">Ces pourcentages sont des hypothèses de départ, pas des mesures : remplacez-les par vos résultats réels après les premiers stickers et les premières semaines de référencement.</p></div>
+<div id="c_out"></div><p><button class="add" style="width:auto;padding:8px 14px" onclick="resetC()">Remettre les valeurs de départ</button></p>`}
+function calc(){const o=$('c_out');if(!o)return;const N=C.subs,m=cmodel(N),fx=m.fx,mk=mktSpend(),setup=setupCost();
+ let be=0;for(let n=1;n<=20000;n++){if(cmodel(n).net>=0){be=n;break}}
+ let lo=.05,hi=30;for(let i=0;i<40;i++){const mid=(lo+hi)/2;if(cmodel(N,mid).net>=0)hi=mid;else lo=mid}
+ const ms=C.m1+C.m2+C.m3||1,avg=(C.p1*C.m1+C.p2*C.m2+C.p3*C.m3)/ms,f=m.ttc?m.ht/m.ttc:1,pc=(C.pct+C.extra)/100,d=C.disc/100;
+ const unit=N?(m.ht-m.fee-m.soc)/N:0,ltv=C.churn?unit/(C.churn/100):0,np=newPaid(),cac=np?mk/np:0,inv=fx*12+setup,first=m.net*12-setup,roi=inv?first/inv*100:0;
+ const ratio=cac?ltv/cac:0,verdict=!mk?'Aucun budget marketing : la croissance dépendra du bouche-à-oreille.':!cac?'Avec ces réglages, le marketing ne rapporte aucun abonné payant.':ratio>=3?'Rentable : un abonné rapporte plus de 3 fois ce qu\'il coûte à gagner.':ratio>=1?'Fragile : un abonné rapporte plus qu\'il ne coûte, mais avec peu de marge.':'Perdant : un abonné coûte plus à gagner qu\'il ne rapporte pendant sa durée d\'abonnement.';
+ const card=(t,v,s)=>`<div class="pn2"><div class="mu" style="font-size:12.5px">${t}</div><div style="font-size:1.5rem;font-weight:800">${v}</div><div class="mu" style="font-size:12.5px">${s||''}</div></div>`;
+ const plan=(n,p)=>[[0,'mensuel'],[1,'annuel']].map(([an,b])=>{const t=p*(an?1-d:1),ht=t*f,fee=pc*t+(an?C.fix/12:C.fix),so=ht*C.soc/100,nt=ht-fee-so;return`<tr><td><b>${n}</b> · ${b}</td><td>${eur(t)}</td><td>${eur(ht)}</td><td>${eur(fee)} <span class="mu">(${(fee/t*100).toFixed(1)} %)</span></td><td>${eur(so)}</td><td><b>${eur(nt)}</b> <span class="mu">(${(nt/t*100).toFixed(0)} %)</span></td></tr>`}).join('');
+ const sc=[...new Set([25,50,100,250,500,1000,2000,N])].sort((a,b)=>a-b);
+ const warn=[];if(C.soc>0&&m.ht*12>83600)warn.push('Au-delà de 83 600 € de chiffre d\'affaires par an, la micro-entreprise de services n\'est plus possible : il faudra passer en société.');if(C.tvaMode==='auto'&&m.ttc*12>37500)warn.push('Au-dessus de 37 500 € de chiffre d\'affaires annuel, la TVA de 20 % devient due : elle est déduite de vos prix TTC dans ce calcul.');
+ o.innerHTML=`<div class="pn"><h3>5. Ce que vous investissez et ce que vous gagnez (avec ${N} abonnés)</h3><div class="g3">
+ ${card('Investissement par mois',eur(fx),'coûts récurrents, marketing compris')}${card('Investissement par an',E0(fx*12),'+ '+E0(setup)+' de lancement')}${card('Premier investissement (1 an)',E0(inv),'coûts récurrents + lancement')}
+ ${card('Chiffre d\'affaires TTC par mois',eur(m.ttc),'HT : '+eur(m.ht))}${card('Frais de paiement par mois',eur(m.fee),m.ttc?(m.fee/m.ttc*100).toFixed(1)+' % des encaissements':'')}${card('Charges sociales par mois',eur(m.soc),C.soc+' % du chiffre d\'affaires HT')}
+ ${card('Résultat par mois',`<span style="color:${m.net>=0?'var(--ok)':'#f88'}">${eur(m.net)}</span>`,'après frais, charges et coûts')}${card('Résultat la première année',`<span style="color:${first>=0?'var(--ok)':'#f88'}">${E0(first)}</span>`,'après les coûts de lancement')}${card('Retour sur investissement',roi.toFixed(0)+' %',m.net>0&&setup?'lancement remboursé en '+(setup/m.net).toFixed(1)+' mois':'résultat de l\'année ÷ investi')}
+ ${card('Seuil de rentabilité',be?be+' abonnés':'hors d\'atteinte','pour couvrir '+eur(fx)+' par mois')}${card('Prix mensuel moyen minimum',eur(avg*hi),'pour être à l\'équilibre avec '+N+' abonnés (actuel : '+eur(avg)+')')}${card('Un abonné rapporte',eur(unit)+' / mois','sa durée moyenne : '+(C.churn?(100/C.churn).toFixed(0)+' mois':'∞')+' → '+E0(ltv)+' au total')}
+ ${card('Coût pour gagner un abonné',np?eur(cac):'—',np?np.toFixed(1)+' nouveaux payants par mois pour '+eur(mk):'aucun budget actif')}</div>
+ <p><b>${verdict}</b></p>${warn.map(w=>`<p class="mu">⚠️ ${w}</p>`).join('')}</div>
+ <div class="pn"><h3>6. Ce qu'il reste sur chaque abonnement</h3><div class="hw"><table><tr><th>Forfait</th><th>Prix TTC / mois</th><th>Prix HT</th><th>Frais de paiement</th><th>Charges sociales</th><th>Il vous reste</th></tr>${plan('Découverte',C.p1)}${plan('Confort',C.p2)}${plan('Premium',C.p3)}</table></div><p class="mu">Chaque ligne montre ce que l'abonné paie et ce qu'il vous reste avant vos coûts fixes. Les petits prix perdent une plus grande part en frais de paiement : mettre en avant le paiement annuel et les forfaits plus chers protège votre marge.</p></div>
+ <div class="pn"><h3>7. Et si vous aviez plus (ou moins) d'abonnés ?</h3><div class="hw"><table><tr><th>Abonnés</th><th>CA TTC / mois</th><th>Frais de paiement</th><th>TVA</th><th>Charges</th><th>Coûts fixes</th><th>Résultat / mois</th><th>1ère année</th><th>Retour</th></tr>${sc.map(n=>{const x=cmodel(n),y=x.net*12-setup,r=inv?y/inv*100:0;return`<tr${n===N?' style="background:#ffffff0d"':''}><td><b>${n}</b>${n===N?' ◀':''}</td><td>${E0(x.ttc)}</td><td>${E0(x.fee)}</td><td>${E0(x.vat)}</td><td>${E0(x.soc)}</td><td>${E0(x.fx)}</td><td style="color:${x.net>=0?'var(--ok)':'#f88'}"><b>${E0(x.net)}</b></td><td>${E0(y)}</td><td>${r.toFixed(0)} %</td></tr>`}).join('')}</table></div></div>
+ <div class="pn"><h3>Sources et prudence</h3><p class="mu">Stripe : page tarifs France (1,5 % + 0,25 €, Billing 0,7 %). PayPal : page des tarifs marchands (mise à jour du 15 juillet 2026) et deux guides tiers pour 2,9 % + 0,35 €. Micro-entreprise 2026 : economie.gouv.fr et service-public (21,2 % et 25,6 %, franchise de TVA à 37 500 €, plafond de 83 600 €). Supabase : page tarifs (Pro 25 $ par mois). Apple : 99 $ par an, 15 à 30 % de commission. Référencement : tarif journalier moyen d'un consultant SEO d'environ 500 € en 2026. Tout le reste est une estimation. Ce simulateur ne remplace pas un comptable : l'impôt sur le revenu, la TVA sur les ventes à des particuliers d'autres pays européens et le statut le plus avantageux sont à vérifier avec lui.</p></div>`}
+
+let a='Roadmap',b='Kanban';
+function render(){$('t1').innerHTML=Object.keys(V).map(k=>`<button class="tb ${k===a?'on':''}" onclick="a='${k}';b=Object.keys(V[a])[0];render()">${k}<i>${Object.keys(V[k]).length}</i></button>`).join('');
+ $('t2').innerHTML=Object.keys(V[a]).map(k=>`<button class="sb ${k===b?'on':''}" onclick="b=this.textContent;render()">${k}</button>`).join('');$('v').innerHTML=V[a][b]();if($('sim'))sim();if($('c_out'))calc()}
+const tg=(i,v)=>{const c=ld('bfval',{});c[i]=v;sv('bfval',c)};
+function sim(){const p=+$('s_p').value,n=+$('s_n').value,f=+$('s_f').value,e=+$('s_e').value/100,rev=p*n,net=rev*(1-e)-f,seuil=p*(1-e)>0?Math.ceil(f/(p*(1-e))):'—';
+ $('sim').innerHTML=`Revenu mensuel : <b>${rev.toFixed(2)} €</b> · Résultat après frais et coûts fixes : <b style="color:${net>=0?'var(--ok)':'#f88'}">${net.toFixed(2)} €</b> · Seuil de rentabilité : <b>${seuil} abonnés</b>`}
+/* ----- Roadmap ----- */
+const ST=['backlog','pret','cours','fini'],COLS=[['backlog','Backlog','📥'],['pret','Prêt','🚩'],['cours','En cours','🔄'],['fini','Terminé','✅']];
+const D=(s,t,d,p,v)=>({s,t,d,p,v,w:'Tom'});
+let R=ld('bfroad',null)||[
+D('fini','Concept : idée « Où est mon livre ? »','Idée de départ : retrouver l\'emplacement de son livre en un clic.','m','v0'),
+D('fini','Site : première version en ligne (GitHub Pages)','Page unique, données dans le navigateur.','m','v1'),
+D('fini','Appli : meubles, étagères, places, 4 types d\'objets','Statuts, prêts, historique, envies, sauvegarde.','h','v3'),
+D('pret','Accueil : interface blanche ou noire, logo Bookfinder en haut à gauche','Remplacer le fond crème, ajouter la bannière, l\'étagère animée et « Comment ça marche ».','h','v4'),
+D('pret','Compte : connexion e-mail locale et boutons Google / Apple','Boutons visibles, Google et Apple en attente du serveur. Mot de passe oublié en attente.','h','v4'),
+D('pret','Tarifs : quotas 250 / 500 emplacements (simulation)','Page Tarifs, jauge d\'utilisation, blocage au quota. Paiement non branché.','h','v4'),
+D('pret','Profil : photo, bio, 5 favoris, partage, parrainage','Profil façon réseau social, code de parrainage, bouton Modifier mon profil.','m','v4'),
+D('pret','Thèmes et animations (Dark Academia, Halloween, Automne, Noël)','Gratuits : Blanc, Noir, Dark Academia. Les autres avec une offre.','m','v4'),
+D('pret','Légal : cookies, mentions, CGU, confidentialité, aide, chatbot FAQ, 4 langues','Textes-modèles à faire valider. Traduction limitée au menu et aux écrans clés.','m','v4'),
+D('cours','Décision : choisir le backend (Base44 ou Supabase)','Comptes réels, base de données, paiement, messagerie.','u','v5'),
+D('backlog','Compte : Google, Apple et e-mail côté serveur','Vrais comptes, mot de passe oublié par e-mail.','h','v5'),
+D('backlog','Paiement : PayPal ou Stripe (mode test d\'abord)','Abonnements 2 € et 3,50 €, renouvellement, factures.','h','v5'),
+D('backlog','Parrainage : comptage serveur (+10 emplacements)','Suivre les inscriptions et abonnements des filleuls.','m','v5'),
+D('backlog','Amis, messagerie, partage de collection','Ajouter des amis, discuter, partager son profil.','m','v6'),
+D('backlog','Notes et avis publics sur les livres','Noter, commenter, voir les avis des amis.','m','v6'),
+D('backlog','Nouveautés et meilleures ventes','Choisir une source de données.','b','v6'),
+D('backlog','Suivi des commandes et achats','Historique des achats liés à la wishlist.','b','v6'),
+D('backlog','Bibliothèque 3D générée depuis une photo (IA)','Chiffrer le coût IA avant.','b','v7'),
+D('backlog','Chatbot intelligent (IA)','Remplacer le chatbot FAQ.','b','v7'),
+D('backlog','Traduction complète FR / EN / ES / DE','Tous les écrans.','m','v6'),
+D('backlog','Terrain : 5 interviews de lecteurs','Utiliser la trame de l\'onglet Terrain.','h','v5'),
+D('backlog','Application mobile','Après validation du modèle.','b','v8')].map((c,i)=>({id:i+1,...c}));
+const NEW=[
+D('pret',"Démarrage : bibliothèque par défaut (1 meuble, 4 étagères) et ajout immédiat","Ne plus obliger à créer un meuble avant d'ajouter un livre. Objectif : premier livre rangé en 30 secondes.",'h','v4.1'),
+D('pret',"Recherche : résultat visuel avec le meuble dessiné","Au résultat d'une recherche, afficher le meuble, surligner le dos du livre et écrire « salon, étagère du haut, place 4 ».",'h','v4.1'),
+D('pret',"Ajout rapide : scan du code-barres avec la caméra","Remplir titre, auteur et éditeur depuis l'ISBN.",'h','v4.1'),
+D('pret',"Ajout rapide : mode « enchaîner »","Garder la même étagère pour ajouter dix livres d'affilée.",'m','v4.1'),
+D('pret',"Retours : annuler une suppression, messages discrets","Remplacer les alertes par de petits messages et un bouton Annuler.",'m','v4.1'),
+D('pret',"Menu : 4 onglets et bouton « + » central","Accueil, Collection, Rangements, Profil. Wishlist et Tarifs passent dans le profil.",'m','v4.1'),
+D('pret',"Sauvegarde : rappel d'exporter régulièrement","Message tous les 30 jours tant que la synchronisation serveur n'existe pas.",'h','v4.1'),
+D('pret',"Nettoyage : retirer ce qui n'est pas réel","Masquer les faux avis, les boutons Google et Apple, le paiement simulé, le chatbot et le bandeau de cookies tant qu'ils ne servent à rien.",'h','v4.1'),
+D('pret',"Langues : masquer le sélecteur tant que la traduction est partielle","Le réafficher quand les 4 langues couvrent tous les écrans.",'m','v4.1'),
+D('pret',"Animations : emojis qui tombent désactivés par défaut","Les garder comme option dans Apparence, pour une interface calme.",'b','v4.1'),
+D('pret',"Icônes : remplacer les emojis par des icônes à trait fin","Rendu plus propre et identique sur tous les appareils.",'b','v4.1'),
+D('pret',"Thème : sombre automatique selon l'appareil","Suivre le réglage clair ou sombre du téléphone ou du Mac.",'b','v4.1'),
+D('pret',"Site : séparer la page de présentation de l'appli","Accroche, comment ça marche, tarifs et FAQ d'un côté ; l'appli sobre de l'autre.",'m','v4.1'),
+D('backlog',"Synchronisation entre appareils","Retrouver sa bibliothèque sur Mac et iPhone ; dépend du choix du backend.",'u','v5')
+];
+NEW.push(
+D('pret',"Site : accueil blanche, tarifs avec réductions 20 / 30 / 40 %, 4 langues","Livrée dans index.html (v5). L'appli passe dans app.html.",'h','v5'),
+D('pret',"Compte : activer la connexion Google","Créer un identifiant client Google (Google Cloud Console), autoriser https://tomegn3.github.io et le coller dans GID en haut de index.html.",'h','v5'),
+D('backlog',"Compte : connexion Apple","Demande un compte Apple Developer payant : à décider selon le budget.",'m','v5'),
+D('backlog',"Appli : traduction complète FR / EN / ES / DE","Les écrans de app.html restent en partie en français.",'h','v5'),
+D('backlog',"Vidéo : enregistrer une démonstration de 20 secondes","Capture d'écran du Mac (Cmd + Maj + 5), puis l'intégrer à l'accueil.",'m','v5'),
+D('backlog',"Images : captures réelles de l'appli et droits des couvertures","Les couvertures viennent d'Open Library : vérifier l'usage commercial.",'m','v5'),
+D('backlog',"Identité : choisir le logo et le nom","Voir Projet › Identité.",'m','v5'));
+NEW.push(
+D('pret',"Appli : localisation pièce › meuble › étagère › position","Livrée dans app.html (v5.1) : champ Pièce, modification d'un meuble, retrait avec déplacement des livres.",'h','v5.1'),
+D('pret',"Ajout : suggestion du livre et de l'auteur pendant la saisie du titre","Touche pour valider : remplit auteur, éditeur, ISBN, genre et couverture.",'h','v5.1'),
+D('pret',"Couvertures réelles et livres en 3D (collection, étagères, fiche)","Récupération automatique des couvertures manquantes.",'h','v5.1'),
+D('pret',"Wishlist : recherche par auteur, titre similaire ou genre","Base Google Books ; résultats avec couverture.",'h','v5.1'),
+D('pret',"Appli : traduction FR / EN / ES / DE des écrans principaux et menu de langue","Les textes légaux et l'aide restent en français.",'h','v5.1'),
+D('pret',"Interface : boîtes de dialogue uniformes, police système","Plus de fenêtres natives pour capacité, repère, retrait et suppression.",'m','v5.1'),
+D('backlog',"Photo d'une étagère : reconnaître les titres (IA)","Photographier le meuble, lire les tranches, proposer l'emplacement ; l'utilisateur corrige. Nécessite un serveur pour garder la clé IA secrète.",'h','v6'),
+D('backlog',"Déplacer un livre : nouvelle photo et comparaison avant / après","Éviter que l'appli garde un ancien emplacement.",'m','v6'),
+D('backlog',"Positionnement : FIND (retrouver), ORGANIZE (organiser), SHARE (partager)","Reformuler l'accueil et l'offre autour de ces trois piliers.",'m','v5.1'),
+D('backlog',"Terrain : tester trois applis proches avec 100 à 200 livres","Applis citées : Bookwormz!, Living Shelf, Handy Library (à vérifier). Mesurer temps de saisie, reconnaissance, précision de l'emplacement, temps pour retrouver un livre.",'h','v5.1'),
+D('backlog',"Autocollants QR sur chaque meuble","Scanner un QR sur le meuble ouvre directement ses étagères.",'b','v6'),
+D('backlog',"Appli installable sur l'iPhone (PWA) avec mode hors ligne","Icône sur l'écran d'accueil, fonctionne sans connexion.",'m','v5.1'));
+NEW.forEach((n,i)=>{if(!R.some(c=>c.t===n.t))R.push({id:1000+i,...n})});
+const sR=()=>{sv('bfroad',R);render()};
+function vRoad(){const n=R.filter(c=>c.s=='fini').length;
+ return `<h2>Roadmap Bookfinder</h2><div class="bar"><i style="width:${Math.round(n/R.length*100)}%"></i></div><p class="mu">${n} terminées sur ${R.length} · « Prêt » = validé, à mettre en ligne ou à confier à Claude</p><div class="kb">${COLS.map(c=>{const L=R.filter(x=>x.s==c[0]);return `<div class="kc"><h3>${c[2]} ${c[1]}${c[0]=='cours'?` <span class="wip">${L.length}/5</span>`:''}<span class="n">${L.length}</span></h3>${c[0]=='backlog'?'<button class="add" onclick="addC()">Ajouter</button>':''}${L.length?L.map(kc).join(''):'<p class="mu">Aucune carte.</p>'}</div>`}).join('')}</div>`}
+const kc=c=>`<div class="k p${c.p}"><b>${esc(c.t)}</b><p>${esc(c.d)}</p><div class="mu">Responsable : <b>${esc(c.w)}</b> · ${esc(c.v)}</div><div class="ka"><button onclick="mv(${c.id},-1)">◀</button><button onclick="mv(${c.id},1)">▶</button><button onclick="cp(${c.id})">Copier le brief</button><button onclick="ed(${c.id})">✏️</button><button onclick="rm(${c.id})">🗑</button></div></div>`;
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)};
+function dlg(x){const o=document.createElement('div');o.className='ov';o.innerHTML='<div class="dg">'+x+'</div>';o.onclick=e=>{if(e.target===o)o.remove()};document.body.append(o);return o}
+function mv(id,d){const c=R.find(x=>x.id==id),i=ST.indexOf(c.s)+d;if(i<0||i>3)return;if(ST[i]=='cours'&&R.filter(x=>x.s=='cours').length>=5)return toast('5 cartes maximum en cours.');c.s=ST[i];sR()}
+function form(title,c,ok){const o=dlg('<h3>'+title+'</h3><label>Titre</label><input id="f_t" value="'+esc(c.t)+'"><label>Description</label><textarea id="f_d" rows="3">'+esc(c.d)+'</textarea><label>Priorité</label><select id="f_p">'+[['u','Urgente'],['h','Haute'],['m','Moyenne'],['b','Basse']].map(p=>'<option value="'+p[0]+'"'+(c.p==p[0]?' selected':'')+'>'+p[1]+'</option>').join('')+'</select><div class="ka"><button id="f_ok">Enregistrer</button><button id="f_no">Annuler</button></div>');
+ o.querySelector('#f_no').onclick=()=>o.remove();o.querySelector('#f_ok').onclick=()=>{const t=o.querySelector('#f_t').value.trim();if(!t)return;ok(t,o.querySelector('#f_d').value,o.querySelector('#f_p').value);o.remove();sR()}}
+function addC(){form('Nouvelle carte',{t:'',d:'',p:'m'},(t,d,p)=>R.push({id:Date.now(),s:'backlog',t,d,p,v:'',w:'Tom'}))}
+function ed(id){const c=R.find(x=>x.id==id);form('Modifier la carte',c,(t,d,p)=>{c.t=t;c.d=d;c.p=p})}
+function rm(id){const o=dlg('<h3>Supprimer cette carte ?</h3><div class="ka"><button id="y">Supprimer</button><button id="n">Annuler</button></div>');o.querySelector('#n').onclick=()=>o.remove();o.querySelector('#y').onclick=()=>{R=R.filter(x=>x.id!=id);o.remove();sR()}}
+function cp(id){const c=R.find(x=>x.id==id),t='Tâche : '+c.t+'\nDétail : '+c.d+'\nPriorité : '+c.p+' · Version : '+c.v;
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Brief copié')).catch(()=>{const o=dlg('<h3>Brief à copier</h3><textarea rows="5" readonly>'+esc(t)+'</textarea><div class="ka"><button id="c">Fermer</button></div>');o.querySelector('#c').onclick=()=>o.remove();o.querySelector('textarea').select()})}
+render();
+</script></body></html>
