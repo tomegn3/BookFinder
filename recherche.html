@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bookfinder · Rechercher un livre</title>
+<style>
+:root{--bg:#fff;--fg:#0b0b0f;--mu:#6b7280;--bd:#e5e7eb;--hv:#f5f5f7;--ac:#ff5a36}
+[data-t=noir]{--bg:#0a0a0a;--fg:#f5f5f5;--mu:#9ca3af;--bd:#262626;--hv:#161616}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.w{max-width:600px;margin:0 auto;padding:24px 16px 80px}h1{font-size:1.9rem;letter-spacing:-.03em;margin:0 0 14px}h2{margin:0;font-size:1.35rem;letter-spacing:-.02em}h3{margin:0 0 4px}
+.sb{position:relative}.sb>svg{position:absolute;left:15px;top:50%;margin-top:-10px;width:20px;height:20px;fill:none;stroke:var(--mu);stroke-width:1.8;stroke-linecap:round}
+.sb input{width:100%;padding:15px 46px 15px 46px;border:1px solid var(--bd);border-radius:16px;font:inherit;background:var(--bg);color:var(--fg);outline:none}.sb input:focus{border-color:var(--fg)}
+.spin{position:absolute;right:15px;top:50%;margin-top:-9px;width:18px;height:18px;border:2px solid var(--bd);border-top-color:var(--fg);border-radius:50%;animation:r .7s linear infinite;display:none}.sb.ld .spin{display:block}@keyframes r{to{transform:rotate(360deg)}}
+.lb{list-style:none;margin:8px 0 0;padding:6px;border:1px solid var(--bd);border-radius:16px;box-shadow:0 12px 36px #0001;max-height:72vh;overflow:auto;background:var(--bg)}
+.lb li{display:flex;gap:12px;padding:8px;border-radius:12px;cursor:pointer;align-items:center}.lb li.on,.lb li:hover{background:var(--hv)}.lb li.nt{cursor:default;color:var(--mu);font-size:13px}.lb li.nt:hover{background:none}
+.cvr{width:44px;height:64px;border-radius:5px;flex:none;object-fit:cover;background:var(--hv);box-shadow:0 2px 6px #0003;display:grid;place-items:center;color:var(--mu);font-weight:700;font-size:13px}
+.tx{min-width:0}.tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tx span{display:block;color:var(--mu);font-size:14px}.tx em{font-style:normal;color:var(--mu);font-size:12.5px}
+.mu{color:var(--mu)}.sm{font-size:13px}.err{color:#b42318;font-size:13.5px;margin:8px 0 0}.sr{position:absolute;left:-9999px}
+.fh{display:flex;gap:16px;margin:14px 0}.fh .cvr{width:120px;height:180px;font-size:22px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:14px}dt{color:var(--mu)}dd{margin:0}
+.desc{font-size:14px;color:var(--mu)}
+.loc{border:1px solid var(--bd);border-radius:18px;padding:16px;margin:16px 0}
+label{display:block;font-size:12px;font-weight:700;color:var(--mu);margin:10px 0 4px}
+select,input[type=number]{width:100%;padding:11px;border:1px solid var(--bd);border-radius:12px;font:inherit;background:var(--bg);color:var(--fg)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cells{display:flex;gap:2px;align-items:flex-end;margin-top:14px;padding:22px 6px 4px;border-bottom:6px solid var(--bd)}
+.cells i{flex:1;max-width:14px;height:34px;border-radius:2px 2px 0 0;position:relative}.cells i.e{border:1px dashed var(--bd);height:26px}
+.cells i.me{background:var(--ac);outline:3px solid var(--ac);outline-offset:1px;box-shadow:0 0 14px #ff5a36aa}
+.cells i.me svg{position:absolute;top:-24px;left:50%;margin-left:-9px;width:18px;height:18px;fill:var(--ac);stroke:var(--ac);animation:b 1.2s ease-in-out infinite}@keyframes b{50%{transform:translateY(-4px)}}
+.pl{color:var(--ac);font-weight:700;font-size:14px;margin:10px 0 0}
+.btn{border:0;border-radius:12px;padding:12px 18px;background:var(--fg);color:var(--bg);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.g{background:var(--bg);color:var(--fg);border:1px solid var(--bd)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.lk{background:none;border:0;color:var(--fg);font:inherit;font-weight:700;cursor:pointer;padding:6px 0;text-decoration:underline}
+.ok{background:#e8f6ee;color:#14633c;padding:14px;border-radius:14px;font-weight:700}[data-t=noir] .ok{background:#12301f;color:#7be0a0}
+[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main class="w">
+<h1 id="h"></h1>
+<div class="sb" id="sb"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="lb" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="spin"></span></div>
+<div id="st" class="sr" role="status" aria-live="polite"></div>
+<ul class="lb" id="lb" role="listbox" hidden></ul>
+<section id="fi" hidden></section>
+</main>
+<script>
+/* Clé Google Books gratuite (facultative) : elle élargit la limite de recherches par jour. */
+const GB_KEY='';
+const LG=['fr','en','es','de'];
+const D=`
+h|Rechercher un livre|Search for a book|Buscar un libro|Buch suchen
+ph|Titre ou auteur…|Title or author…|Título o autor…|Titel oder Autor…
+hint|Tapez au moins 2 lettres.|Type at least 2 letters.|Escribe al menos 2 letras.|Geben Sie mindestens 2 Buchstaben ein.
+load|Recherche…|Searching…|Buscando…|Suche läuft…
+none|Aucun résultat.|No results.|Sin resultados.|Keine Ergebnisse.
+err|Recherche indisponible (connexion ?).|Search unavailable (connection?).|Búsqueda no disponible (¿conexión?).|Suche nicht verfügbar (Verbindung?).
+olnote|Google Books ne répond pas : résultats Open Library.|Google Books is not responding: Open Library results.|Google Books no responde: resultados de Open Library.|Google Books antwortet nicht: Ergebnisse von Open Library.
+found|{n} résultats|{n} results|{n} resultados|{n} Ergebnisse
+unk|Auteur inconnu|Unknown author|Autor desconocido|Autor unbekannt
+back|Retour aux résultats|Back to results|Volver a los resultados|Zurück zu den Ergebnissen
+pub|Éditeur|Publisher|Editorial|Verlag
+yr|Année|Year|Año|Jahr
+isbn|ISBN|ISBN|ISBN|ISBN
+gen|Genre|Genre|Género|Genre
+pg|{n} pages|{n} pages|{n} páginas|{n} Seiten
+locT|Où le ranger ?|Where to store it?|¿Dónde guardarlo?|Wohin damit?
+room|Pièce|Room|Habitación|Raum
+noroom|Sans pièce|No room|Sin habitación|Ohne Raum
+furn|Meuble|Furniture|Mueble|Möbel
+shelf|Étagère|Shelf|Estante|Regal
+pos|Position (1 = la plus à gauche)|Position (1 = leftmost)|Posición (1 = la más a la izquierda)|Position (1 = ganz links)
+freeN|{n} libres|{n} free|{n} libres|{n} frei
+full|plein|full|lleno|voll
+busy|Cette place est occupée par « {t} ». Choisissez-en une autre.|This spot is taken by “{t}”. Choose another.|Este lugar está ocupado por «{t}». Elige otro.|Dieser Platz ist von „{t}“ belegt. Wählen Sie einen anderen.
+cap|Cette étagère n'a pas cette place.|This shelf does not have that spot.|Este estante no tiene ese lugar.|Dieses Regal hat diesen Platz nicht.
+save|Ranger ici|Store here|Guardar aquí|Hier einräumen
+saved|Rangé :|Stored:|Guardado:|Eingeräumt:
+dup|Ce livre est déjà dans votre bibliothèque.|This book is already in your library.|Este libro ya está en tu biblioteca.|Dieses Buch ist schon in Ihrer Bibliothek.
+wish|Ajouter à ma wishlist|Add to my wishlist|Añadir a mi lista de deseos|Zur Wunschliste
+wishOk|Ajouté à votre wishlist.|Added to your wishlist.|Añadido a tu lista de deseos.|Zur Wunschliste hinzugefügt.
+openApp|Ouvrir l'appli|Open the app|Abrir la app|App öffnen
+again|Chercher un autre livre|Search another book|Buscar otro libro|Weiteres Buch suchen
+top|étagère du haut|top shelf|estante superior|oberstes Regal
+bot|étagère du bas|bottom shelf|estante inferior|unterstes Regal
+only|étagère unique|single shelf|estante único|einzelnes Regal
+nth|{n}e étagère en partant du haut|shelf {n} from the top|estante {n} desde arriba|Regal {n} von oben
+spot|place {n} en partant de la gauche|spot {n} from the left|lugar {n} desde la izquierda|Platz {n} von links
+`.trim().split('\n').reduce((o,l)=>{const a=l.split('|');o[a[0]]=a.slice(1);return o},{});
+const ST=()=>{try{return JSON.parse(localStorage.getItem('bf3'))||{}}catch(e){return{}}};
+const dflt=()=>({fu:[],sh:[],it:[],ev:[],wi:[],favs:[]});
+let S=Object.assign(dflt(),ST()),lang=LG.includes(S.lang)?S.lang:'fr',_u=0,res=[],act=-1,cur=null,loc={room:'',f:0,sh:0,slot:1},ctl,timer;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=(k,o,lg)=>{const r=D[k]||[k];let s=r[LG.indexOf(lg||lang)]||r[0];if(o)for(const x in o)s=s.split('{'+x+'}').join(o[x]);return s};
+const uid=()=>Date.now()*1000+(_u=(_u+1)%1000);
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const https=u=>u?String(u).replace(/^http:/,'https:').replace('&edge=curl',''):'';
+const PAL=['#8c7b6b','#6f7f6a','#a3715a','#7d6b82','#5f7d82','#9a6670','#8a7a55','#6b7585','#b09a5e'];
+const gc=g=>{let h=0;for(const c of String(g||'?'))h=(h*31+c.charCodeAt(0))%997;return PAL[h%PAL.length]};
+const gmap=c=>{c=String(c||'');return/mystery|detective|thriller|crime/i.test(c)?'Policier':/science fiction/i.test(c)?'Science-fiction':/fantasy/i.test(c)?'Fantasy':/juvenile|young adult|children/i.test(c)?'Jeunesse':/comic|graphic/i.test(c)?'BD et manga':/biograph/i.test(c)?'Biographie':/histor/i.test(c)?'Histoire':/poetry/i.test(c)?'Poésie':/cook/i.test(c)?'Cuisine':/travel/i.test(c)?'Voyage':/philosoph|social science|political|religion|essay/i.test(c)?'Essai':/science|nature|mathem/i.test(c)?'Sciences':/\bart\b/i.test(c)?'Art':/fiction|literar|novel/i.test(c)?'Roman':''};
+/* ----- données partagées avec l'appli (même clé « bf3 ») ----- */
+function mut(fn){const c=Object.assign(dflt(),ST());fn(c);localStorage.setItem('bf3',JSON.stringify(c));S=c}
+function ensure(){S=Object.assign(dflt(),ST());if(!S.defDone)mut(c=>{c.defDone=1;if(!c.fu.length&&!c.it.length){const f={id:uid(),name:'Ma bibliothèque',memo:'',room:''};c.fu.push(f);for(let k=1;k<=4;k++)c.sh.push({id:uid(),f:f.id,lv:k,cap:30})}})}
+const shelfById=id=>S.sh.find(s=>s.id===id),shelvesOf=fid=>S.sh.filter(s=>s.f===fid).sort((a,b)=>a.lv-b.lv),onShelf=id=>S.it.filter(i=>i.status==='in'&&i.shelf===id);
+const free=s=>Math.max(0,s.cap-onShelf(s.id).length),nextSlot=id=>{const u=new Set(onShelf(id).map(i=>i.slot));let n=1;while(u.has(n))n++;return n};
+const lvl=(s,lg)=>{const n=shelvesOf(s.f).length;return n<=1?t('only',0,lg):s.lv===1?t('top',0,lg):s.lv===n?t('bot',0,lg):t('nth',{n:s.lv},lg)};
+const placeStr=(f,s,slot,lg)=>(f.room?f.room+' · ':'')+f.name+' · '+lvl(s,lg)+' · '+t('spot',{n:slot},lg);
+/* ----- recherche : Google Books, puis Open Library ----- */
+function mapGB(it){const v=it.volumeInfo||{},ids=v.industryIdentifiers||[],i=ids.find(x=>x.type==='ISBN_13')||ids[0]||{},im=v.imageLinks||{};
+ return{src:'g',title:v.title||'',authors:v.authors||[],publisher:v.publisher||'',year:(v.publishedDate||'').slice(0,4),isbn:i.identifier||'',genre:(v.categories||[])[0]||'',pages:v.pageCount||0,desc:v.description||'',cover:https(im.thumbnail||im.smallThumbnail||'')}}
+async function gbFetch(q,sig){const r=await fetch('https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=8&orderBy=relevance&q='+encodeURIComponent(q)+(GB_KEY?'&key='+GB_KEY:''),{signal:sig});if(!r.ok)throw new Error('gb');return((await r.json()).items||[]).map(mapGB)}
+async function olSearch(q,sig){const r=await fetch('https://openlibrary.org/search.json?limit=8&fields=key,title,author_name,cover_i,isbn,publisher,first_publish_year,subject&q='+encodeURIComponent(q),{signal:sig});if(!r.ok)throw new Error('ol');
+ return((await r.json()).docs||[]).map(d=>({src:'o',title:d.title||'',authors:d.author_name||[],publisher:(d.publisher||[])[0]||'',year:d.first_publish_year||'',isbn:(d.isbn||[])[0]||'',genre:(d.subject||[])[0]||'',pages:0,desc:'',cover:d.cover_i?'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg':''}))}
+function merge(a,b){const out=[],idx=new Map();for(let i=0;i<Math.max(a.length,b.length);i++)[a[i],b[i]].forEach(x=>{if(!x||!x.title)return;const k=norm(x.title)+'|'+norm(x.authors[0]);if(idx.has(k)){const o=out[idx.get(k)];if(!o.cover&&x.cover)out[idx.get(k)]=x}else{idx.set(k,out.length);out.push(x)}});return out}
+const cache=new Map();
+async function search(q){if(cache.has(q))return cache.get(q);if(ctl)ctl.abort();ctl=new AbortController();const sig=ctl.signal;let L=[],fb=false;
+ const r=await Promise.allSettled([gbFetch('intitle:"'+q+'"',sig),gbFetch('inauthor:"'+q+'"',sig)]);if(sig.aborted)throw Object.assign(new Error('abort'),{name:'AbortError'});
+ L=merge(...r.map(x=>x.status==='fulfilled'?x.value:[]));
+ if(!L.length){L=await olSearch(q,sig);fb=r.every(x=>x.status==='rejected')}
+ const out={L:L.slice(0,8),fb};cache.set(q,out);return out}
+const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalWidth>1?u:'');im.onerror=()=>r('');im.src=u});
+async function fillCover(x){if(x.isbn){const u=await probe('https://covers.openlibrary.org/b/isbn/'+x.isbn+'-M.jpg?default=false');if(u)return u}
+ try{const r=await fetch('https://openlibrary.org/search.json?limit=3&fields=title,cover_i&title='+encodeURIComponent(x.title)+(x.authors[0]?'&author='+encodeURIComponent(x.authors[0]):''));const d=await r.json(),b=(d.docs||[]).find(z=>z.cover_i&&(norm(z.title).includes(norm(x.title))||norm(x.title).includes(norm(z.title))));if(b)return'https://covers.openlibrary.org/b/id/'+b.cover_i+'-M.jpg'}catch(e){}return''}
+/* ----- liste de suggestions ----- */
+const ini=s=>String(s||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const cvHtml=(x,n)=>x.cover?'<img class="cvr" id="c'+n+'" data-n="'+n+'" src="'+esc(x.cover)+'" alt="" loading="lazy" onerror="cvErr(this)">':'<span class="cvr" id="c'+n+'">'+esc(ini(x.title))+'</span>';
+const phEl=(x,n)=>{const s=document.createElement('span');s.className='cvr';s.id='c'+n;s.textContent=ini(x.title);return s};
+function cvErr(img){const n=+img.dataset.n,x=res[n];if(!x)return;if(x.tried){img.replaceWith(phEl(x,n));return}x.tried=1;fillCover(x).then(u=>{if(res[n]!==x)return;if(u&&u!==x.cover){x.cover=u;img.src=u}else img.replaceWith(phEl(x,n))})}
+function setSt(m){$('st').textContent=m||''}
+function showList(h){const ul=$('lb');ul.innerHTML=h;ul.hidden=false;$('q').setAttribute('aria-expanded','true')}
+function hideList(){$('lb').hidden=true;$('q').setAttribute('aria-expanded','false');$('q').removeAttribute('aria-activedescendant')}
+function renderList(fb){showList((fb?'<li class="nt">'+esc(t('olnote'))+'</li>':'')+res.map((x,n)=>'<li id="o'+n+'" role="option" aria-selected="'+(n===act)+'" data-n="'+n+'" class="'+(n===act?'on':'')+'">'+cvHtml(x,n)+'<div class="tx"><b>'+esc(x.title)+'</b><span>'+esc(x.authors.join(', ')||t('unk'))+'</span><em>'+esc([x.publisher,x.year].filter(Boolean).join(' · '))+'</em></div></li>').join(''));
+ res.forEach((x,n)=>{if(!x.cover&&!x.tried){x.tried=1;fillCover(x).then(u=>{const el=$('c'+n);if(u&&res[n]===x&&el){x.cover=u;const im=document.createElement('img');im.className='cvr';im.id='c'+n;im.dataset.n=n;im.alt='';im.src=u;im.onerror=()=>cvErr(im);el.replaceWith(im)}})}})}
+async function run(q){const sb=$('sb');sb.classList.add('ld');setSt(t('load'));
+ try{const r=await search(q);if($('q').value.trim()!==q)return;res=r.L;act=-1;if(!res.length){showList('<li class="nt">'+esc(t('none'))+'</li>');setSt(t('none'))}else{renderList(r.fb);setSt(t('found',{n:res.length}))}}
+ catch(e){if(e.name==='AbortError')return;showList('<li class="nt">'+esc(t('err'))+'</li>');setSt(t('err'))}
+ finally{if($('q').value.trim()===q)sb.classList.remove('ld')}}
+function mark(n){act=n;document.querySelectorAll('#lb [role=option]').forEach(li=>{const on=+li.dataset.n===n;li.classList.toggle('on',on);li.setAttribute('aria-selected',on)});const li=$('o'+n);if(li){$('q').setAttribute('aria-activedescendant','o'+n);li.scrollIntoView({block:'nearest'})}}
+/* ----- fiche prête à être rangée ----- */
+const pin='<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/></svg>';
+function pick(n){cur=res[n];if(!cur)return;ensure();hideList();$('q').blur();const x=cur,g=gmap(x.genre)||x.genre,dup=S.it.some(i=>norm(i.title)===norm(x.title));
+ $('fi').innerHTML='<button class="lk" onclick="back()">← '+esc(t('back'))+'</button><div class="fh">'+(x.cover?'<img class="cvr" id="big" src="'+esc(x.cover)+'" alt="" onerror="this.replaceWith(phEl(cur,\'x\'))">':'<span class="cvr" id="big">'+esc(ini(x.title))+'</span>')+'<div style="min-width:0"><h2>'+esc(x.title)+'</h2><p class="mu" style="margin:4px 0">'+esc(x.authors.join(', ')||t('unk'))+'</p><dl>'+
+ [[t('pub'),x.publisher],[t('yr'),x.year],[t('isbn'),x.isbn],[t('gen'),g],[' ',x.pages?t('pg',{n:x.pages}):'']].filter(r=>r[1]).map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl></div></div>'+
+ (x.desc?'<p class="desc">'+esc(x.desc.length>380?x.desc.slice(0,380)+'…':x.desc)+'</p>':'')+(dup?'<p class="err">'+esc(t('dup'))+'</p>':'')+
+ '<div class="loc"><h3>'+esc(t('locT'))+'</h3><div id="loc"></div></div><div class="row"><button class="btn" id="sv" onclick="ranger()">'+esc(t('save'))+'</button><button class="btn g" onclick="wish()">'+esc(t('wish'))+'</button></div><p id="msg" class="mu sm" role="status"></p>';
+ $('fi').hidden=false;initLoc();drawLoc();if(!x.cover)fillCover(x).then(u=>{if(u&&cur===x){x.cover=u;const b=$('big');if(b){const im=document.createElement('img');im.className='cvr';im.id='big';im.alt='';im.src=u;b.replaceWith(im)}}})}
+function back(){$('fi').hidden=true;cur=null;$('q').focus();if(res.length)renderList(false)}
+function initLoc(){let best=null;for(const f of S.fu){const sh=shelvesOf(f.id).find(s=>free(s)>0);if(sh){best={f,sh};break}}
+ if(!best&&S.fu[0])best={f:S.fu[0],sh:shelvesOf(S.fu[0].id)[0]};loc=best&&best.sh?{room:best.f.room||'',f:best.f.id,sh:best.sh.id,slot:nextSlot(best.sh.id)}:{room:'',f:0,sh:0,slot:1}}
+function lc(k,v){if(k==='room'){loc.room=v;const f=S.fu.find(x=>(x.room||'')===v);lc('f',f?f.id:0);return}
+ if(k==='f'){loc.f=+v;const L=shelvesOf(loc.f),s=L.find(z=>free(z)>0)||L[0];loc.sh=s?s.id:0;loc.slot=s?nextSlot(s.id):1}else if(k==='sh'){loc.sh=+v;loc.slot=nextSlot(loc.sh)}
+ drawLoc()}
+function slotIn(v){loc.slot=Math.max(1,parseInt(v)||1);drawPv()}
+function drawLoc(){const rs=[...new Set(S.fu.map(f=>f.room||''))],fs=S.fu.filter(f=>(f.room||'')===loc.room),L=shelvesOf(loc.f);
+ $('loc').innerHTML=(rs.length>1?'<label>'+esc(t('room'))+'</label><select onchange="lc(\'room\',this.value)">'+rs.map(r=>'<option value="'+esc(r)+'"'+(r===loc.room?' selected':'')+'>'+esc(r||t('noroom'))+'</option>').join('')+'</select>':'')+
+ '<div class="g2"><div><label>'+esc(t('furn'))+'</label><select onchange="lc(\'f\',this.value)">'+fs.map(f=>'<option value="'+f.id+'"'+(f.id===loc.f?' selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select></div><div><label>'+esc(t('shelf'))+'</label><select onchange="lc(\'sh\',this.value)">'+L.map(s=>'<option value="'+s.id+'"'+(s.id===loc.sh?' selected':'')+'>'+esc(lvl(s))+' · '+esc(free(s)?t('freeN',{n:free(s)}):t('full'))+'</option>').join('')+'</select></div></div>'+
+ '<label>'+esc(t('pos'))+'</label><input type="number" min="1" value="'+loc.slot+'" oninput="slotIn(this.value)"><div id="pv"></div>';drawPv()}
+function drawPv(){const s=shelfById(loc.sh),f=S.fu.find(x=>x.id===loc.f),sv=$('sv');if(!s||!f){$('pv').innerHTML='';if(sv)sv.disabled=true;return}
+ const bs=onShelf(s.id),N=Math.min(s.cap,48),cells=new Array(N).fill(null),K=n=>s.cap>N?Math.min(N,Math.max(1,Math.round(n*N/s.cap))):n;
+ bs.forEach(b=>{const k=K(b.slot);if(k>=1&&k<=N&&!cells[k-1])cells[k-1]=b});const kk=K(loc.slot),taken=bs.find(b=>b.slot===loc.slot),bad=!!taken||loc.slot>s.cap;
+ $('pv').innerHTML='<div class="cells">'+cells.map((b,k)=>k+1===kk&&!bad?'<i class="me">'+pin+'</i>':b?'<i style="background:'+gc(b.genre)+'" title="'+esc(b.title)+'"></i>':'<i class="e"></i>').join('')+'</div><p class="pl">'+esc(placeStr(f,s,loc.slot))+'</p>'+(bad?'<p class="err">'+esc(taken?t('busy',{t:taken.title}):t('cap'))+'</p>':'');sv.disabled=bad}
+function ranger(){const s=shelfById(loc.sh),f=S.fu.find(x=>x.id===loc.f),x=cur;if(!s||!f||!x)return;const pl=placeStr(f,s,loc.slot),plFr=placeStr(f,s,loc.slot,'fr');
+ mut(c=>{const it={id:uid(),kind:'book',title:x.title,author:x.authors[0]||'',publisher:x.publisher,collection:'',genre:gmap(x.genre),isbn:x.isbn,cover:x.cover,rating:0,status:'in',shelf:loc.sh,slot:loc.slot,who:'',since:''};c.it.unshift(it);c.ev.push({id:uid(),item:it.id,k:'add',who:'',pl:plFr,d:new Date().toISOString()})});
+ $('fi').innerHTML='<div class="ok">✓ '+esc(t('saved'))+' '+esc(pl)+'</div><p class="row"><a class="btn" href="app.html">'+esc(t('openApp'))+'</a><button class="btn g" onclick="again()">'+esc(t('again'))+'</button></p>'}
+function wish(){const x=cur;if(!x)return;mut(c=>{if(!c.wi.some(w=>norm(w.title)===norm(x.title)))c.wi.unshift({id:uid(),title:x.title,author:x.authors[0]||'',kind:'book',cover:x.cover,isbn:x.isbn})});$('msg').textContent=t('wishOk')}
+function again(){$('fi').hidden=true;cur=null;res=[];$('q').value='';hideList();setSt('');$('q').focus()}
+/* ----- démarrage ----- */
+document.documentElement.lang=lang;document.documentElement.dataset.t=S.theme==='noir'?'noir':'blanc';
+$('h').textContent=t('h');$('q').placeholder=t('ph');$('q').setAttribute('aria-label',t('h'));ensure();
+$('q').addEventListener('input',()=>{clearTimeout(timer);const q=$('q').value.trim();if(q.length<2){if(ctl)ctl.abort();$('sb').classList.remove('ld');hideList();setSt(q?t('hint'):'');return}timer=setTimeout(()=>run(q),300)});
+$('q').addEventListener('keydown',e=>{if($('lb').hidden||!res.length)return;if(e.key==='ArrowDown'){e.preventDefault();mark((act+1)%res.length)}else if(e.key==='ArrowUp'){e.preventDefault();mark((act-1+res.length)%res.length)}else if(e.key==='Enter'&&act>=0){e.preventDefault();pick(act)}else if(e.key==='Escape')hideList()});
+$('lb').addEventListener('mousedown',e=>{const li=e.target.closest('li[data-n]');if(li){e.preventDefault();pick(+li.dataset.n)}});
+$('q').addEventListener('focus',()=>{if(res.length&&!cur&&$('q').value.trim().length>=2)renderList(false)});
+</script></body></html>
