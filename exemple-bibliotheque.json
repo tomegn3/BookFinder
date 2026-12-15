@@ -1,0 +1,91 @@
+{
+  "lang": "fr",
+  "theme": "blanc",
+  "plan": "free",
+  "bio": "",
+  "favs": [],
+  "defDone": 1,
+  "fu": [
+    {
+      "id": 1001,
+      "name": "Bibliothèque du salon",
+      "room": "Salon",
+      "memo": "À gauche de la fenêtre"
+    }
+  ],
+  "sh": [
+    {
+      "id": 2001,
+      "f": 1001,
+      "lv": 1,
+      "cap": 30
+    },
+    {
+      "id": 2002,
+      "f": 1001,
+      "lv": 2,
+      "cap": 30
+    },
+    {
+      "id": 2003,
+      "f": 1001,
+      "lv": 3,
+      "cap": 30
+    }
+  ],
+  "it": [
+    {
+      "id": 3001,
+      "kind": "book",
+      "title": "Le Petit Prince",
+      "author": "",
+      "publisher": "",
+      "collection": "",
+      "genre": "",
+      "isbn": "",
+      "cover": "",
+      "rating": 0,
+      "status": "in",
+      "shelf": 2001,
+      "slot": 1,
+      "who": "",
+      "since": ""
+    },
+    {
+      "id": 3002,
+      "kind": "book",
+      "title": "Dune",
+      "author": "",
+      "publisher": "",
+      "collection": "",
+      "genre": "",
+      "isbn": "",
+      "cover": "",
+      "rating": 0,
+      "status": "in",
+      "shelf": 2001,
+      "slot": 2,
+      "who": "",
+      "since": ""
+    },
+    {
+      "id": 3003,
+      "kind": "book",
+      "title": "L'Étranger",
+      "author": "",
+      "publisher": "",
+      "collection": "",
+      "genre": "",
+      "isbn": "",
+      "cover": "",
+      "rating": 0,
+      "status": "in",
+      "shelf": 2002,
+      "slot": 1,
+      "who": "",
+      "since": ""
+    }
+  ],
+  "ev": [],
+  "wi": []
+}
