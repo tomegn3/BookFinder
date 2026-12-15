@@ -1,0 +1,39 @@
+# Bookfinder : tâches
+
+Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
+
+## ✅ Terminé
+- Concept, première version en ligne (GitHub Pages)
+- Appli : meubles, étagères, places, 4 types d'objets, prêts, historique, wishlist, sauvegarde
+- Site d'accueil blanc, tarifs avec réductions croissantes (−20 / −30 / −40 %), 4 langues
+- Connexion e-mail locale, profil, 5 favoris, code de parrainage, thèmes
+- Localisation pièce › meuble › étagère › place, meuble dessiné dans la recherche
+- Livres en 3D avec vraie couverture, bibliothèque par défaut au premier lancement
+- Wishlist : recherche par auteur, titre similaire ou genre
+- Traduction FR / EN / ES / DE des écrans principaux, dialogues uniformes
+- Fiche complétée automatiquement (auteur, éditeur, genre, couverture, **résumé court**) avec Google Books + Open Library, diagnostic dans le profil
+- `recherche.html` : suggestions en direct et fiche prête à ranger
+- Espace de pilotage : coûts, rentabilité, roadmap
+
+## 🔄 En cours
+- Choisir le serveur (Base44 ou Supabase) : comptes réels, base de données, paiement
+
+## 📥 À faire (par priorité)
+1. Connexion Google : créer l'identifiant client, l'autoriser pour le site, le coller dans `GID` (`index.html`)
+2. Paiement : PayPal ou Stripe en mode test, puis abonnements 2 € / 3,50 € / 6,90 €
+3. Quotas et parrainage côté serveur (+10 emplacements par ami abonné)
+4. Photo d'une étagère : reconnaître les titres (IA, serveur requis)
+5. Déplacer un livre : nouvelle photo et comparaison avant / après
+6. Scan du code-barres avec la caméra
+7. Menu à 4 onglets avec bouton « + » central, thème sombre automatique
+8. Appli installable sur l'iPhone (PWA) avec mode hors ligne
+9. Traduction complète (aide, textes légaux)
+10. Amis, messagerie, partage de collection, notes et avis publics
+11. Nouveautés et meilleures ventes, suivi des commandes
+12. Autocollants QR sur les meubles
+13. Vidéo de démonstration et vraies captures d'écran
+14. Choisir le logo et le nom (voir pilotage › Identité) et vérifier leur disponibilité
+15. Faire relire les textes légaux ; vérifier les droits des couvertures
+16. 5 interviews de lecteurs ; tester trois applis proches avec 100 à 200 livres
+17. Connexion Apple (compte développeur payant)
+18. Chatbot intelligent, bibliothèque 3D générée depuis une photo, appli mobile native
