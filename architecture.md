@@ -1,0 +1,32 @@
+# Architecture
+
+## Stockage : `localStorage['bf3']`
+```json
+{
+  "lang": "fr", "theme": "blanc", "plan": "free", "bio": "", "favs": [],
+  "user": {"email": "…", "name": "…"},
+  "fu": [{"id": 1, "name": "Ma bibliothèque", "room": "Salon", "memo": ""}],
+  "sh": [{"id": 2, "f": 1, "lv": 1, "cap": 30}],
+  "it": [{"id": 10, "kind": "book", "title": "", "author": "", "publisher": "", "collection": "",
+          "genre": "", "isbn": "", "cover": "", "summary": "", "rating": 0, "status": "in",
+          "shelf": 2, "slot": 1, "who": "", "since": ""}],
+  "ev": [{"id": 11, "item": 10, "k": "add", "who": "", "pl": "", "d": "2026-12-13T10:00:00.000Z"}],
+  "wi": [{"id": 12, "title": "", "author": "", "kind": "book", "cover": "", "isbn": ""}]
+}
+```
+- `kind` : `book`, `dvd`, `music`, `game`. `status` : `in`, `reading`, `lent`, `given`, `sold`.
+- `shelf` pointe vers `sh[].id`, `slot` = position depuis la gauche (1 = la plus à gauche).
+- `bf3acc` : comptes locaux (empreinte SHA-256, **pas** de sécurité réelle). `bf3reco` : cache des suggestions.
+
+## Organisation d'`app.html`
+1. Base : écrans, données, meubles, collection.
+2. Extension v4 : en-tête, profil, tarifs, thèmes.
+3. Traducteur (`TD`, `PT`, `trS`) : le texte est écrit en français puis traduit à l'affichage.
+4. Dialogues, catalogue, 3D, langue, démarrage rapide, suggestions.
+5. Couche catalogue (`gb`, `lookup`, `enrichItem`, `diagApi`) : Google Books + Open Library.
+6. Routage et démarrage (`go`).
+
+Chaque couche **redéfinit** des fonctions de la précédente : en ajouter une nouvelle doit se faire avant la section « Routage et démarrage ».
+
+## Pages et données partagées
+`index.html` écrit `user`, `plan`, `lang` ; `recherche.html` ajoute des livres ; `app.html` lit et écrit tout. Toujours relire `bf3` avant d'écrire.
