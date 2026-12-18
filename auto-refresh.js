@@ -11,6 +11,7 @@
         var seen=localStorage.getItem(K);
         if(seen&&seen!==j.version){
           var a=document.activeElement;
+          if(document.getElementById('scan'))return;
           if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
           localStorage.setItem(K,j.version);location.reload();return;
         }

@@ -6,6 +6,7 @@ Retrouvez chaque livre (et DVD, disque, jeu) chez vous en un clic : pièce, meub
 - **`index.html`** : page d'accueil, démonstration, tarifs, connexion.
 - **`app.html`** : l'appli (collection, ajout, meubles, wishlist, profil).
 - **`recherche.html`** : recherche d'un livre avec suggestions, fiche et rangement.
+- **`scan.js`** : lecture du code-barres d'un livre (caméra ou photo), sur l'appareil, sans bibliothèque extérieure.
 - **`pilotage.html`** : espace de pilotage du projet (à ne pas y mettre d'informations confidentielles : le dépôt est public).
 
 ## Comment ça marche

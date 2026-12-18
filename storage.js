@@ -69,8 +69,10 @@ function check(text){const d=parse(String(text));if(!d||!Array.isArray(d.it)||!A
  return ok?d:null}
 function replace(text){const d=check(text);if(!d)return false;const old=get(K),next=JSON.stringify(d);if(old!==null&&!set(PREV,old)){alert(t(12));return false}if(!set(K,next)){alert(t(14));return false}blocked=false;base=next;return true}
 function undo(){const p=get(PREV);if(p===null)return false;if(!set(K,p)){alert(t(14));return false}base=p;try{localStorage.removeItem(PREV)}catch(e){}location.reload();return true}
+/* connecté à la synchronisation (comptes créés par le propriétaire) : pas de limite */
+const relie=()=>{try{return!!JSON.parse(get('bf3_synchro')).rt}catch(e){return false}};
 /* forfait : seuls les objets possédés occupent un emplacement (ni donnés, ni vendus) */
 const MAX={free:30,dec:250,conf:500,prem:9999},gone=i=>i.status==='given'||i.status==='sold';
-function quota(S){const n=(S.it||[]).filter(i=>!gone(i)).length,max=(MAX[S.plan]||MAX.free)+(+S.bonus||0);return{n,max,full:n>=max}}
+function quota(S){const n=(S.it||[]).filter(i=>!gone(i)).length,max=Math.max(relie()?MAX.prem:0,(MAX[S.plan]||MAX.free)+(+S.bonus||0));return{n,max,full:n>=max}}
 window.BF={quota,gone,unreadable:()=>blocked&&base===null,stored:()=>get(K)!==null,load,save,sync,exportNow,status,remind,check,replace,undo,t:(i,S)=>{if(S)cur=S;return t(i)},go:S=>{cur=S;return t(13)}};
 })();

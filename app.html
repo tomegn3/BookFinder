@@ -124,7 +124,7 @@ details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;fon
 <main id="app"></main>
 <div id="md" class="md" onclick="if(event.target===this)closeM()"></div>
 <nav id="nav"></nav>
-<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script>
+<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script>
 <script>
 const K={
 book:{l:'Livres',cr:'Auteur',pu:'Éditeur',co:'Collection',ic:'📖',g:['Roman','Policier','Science-fiction','Fantasy','Biographie','Histoire','Essai','BD et manga','Jeunesse','Poésie','Cuisine','Sciences','Art','Voyage','Autre']},
@@ -180,7 +180,7 @@ function go(t){tab=t;document.documentElement.dataset.t=S.theme;
 /* ---------- Accueil ---------- */
 const qFull=()=>'Quota atteint ('+BF.quota(S).max+' emplacements).',qLink='<a href="#" onclick="go(\'pr\');return false">Voir les tarifs</a>';
 /* compteur du forfait, affiché sur l'accueil et dans « Ajouter » */
-const qLine=()=>{const q=BF.quota(S);return '<p class="mu" id="qt"><span>Emplacements utilisés : '+q.n+' / '+(S.plan==='prem'?'illimité':q.max)+'</span>'+(q.full?' '+qLink:'')+'</p>'};
+const qLine=()=>{const q=BF.quota(S);return '<p class="mu" id="qt"><span>Emplacements utilisés : '+q.n+' / '+(q.max>=9999?'illimité':q.max)+'</span>'+(q.full?' '+qLink:'')+'</p>'};
 function vHome(){
  if(!S.fu.length){M('<h1>Chaque objet,<br>à sa place.</h1><div class="cd"><h3>Commençons par votre rangement</h3><p class="mu">Décrivez vos meubles une seule fois (étagères et capacité). Ensuite chaque objet aura une place précise, retrouvée en une recherche.</p><button class="btn" onclick="go(\'rg\')">Créer mon premier meuble</button></div>');return}
  M('<h1>Où est mon livre ?</h1><p class="mu">Tapez un titre : l\'appli vous dit sur quelle étagère il vous attend.</p><input id="hq" class="big" placeholder="Titre, auteur, éditeur…" value="'+esc(hq)+'" oninput="hq=this.value;homeRes()"><div id="hres"></div>');homeRes()}
@@ -234,7 +234,7 @@ function exportCsv(){const r=[['Titre','Type','Créateur','Éditeur','Collection
 const spots=(s,ex)=>{const n=free(s,ex);return n<1?(hard(s)<1?'plein':'réservé'):n+' place'+(n>1?'s':'')};
 function shelfOpts(sel,cur,ex){return S.fu.map(f=>{const L=shelvesOf(f.id);return L.length?'<optgroup label="'+esc(f.name)+'">'+L.map(s=>'<option value="'+s.id+'"'+(s.id===sel?' selected':'')+(hard(s)<1&&s.id!==cur?' disabled':'')+'>'+lvl(s)+' · '+spots(s,ex)+'</option>').join('')+'</optgroup>':''}).join('')}
 function setKind(k){fk=k;const c=K[k];document.querySelectorAll('.kb').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
- $('lc').textContent=c.cr;$('lp').textContent=c.pu;$('lo').textContent=c.co;$('gl').innerHTML=c.g.map(g=>'<option value="'+g+'">').join('');$('auto').style.display=k==='book'?'':'none'}
+ $('lc').textContent=c.cr;$('lp').textContent=c.pu;$('lo').textContent=c.co;$('gl').innerHTML=c.g.map(g=>'<option value="'+g+'">').join('');$('auto').style.display=$('sci').style.display=k==='book'?'':'none'}
 /* fno : couverture retirée par l'utilisateur, elle ne doit pas revenir toute seule */
 let fno=0;
 const pv=()=>{const u=fcov||(fk==='book'&&!fno&&$('f_i')?cvU({isbn:$('f_i').value}):''),x=$('cvx'),c=$('cvs');if(x)x.style.display=u?'':'none';if(c)c.style.display=fk==='book'?'':'none';
@@ -243,7 +243,7 @@ const setCov=u=>{fcov=u;fno=0;pv()},dropCov=()=>{fcov='';fno=1;$('cvl').innerHTM
 function vAdd(){
  if(!S.sh.length){M('<h1>Ajouter</h1><div class="cd"><p>Créez d\'abord un meuble pour savoir où ranger vos objets.</p><button class="btn" onclick="go(\'rg\')">Créer un meuble</button></div>');return}
  const e=edit?S.it.find(i=>i.id===edit):null,v=e||{kind:pre.kind||'book',title:pre.title||'',author:pre.author||''};fk=v.kind;fcov=v.cover||'';fno=v.noC?1:0;
- M('<h1>'+(e?'Modifier':'Ajouter un objet')+'</h1><div class="cd"><div class="chips">'+Object.keys(K).map(k=>'<button class="chip kb" data-k="'+k+'" onclick="setKind(\''+k+'\')">'+K[k].ic+' '+K[k].l+'</button>').join('')+'</div>'+
+ M('<h1>'+(e?'Modifier':'Ajouter un objet')+'</h1><div class="cd"><div class="chips">'+Object.keys(K).map(k=>'<button class="chip kb" data-k="'+k+'" onclick="setKind(\''+k+'\')">'+K[k].ic+' '+K[k].l+'</button>').join('')+'</div><button type="button" class="btn g" id="sci" style="margin-top:12px" onclick="scanI()">Scanner le code-barres</button>'+
  '<label>Titre</label><div class="row"><input id="f_t" value="'+esc(v.title)+'"><button class="btn g mic" onclick="dict(\'f_t\',this)">🎤</button></div>'+
  '<label id="lc"></label><div class="row"><input id="f_a" value="'+esc(v.author)+'"><button class="btn g mic" onclick="dict(\'f_a\',this)">🎤</button></div>'+
  '<label id="lp"></label><input id="f_p" value="'+esc(v.publisher)+'"><label id="lo"></label><input id="f_c" value="'+esc(v.collection)+'">'+
@@ -258,11 +258,16 @@ function dict(id,b){const R=window.SpeechRecognition||window.webkitSpeechRecogni
  const r=new R();r.lang='fr-FR';b.classList.add('rec');r.onresult=e=>{const el=$(id);el.value=(el.value+' '+e.results[0][0].transcript).trim()};r.onend=r.onerror=()=>b.classList.remove('rec');r.start()}
 function photo(inp){const f=inp.files[0];if(!f)return;const r=new FileReader(),bad=()=>{$('fm').textContent='Image illisible : choisissez une autre photo. La couverture n’a pas changé.'};
  r.onerror=bad;r.onload=e=>{const im=new Image();im.onerror=bad;im.onload=()=>{const c=document.createElement('canvas');c.width=240;c.height=Math.round(im.height*240/im.width);c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(!$('pv'))return;$('fm').textContent='';setCov(c.toDataURL('image/jpeg',.7))};im.src=e.target.result};r.readAsDataURL(f)}
+/* code-barres : lu sur l'appareil (scan.js). Un autre livre scanné remplace la fiche du précédent */
+function scanI(){SCAN.ouvrir({lang:S.lang,ok:c=>{if($('f_i'))codeLu(c)}})}
+async function codeLu(c){const o=$('f_i').value.trim();if(edit){$('f_i').value=c;pv();return}
+ if(o&&FI.isbn(o).v!==c){['f_t','f_a','f_p','f_c','f_g'].forEach(k=>$(k).value='');$('sg').innerHTML='';dropCov();fno=0}
+ $('f_i').value=c;await autofill();if($('f_i')&&$('f_i').value===c&&S.it.some(i=>FI.isbn(i.isbn).v===c))$('fm').textContent='Ce livre est déjà dans votre bibliothèque.'}
 /* complète le formulaire : ISBN exact, sinon une liste à confirmer */
 async function autofill(){const t=$('f_t').value.trim(),a=$('f_a').value.trim(),n=$('f_i').value,z=FI.isbn(n),say=m=>{if($('fm'))$('fm').textContent=m};
  if(!t&&!z.ok)return say(z.bad?ISBAD:"Renseignez le titre ou l'ISBN.");
  say('Recherche…');
- try{const r=await findBook({title:t,author:a,isbn:n});if(!$('f_t')||$('f_t').value.trim()!==t)return;
+ try{const r=await findBook({title:t,author:a,isbn:n});if(!$('f_t')||$('f_t').value.trim()!==t||$('f_i').value!==n)return;
   if(r.exact){const b=r.fill,set=(id,x)=>{if(x&&!$(id).value.trim())$(id).value=x};set('f_t',b.title);set('f_a',b.author);set('f_p',b.publisher);set('f_g',genreOf(b));if(b.cover&&!fcov&&!fno)setCov(b.cover);else pv();return say('Fiche complétée : vérifiez avant de ranger.')}
   sgR=r.show.slice(0,5);if(!sgR.length)return say('Rien trouvé : complétez à la main.');
   say('');$('sg').innerHTML=sgHead(r.conflict)+sgRows()}
@@ -394,7 +399,7 @@ function vInf(){M('<h1>Aide et informations</h1><div class="cd">'+
  det('about','À propos','<p>Bookfinder aide à retrouver ses livres (et DVD, disques, jeux) chez soi, puis à partager ses découvertes.</p>')+
  det('legal','Mentions légales','<p>Éditeur : [nom ou raison sociale], [adresse], [contact]. Hébergeur : GitHub Pages (GitHub, Inc.).</p><p class="mu">Modèle à compléter et à faire valider avant tout lancement commercial.</p>')+
  det('cgu','Conditions d\'utilisation','<p>Bookfinder est fourni pour un usage personnel. Les offres payantes (quand elles seront ouvertes) donneront droit à un nombre d\'emplacements précisé sur la page Tarifs. Le service est fourni « en l\'état » ; pensez à exporter vos données.</p><p class="mu">Modèle à faire valider (résiliation, remboursement, responsabilité).</p>')+
- det('priv','Politique de confidentialité','<p>'+(BFS.on()?'Sans synchronisation, vos livres et votre profil restent dans votre navigateur. Si vous activez la synchronisation, vos livres, meubles, prêts (avec les noms saisis), historique, favoris et wishlist, ainsi que votre adresse e-mail, sont aussi enregistrés chez Firebase, un service de Google.':'Actuellement, vos livres, votre profil et votre compte sont stockés uniquement dans votre navigateur ; aucune donnée n\'est envoyée à nos serveurs.')+' Les fonctions « Compléter la fiche » et les couvertures (Open Library) envoient votre requête à ces services. Avec un vrai compte, cette page devra préciser les données collectées, leur durée et vos droits (accès, suppression).</p><p class="mu">À faire valider (RGPD).</p>')+
+ det('priv','Politique de confidentialité','<p>Lorsque vous scannez un code-barres, l’image de la caméra est lue sur votre appareil : elle n’est ni enregistrée ni envoyée. Seul le numéro du livre est cherché chez Google Books et Open Library.</p><p>'+(BFS.on()?'Sans synchronisation, vos livres et votre profil restent dans votre navigateur. Si vous activez la synchronisation, vos livres, meubles, prêts (avec les noms saisis), historique, favoris et wishlist, ainsi que votre adresse e-mail, sont aussi enregistrés chez Firebase, un service de Google.':'Actuellement, vos livres, votre profil et votre compte sont stockés uniquement dans votre navigateur ; aucune donnée n\'est envoyée à nos serveurs.')+' Les fonctions « Compléter la fiche » et les couvertures (Open Library) envoient votre requête à ces services. Avec un vrai compte, cette page devra préciser les données collectées, leur durée et vos droits (accès, suppression).</p><p class="mu">À faire valider (RGPD).</p>')+
  det('ck','Cookies','<p>Nécessaire : stockage local du navigateur pour faire fonctionner l\'appli. Mesure d\'audience : uniquement avec votre accord (non activée pour le moment).</p><p>Choix actuel : <b>'+(S.ck?(S.ck.a?'accepté':'refusé'):'non défini')+'</b></p><button class="btn g" onclick="S.ck=null;save();ckb()">Modifier mon choix</button>')+
  '</div>')}
 function ckb(){let b=$('ck');if(b)b.remove();if(S.ck)return;b=document.createElement('div');b.id='ck';b.className='cd';
@@ -505,6 +510,8 @@ Série|Series|Serie|Serie
 Artiste|Artist|Artista|Künstler
 Label|Label|Sello|Label
 ISBN / référence (facultatif)|ISBN / reference (optional)|ISBN / referencia (opcional)|ISBN / Referenz (optional)
+Scanner le code-barres|Scan the barcode|Escanear el código de barras|Strichcode scannen
+Ce livre est déjà dans votre bibliothèque.|This book is already in your library.|Este libro ya está en tu biblioteca.|Dieses Buch ist schon in Ihrer Bibliothek.
 Compléter la fiche|Complete the record|Completar la ficha|Eintrag ergänzen
 Photo de couverture (facultatif)|Cover photo (optional)|Foto de portada (opcional)|Coverfoto (optional)
 Où le ranger ?|Where to store it?|¿Dónde guardarlo?|Wohin damit?
@@ -1091,5 +1098,5 @@ go=function(t){tab=t;lbl();document.documentElement.dataset.t=S.theme;
 if(!TH.some(t=>t[0]===S.theme))S.theme='blanc';
 S.bonus=S.bonus||0;
 {const m=/[?&]ref=(\w+)/.exec(location.search);if(m&&!S.refBy){S.refBy=m[1]}}
-save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&!document.querySelector('dialog[open]'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1])}
+save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&!document.querySelector('dialog[open]'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}}
 </script><script src="auto-refresh.js"></script></body></html>
