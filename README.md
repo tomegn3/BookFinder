@@ -28,7 +28,7 @@ Importer `data/exemple-bibliotheque.json` depuis Profil › Importer, dans un au
 
 ## Droits et limites
 - Les couvertures viennent d'Open Library et Google Books et appartiennent aux éditeurs : vérifier l'usage commercial.
-- Les mentions légales, CGU et la politique de confidentialité sont des modèles à faire relire.
+- Les mentions légales sont celles d'un site personnel non professionnel : si le service devient payant, l'identité de l'éditeur doit y figurer. Textes non relus par un juriste.
 - Google/Apple, le paiement, les amis et la messagerie demandent un serveur : voir `todo.md`.
 
 ## Documentation
