@@ -8,7 +8,10 @@
 body{margin:0;background:#fff;color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
 .w{max-width:1120px;margin:0 auto;padding:0 20px}.mu{color:var(--mu)}.sm{font-size:12.5px}
 header{position:sticky;top:0;z-index:20;background:#ffffffee;backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding-top:env(safe-area-inset-top,0)}
-.hb{display:flex;align-items:center;gap:12px;height:64px}
+.hb{display:flex;align-items:center;gap:12px;min-height:64px}
+/* téléphone : boutons de l’en-tête plus compacts, pour tenir sur une ligne */
+@media(max-width:480px){.hb{gap:8px}.hb .btn{padding:9px 12px;font-size:14px;text-align:center}}
+@media(max-width:340px){.hb{gap:6px}.hb .brand{font-size:16px}}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.03em;text-decoration:none;color:inherit;margin-right:auto}.brand svg{width:30px;height:30px}
 .nl{display:none;gap:22px}.nl a{color:var(--fg);text-decoration:none;font-weight:600;font-size:15px}@media(min-width:800px){.nl{display:flex;margin-right:auto}.brand{margin-right:0}}
 select,input{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:#fff;font-family:inherit;font-size:15px;width:auto}
@@ -21,6 +24,8 @@ h2{font-size:clamp(1.6rem,3.2vw,2.3rem);letter-spacing:-.03em;margin:0 0 8px;tex
 .lead{font-size:1.15rem;color:var(--mu);max-width:520px}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .sec{padding:56px 20px}
 /* scène 3D */
+/* les livres en 3D dépassent du bord : on coupe ce qui sort de l’écran */
+main{overflow-x:hidden;overflow-x:clip}
 .scene{perspective:1300px;height:340px;display:grid;place-items:center}
 .ring{position:relative;width:120px;height:180px;transform-style:preserve-3d;transform:rotateX(-10deg);animation:rot 24s linear infinite}
 @keyframes rot{to{transform:rotateX(-10deg) rotateY(-360deg)}}
@@ -71,6 +76,7 @@ footer{border-top:1px solid var(--bd);padding:28px 20px;display:flex;gap:18px;fl
 <header><div class="w hb" id="hd"></div></header>
 <main id="root"></main>
 <div class="ov" id="ov" onclick="if(event.target===this)closeAuth()"><div class="mc" id="mc"></div></div>
+<script src="storage.js"></script>
 <script>
 /* ===== Réglage : identifiant Google (voir guide dans l'espace de pilotage) ===== */
 const GID='';
@@ -109,7 +115,7 @@ ft5d|Blanc, noir, Dark Academia, Halloween, Noël…|White, black, Dark Academia
 ft6t|Vos données, à vous|Your data is yours|Tus datos son tuyos|Ihre Daten gehören Ihnen
 ft6d|Export à tout moment, sauvegarde simple.|Export anytime, simple backup.|Exporta cuando quieras, copia de seguridad simple.|Jederzeit exportieren, einfache Sicherung.
 price_t|Choisissez votre forfait|Choose your plan|Elige tu plan|Wählen Sie Ihren Tarif
-price_s|Offre de lancement : de −20 % à −40 %. Plus le forfait est grand, plus vous économisez.|Launch offer: −20% to −40%. The bigger the plan, the more you save.|Oferta de lanzamiento: de −20 % a −40 %. Cuanto más grande el plan, más ahorras.|Einführungsangebot: −20 % bis −40 %. Je größer der Tarif, desto mehr sparen Sie.
+price_s|Prix provisoires, susceptibles d’évoluer.|Provisional prices, subject to change.|Precios provisionales, sujetos a cambios.|Vorläufige Preise, Änderungen vorbehalten.
 mon|Mensuel|Monthly|Mensual|Monatlich
 yr|Annuel|Yearly|Anual|Jährlich
 save|Économisez jusqu'à {n} %|Save up to {n}%|Ahorra hasta {n} %|Sparen Sie bis zu {n} %
@@ -189,8 +195,8 @@ cgu|Conditions d'utilisation|Terms of use|Condiciones de uso|Nutzungsbedingungen
 priv|Confidentialité|Privacy|Privacidad|Datenschutz
 `.trim().split('\n').reduce((o,l)=>{const a=l.split('|');o[a[0]]=a.slice(1);return o},{});
 const LG=['fr','en','es','de'],PAL=['#2744d8','#1b7a4b','#b4541a','#7a3b8c','#0f6b74','#8c2f4a','#6b4a1f','#33415c','#c9a227'];
-const ST=()=>{try{return JSON.parse(localStorage.getItem('bf3'))||{}}catch(e){return{}}};
-const upd=o=>{localStorage.setItem('bf3',JSON.stringify(Object.assign(ST(),o)))};
+const ST=()=>BF.load()||{};
+const upd=o=>{const s=ST();Object.assign(s,o);return BF.save(s)};
 let S=ST(),lang=LG.includes(S.lang)?S.lang:(LG.find(l=>(navigator.language||'').startsWith(l))||'fr'),yearly=false,am='in',pend=null,dt;
 const $=id=>document.getElementById(id);
 const t=(k,o)=>{const r=D[k]||[k];let s=r[LG.indexOf(lang)]||r[0];if(o)for(const x in o)s=s.replace('{'+x+'}',o[x]);return s};
@@ -208,16 +214,16 @@ const PLN=[{k:'free',p:0,o:0,n:30,f:['f_loc','f_types','f_loans','f_export']},{k
 const SOON=new Set(['f_scan','f_cloud','f_news','f_social','f_reco','f_3d']);
 const money=n=>lang==='en'?'€'+n.toFixed(2):n.toFixed(2).replace('.',',')+' €';
 function pricing(){const cur=ST().plan||'free',m=yearly?0.8:1;
- const mx=Math.max(...PLN.filter(p=>p.p).map(p=>Math.round((1-p.p*m/p.o)*100)));
+ const mx=20;
  return '<div class="tgw"><div class="tg"><button class="'+(yearly?'':'on')+'" onclick="setY(false)">'+t('mon')+'</button><button class="'+(yearly?'on':'')+'" onclick="setY(true)">'+t('yr')+'</button></div><span class="sv">'+t('save',{n:mx})+'</span></div><div class="pg">'+
  PLN.map(p=>{const pr=p.p*m,dc=p.p?Math.round((1-pr/p.o)*100):0;
   return '<div class="pc'+(p.pop?' pp':'')+'">'+(p.pop?'<span class="bg">'+t('best')+'</span>':'')+'<h3>'+t('pn_'+p.k)+'</h3><p class="mu sm">'+t('tg_'+p.k)+'</p>'+
-  (p.p?'<div><span class="old">'+money(p.o)+'</span><span class="dc">−'+dc+' %</span></div><div class="big">'+money(pr)+'</div><div class="mu sm">'+t('per')+' · '+t(yearly?'bill_y':'bill_m')+'</div>':'<div class="big">'+t('free0')+'</div><div class="mu sm">&nbsp;</div>')+
+  (p.p?'<div class="big">'+money(pr)+'</div><div class="mu sm">'+t('per')+' · '+t(yearly?'bill_y':'bill_m')+'</div>':'<div class="big">'+t('free0')+'</div><div class="mu sm">&nbsp;</div>')+
   '<div class="slots">'+(p.n?t('slots',{n:p.n}):t('unl'))+'</div><button class="btn'+(cur===p.k?' g':'')+'" onclick="pick(\''+p.k+'\')">'+(cur===p.k?t('current'):t('choose'))+'</button>'+
   (p.k!=='free'?'<p class="mu sm" style="margin:10px 0 0">'+t('incl')+'</p>':'')+'<ul>'+p.f.map(f=>'<li>'+ico('check')+'<span>'+t(f)+(SOON.has(f)?'<span class="tag">'+t('soon')+'</span>':'')+'</span></li>').join('')+'</ul></div>'}).join('')+'</div><p class="mu sm" style="text-align:center;margin-top:18px">'+t('note_pay')+'</p>'}
 function setLang(v){lang=v;upd({lang:v});render()}
 const setY=y=>{yearly=y;$('pr').innerHTML=pricing()};
-function pick(k){pend=k;if(!ST().user){openAuth();return}upd({plan:k});S=ST();toast(t('plan_ok',{p:t('pn_'+k)}));$('pr').innerHTML=pricing()}
+function pick(k){pend=k;if(!ST().user){openAuth();return}const saved=upd({plan:k});S=ST();if(saved)toast(t('plan_ok',{p:t('pn_'+k)}));$('pr').innerHTML=pricing()}
 const start=()=>{if(ST().user)location.href='app.html';else{pend='free';openAuth()}};
 function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2800)}
 /* ----- scène 3D et démo ----- */
@@ -247,18 +253,15 @@ function note(m,e){const el=$('am');if(el){el.textContent=m;el.style.color=e?'#b
 function drawAuth(){const i=am==='in';
  $('mc').innerHTML='<button class="x" onclick="closeAuth()" aria-label="'+t('close')+'">×</button><h3>'+t('a_h')+'</h3><p class="mu" style="margin:0 0 14px">'+t('a_s')+'</p>'+
  '<button class="sb" onclick="gSign()">'+GI+'<span>'+t('a_g')+'</span></button><button class="sb" onclick="note(t(\'a_cfg\'))">'+AI+'<span>'+t('a_a')+'</span></button><div class="or"><i></i>'+t('or')+'<i></i></div>'+
- '<input id="a_e" type="email" placeholder="'+t('email')+'" autocomplete="email"><input id="a_p" type="password" placeholder="'+t('pass')+'" autocomplete="'+(i?'current-password':'new-password')+'">'+(i?'':'<input id="a_n" placeholder="'+t('name')+'">')+
- '<p id="am" class="err"></p><button class="btn full" onclick="auth()">'+(i?t('login'):t('create'))+'</button>'+(i?'<p class="sm"><a href="#" onclick="note(t(\'forgot_m\'));return false">'+t('forgot')+'</a></p>':'')+
+ '<input id="a_n" placeholder="'+t('name')+'">'+
+ '<p id="am" class="err"></p><button class="btn full" onclick="auth()">'+BF.go({lang})+'</button>'+
  '<p class="mu sm">'+t('terms',{a:'<a href="app.html#info-cgu">'+t('terms_a')+'</a>',b:'<a href="app.html#info-priv">'+t('terms_b')+'</a>'})+'</p>'+
- '<p>'+(i?t('noacc')+' <a href="#" onclick="am=\'up\';drawAuth();return false">'+t('create')+'</a>':t('haveacc')+' <a href="#" onclick="am=\'in\';drawAuth();return false">'+t('login')+'</a>')+'</p><p class="mu sm">'+t('local')+'</p>'}
+ '<p class="mu sm">'+t('local')+'</p>'}
 function gSign(){if(!GID)return note(t('g_cfg'));
  const run=()=>google.accounts.oauth2.initTokenClient({client_id:GID,scope:'openid email profile',callback:async r=>{if(!r.access_token)return;const u=await(await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}})).json();done({email:u.email,name:u.given_name||u.name||u.email.split('@')[0],photo:u.picture})}}).requestAccessToken();
  if(window.google&&google.accounts)run();else{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=run;document.head.append(s)}}
-async function auth(){const e=$('a_e').value.trim().toLowerCase(),p=$('a_p').value;if(!e||p.length<6)return note(t('err_f'),1);
- let A={};try{A=JSON.parse(localStorage.getItem('bf3acc'))||{}}catch(x){}const h=await sha(e+':'+p);
- if(am==='up'){if(A[e])return note(t('err_x'),1);A[e]=h;localStorage.setItem('bf3acc',JSON.stringify(A));done({email:e,name:($('a_n').value.trim()||e.split('@')[0])})}
- else{if(A[e]!==h)return note(t('err_b'),1);const u=ST().user;done(u&&u.email===e?u:{email:e,name:e.split('@')[0]})}}
-function done(u){const s=ST();s.user={email:u.email,name:u.name};if(u.photo)s.photo=u.photo;if(pend){s.plan=pend;pend=null}s.lang=lang;localStorage.setItem('bf3',JSON.stringify(s));location.href='app.html'}
+function auth(){const n=$('a_n').value.trim();if(!n)return $('a_n').focus();const u=ST().user;done({email:(u&&u.email)||'',name:n})}
+function done(u){const s=ST();s.user={email:u.email,name:u.name};if(u.photo)s.photo=u.photo;if(pend){s.plan=pend;pend=null}s.lang=lang;if(BF.save(s))location.href='app.html'}
 render();
 if(location.hash==='#login'||location.hash==='#signup'){am=location.hash==='#signup'?'up':'in';openAuth()}
 </script><script src="auto-refresh.js"></script></body></html>

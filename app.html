@@ -123,6 +123,7 @@ details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;fon
 <main id="app"></main>
 <div id="md" class="md" onclick="if(event.target===this)closeM()"></div>
 <nav id="nav"></nav>
+<script src="storage.js"></script>
 <script>
 const K={
 book:{l:'Livres',cr:'Auteur',pu:'Éditeur',co:'Collection',ic:'📖',g:['Roman','Policier','Science-fiction','Fantasy','Biographie','Histoire','Essai','BD et manga','Jeunesse','Poésie','Cuisine','Sciences','Art','Voyage','Autre']},
@@ -134,13 +135,14 @@ const EV={add:'ajouté',reading:'sorti pour lecture',lent:'prêté',given:'donn�
 const PAL=['#2744d8','#1b7a4b','#b4541a','#7a3b8c','#0f6b74','#8c2f4a','#6b4a1f','#33415c','#c9a227'];
 const TABS=[['home','🔍','Accueil'],['col','📚','Collection'],['add','➕','Ajouter'],['rg','🗄️','Rangements'],['wi','⭐','Envies'],['pf','👤','Profil']];
 const DEF={theme:'papier',bio:'',favs:[],fu:[],sh:[],it:[],ev:[],wi:[]};
-let S;try{S=JSON.parse(localStorage.getItem('bf3'))}catch(e){}
+let S=BF.load();
 S=Object.assign({},DEF,S||{});
 let tab='home',hq='',F={kind:'',status:'',sort:'title',view:'grid',q:''},edit=null,pre={},fk='book',fcov='',gres=[],_u=0;
 
 const $=id=>document.getElementById(id),M=h=>{$('app').innerHTML=h};
 const uid=()=>Date.now()*1000+(_u=(_u+1)%1000);
-const save=()=>{try{localStorage.setItem('bf3',JSON.stringify(S))}catch(e){alert("Stockage plein : retire des photos ou exporte tes données.")}};
+let booted=false,s0=null;const save=()=>{const ok=BF.save(S);if(!ok&&booted){if(s0){const d=JSON.parse(s0);Object.keys(S).forEach(k=>{if(!(k in d))delete S[k]});Object.assign(S,d)}throw new Error('BF_SAVE')}if(ok)s0=null;return ok};
+addEventListener('error',e=>{if(/BF_SAVE/.test(e.message))e.preventDefault()});
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fold=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const gc=g=>{let h=0;for(const c of String(g||'?'))h=(h*31+c.charCodeAt(0))%997;return PAL[h%PAL.length]};
@@ -150,6 +152,9 @@ const shelvesOf=fid=>S.sh.filter(s=>s.f===fid).sort((a,b)=>a.lv-b.lv);
 const onShelf=id=>S.it.filter(i=>i.status==='in'&&i.shelf===id);
 const free=s=>Math.max(0,s.cap-onShelf(s.id).length);
 const nextSlot=id=>{const t=new Set(onShelf(id).map(i=>i.slot));let n=1;while(t.has(n))n++;return n};
+/* retour d'un objet : son ancienne place si elle est libre, sinon une place qui n'est pas celle d'un autre objet prêté ou en lecture */
+const backSlot=(i,sid)=>{const s=shelfById(sid),t=new Set(onShelf(sid).map(x=>x.slot)),ok=n=>n>=1&&n<=s.cap&&!t.has(n);if(sid===i.shelf&&ok(i.slot))return i.slot;
+ S.it.forEach(x=>{if(x!==i&&x.shelf===sid&&(x.status==='lent'||x.status==='reading'))t.add(x.slot)});for(let n=1;n<=s.cap;n++)if(ok(n))return n;return nextSlot(sid)};
 const firstFree=()=>{for(const f of S.fu)for(const s of shelvesOf(f.id))if(free(s)>0)return s.id;return 0};
 const freeOr=i=>{const s=shelfById(i.shelf);return s&&free(s)>0?s.id:firstFree()};
 const lvl=s=>{const n=shelvesOf(s.f).length;return n<=1?'étagère unique':s.lv===1?'étagère du haut':s.lv===n?'étagère du bas':s.lv+'e étagère en partant du haut'};
@@ -165,6 +170,9 @@ function go(t){tab=t;document.documentElement.dataset.t=S.theme;
  ({home:vHome,col:vCol,add:vAdd,rg:vRg,wi:vWi,pf:vPf})[t]();window.scrollTo(0,0)}
 
 /* ---------- Accueil ---------- */
+const qFull=()=>'Quota atteint ('+BF.quota(S).max+' emplacements).',qLink='<a href="#" onclick="go(\'pr\');return false">Voir les tarifs</a>';
+/* compteur du forfait, affiché sur l'accueil et dans « Ajouter » */
+const qLine=()=>{const q=BF.quota(S);return '<p class="mu" id="qt"><span>Emplacements utilisés : '+q.n+' / '+(S.plan==='prem'?'illimité':q.max)+'</span>'+(q.full?' '+qLink:'')+'</p>'};
 function vHome(){
  if(!S.fu.length){M('<h1>Chaque objet,<br>à sa place.</h1><div class="cd"><h3>Commençons par votre rangement</h3><p class="mu">Décrivez vos meubles une seule fois (étagères et capacité). Ensuite chaque objet aura une place précise, retrouvée en une recherche.</p><button class="btn" onclick="go(\'rg\')">Créer mon premier meuble</button></div>');return}
  M('<h1>Où est mon livre ?</h1><p class="mu">Tapez un titre : l\'appli vous dit sur quelle étagère il vous attend.</p><input id="hq" class="big" placeholder="Titre, auteur, éditeur…" value="'+esc(hq)+'" oninput="hq=this.value;homeRes()"><div id="hres"></div>');homeRes()}
@@ -172,7 +180,7 @@ function homeRes(){const q=fold(hq.trim()),el=$('hres');
  if(q){const r=S.it.filter(i=>fold([i.title,i.author,i.publisher,i.collection].join(' ')).includes(q));el.innerHTML=r.length?r.map(card).join(''):'<div class="cd mu">Aucun résultat pour « '+esc(hq)+' ».</div>';return}
  const out=S.it.filter(i=>i.status!=='in'),fr=S.sh.reduce((a,s)=>a+free(s),0),n=out.length;
  el.innerHTML=(n?'<div class="cd warn"><h3>🔔 '+n+(n>1?' objets ne sont pas à leur place':' objet n\'est pas à sa place')+'</h3>'+out.map(i=>'<div class="rw" onclick="openItem('+i.id+')"><b>'+esc(i.title)+'</b><span class="mu">'+(i.who?'chez '+esc(i.who):ST[i.status][0])+'</span></div>').join('')+'</div>':'')+
- '<div class="stats"><div class="cd"><b>'+(S.it.length-n)+'</b>rangés</div><div class="cd"><b>'+n+'</b>sortis</div><div class="cd"><b>'+fr+'</b>places libres</div></div>'+
+ '<div class="stats"><div class="cd"><b>'+(S.it.length-n)+'</b>rangés</div><div class="cd"><b>'+n+'</b>sortis</div><div class="cd"><b>'+fr+'</b>places libres</div></div>'+qLine()+
  '<div class="stats">'+Object.keys(K).map(k=>'<div class="cd"><b>'+S.it.filter(i=>i.kind===k).length+'</b>'+K[k].ic+' '+K[k].l+'</div>').join('')+'</div>'}
 
 /* ---------- Collection ---------- */
@@ -289,9 +297,7 @@ function vPf(){const T=[['papier','Papier et encre','#7a2e39'],['foret','Bibliot
  M('<h1>Mon profil</h1><div class="cd"><label>Ma bio</label><textarea id="p_b" rows="3" placeholder="Ce que j\'aime lire, voir, écouter…">'+esc(S.bio)+'</textarea><button class="btn g" onclick="S.bio=$(\'p_b\').value;save();this.textContent=\'✓ Enregistrée\'">Enregistrer la bio</button></div>'+
  '<div class="cd"><h3>Apparence</h3><div class="chips">'+T.map(t=>'<button class="chip'+(S.theme===t[0]?' on':'')+'" onclick="S.theme=\''+t[0]+'\';save();go(\'pf\')"><i class="dot" style="background:'+t[2]+'"></i>'+t[1]+'</button>').join('')+'</div></div>'+
  '<div class="cd"><h3>Mes favoris</h3>'+(fv.length?fv.map(card).join(''):'<p class="mu">Épinglez un objet depuis sa fiche (☆ Favori).</p>')+'</div>'+
- '<div class="cd"><h3>Sauvegarde</h3><p class="mu">Vos données restent sur cet appareil. Exportez-les pour les transférer (Mac ↔ iPhone) ou les protéger.</p><div class="row w"><button class="btn g" onclick="dl(JSON.stringify(S),\'ma-bibliotheque.json\',\'application/json\')">⬇ Exporter</button><label class="btn g">⬆ Importer<input type="file" accept=".json" hidden onchange="imp(this)"></label></div></div>')}
-function imp(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
- r.onload=e=>{try{const d=JSON.parse(e.target.result);if(!Array.isArray(d.it))throw 0;if(!confirm('Remplacer les données actuelles par ce fichier ?'))return;S=Object.assign({},DEF,d);save();go('pf')}catch(x){alert('Fichier invalide.')}};r.readAsText(f)}
+ '<div class="cd"><h3>Sauvegarde</h3><p class="mu">Vos données restent sur cet appareil. Exportez-les pour les transférer (Mac ↔ iPhone) ou les protéger.</p><div class="row w"><button class="btn g" onclick="BF.exportNow(S)">⬇ Exporter</button><label class="btn g">⬆ Importer<input type="file" accept=".json" hidden onchange="imp(this)"></label></div>'+BF.status(S)+'</div>')}
 
 go('home');
 </script><script>
@@ -313,11 +319,11 @@ const FAQ=[
 ['Comment fonctionne le parrainage ?',"Partagez votre code (Profil). Chaque ami abonné vous offre 10 emplacements, une fois le suivi serveur en place.",'parrain parrainage ami code']];
 let amode='in',fxT='';
 const paid=()=>(S.plan||'free')!=='free';
-const quota=()=>PL[S.plan||'free'][2]+(S.bonus||0);
+const quota=()=>BF.quota(S).max;
 const IC={home:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',col:'<path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/>',add:'<path d="M12 5v14M5 12h14"/>',rg:'<path d="M4 4h16v16H4zM4 12h16M12 4v8"/>',wi:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',pf:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
 const lbl=()=>{TABS.forEach(x=>{x[1]='<svg class="ic" viewBox="0 0 24 24">'+IC[x[0]]+'</svg>';x[2]=tr(x[0])})};
 const renderNav=t=>{$('nav').innerHTML=TABS.map(x=>'<button class="'+(x[0]===t?'on':'')+'" onclick="'+(x[0]==='add'?'edit=null;pre={};':'')+'go(\''+x[0]+'\')"><b>'+x[1]+'</b>'+x[2]+'</button>').join('')};
-const ref=()=>S.ref||(S.ref=Math.random().toString(36).slice(2,8).toUpperCase(),save(),S.ref);
+const ref=()=>{if(S.ref)return S.ref;const r=Math.random().toString(36).slice(2,8).toUpperCase();S.ref=r;if(BF.save(S))return r;delete S.ref;return ''};
 
 function hdr(){let h=$('bfh');if(!h){h=document.createElement('header');h.id='bfh';document.body.prepend(h)}
  h.innerHTML='<a class="br" href="index.html" style="display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none"><svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="9" fill="#0b0b0f"/><rect x="7" y="9" width="4" height="15" rx="1" fill="#fff"/><rect x="13" y="6" width="4" height="18" rx="1" fill="#fff"/><rect x="19" y="11" width="4" height="13" rx="1" fill="#fff" transform="rotate(8 21 17)"/><circle cx="25" cy="8" r="3.2" fill="#ff5a36"/></svg>Bookfinder</a><button class="btn g" onclick="location.href=\'index.html#pricing\'">'+tr('plans')+'</button>'+lgMenu()+'<button class="btn" onclick="go(\''+(S.user?'pf':'au')+'\')">'+(S.user?'👤 '+esc(S.user.name):tr('login'))+'</button>'}
@@ -330,18 +336,14 @@ const det=(k,t,b)=>'<details id="i_'+k+'"><summary>'+t+'</summary>'+b+'</details
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const soon=()=>alert("Connexion Google / Apple : nécessite un serveur d'authentification (étape « Compte » de la roadmap). Pour l'instant, utilisez l'e-mail.");
 function vAu(){const i=amode==='in';
- M('<h1>'+(i?tr('login'):'Créer un compte')+'</h1><div class="cd"><button class="btn g" style="width:100%" onclick="soon()">Continuer avec Google</button><button class="btn g" style="width:100%" onclick="soon()">Continuer avec Apple</button><p class="mu" style="text-align:center">ou</p><label>E-mail</label><input id="a_e" type="email"><label>Mot de passe</label><input id="a_p" type="password">'+(i?'':'<label>Pseudo</label><input id="a_n">')+'<p id="am" class="mu"></p><button class="btn" style="width:100%" onclick="auth()">'+(i?tr('login'):'Créer mon compte')+'</button>'+
- '<p class="mu"><a href="#" onclick="alert(\'Réinitialisation par e-mail : disponible quand le serveur sera branché.\');return false">Mot de passe oublié ?</a></p><p class="mu">En continuant, vous acceptez les <a href="#" onclick="info(\'cgu\');return false">conditions d\'utilisation</a> et la <a href="#" onclick="info(\'priv\');return false">politique de confidentialité</a>.</p><p>'+
- (i?'Pas encore de compte ? <a href="#" onclick="amode=\'up\';vAu();return false">Créer un compte</a>':'Déjà un compte ? <a href="#" onclick="amode=\'in\';vAu();return false">Se connecter</a>')+'</p></div><p class="mu">Compte local : stocké sur cet appareil uniquement, en attendant le serveur.</p>')}
-async function auth(){const e=$('a_e').value.trim().toLowerCase(),p=$('a_p').value;if(!e||p.length<6){$('am').textContent='E-mail et mot de passe (6 caractères min.) requis.';return}
- let A={};try{A=JSON.parse(localStorage.getItem('bf3acc'))||{}}catch(x){}const h=await sha(e+':'+p);
- if(amode==='up'){if(A[e]){$('am').textContent='Compte existant : connectez-vous.';return}A[e]=h;localStorage.setItem('bf3acc',JSON.stringify(A));S.user={email:e,name:$('a_n').value.trim()||e.split('@')[0]}}
- else{if(A[e]!==h){$('am').textContent='E-mail ou mot de passe incorrect.';return}if(!S.user||S.user.email!==e)S.user={email:e,name:e.split('@')[0]}}
- save();go('home')}
+ M('<h1>'+(i?tr('login'):'Créer un compte')+'</h1><div class="cd"><button class="btn g" style="width:100%" onclick="soon()">Continuer avec Google</button><button class="btn g" style="width:100%" onclick="soon()">Continuer avec Apple</button><p class="mu" style="text-align:center">ou</p><label>Pseudo</label><input id="a_n"><p id="am" class="mu"></p><button class="btn" style="width:100%" onclick="auth()">'+BF.go(S)+'</button>'+
+ '<p class="mu">En continuant, vous acceptez les <a href="#" onclick="info(\'cgu\');return false">conditions d\'utilisation</a> et la <a href="#" onclick="info(\'priv\');return false">politique de confidentialité</a>.</p><p>'+
+ '</p></div><p class="mu">Compte local : stocké sur cet appareil uniquement, en attendant le serveur.</p>')}
+function auth(){const n=$('a_n').value.trim();if(!n)return;S.user={email:(S.user&&S.user.email)||'',name:n};save();go('home')}
 const out=()=>{S.user=null;save();go('home')};
 
 /* ----- Tarifs ----- */
-function vPr(){const cur=S.plan||'free',n=S.it.length;
+function vPr(){const cur=S.plan||'free',n=BF.quota(S).n;
  M('<h1>'+tr('plans')+'</h1><p class="mu">Le cœur du service : retrouver où est chaque livre. Plus vous avez d\'emplacements, plus l\'offre monte.</p><div class="cd">Utilisation : <b>'+n+' / '+quota()+'</b> emplacements'+(S.bonus?' (dont '+S.bonus+' offerts)':'')+'<div class="prog"><i style="width:'+Math.min(100,n/quota()*100)+'%"></i></div></div><div class="pg">'+
  Object.keys(PL).map(k=>{const p=PL[k];return '<div class="cd pc'+(k===cur?' cur':'')+'"><h3>'+p[0]+'</h3><h2 style="margin:6px 0">'+p[1]+'</h2><p class="mu">'+p[3]+'</p><button class="btn'+(k===cur?' g':'')+'" style="width:100%" onclick="setPlan(\''+k+'\')">'+(k===cur?'Offre actuelle':'Choisir')+'</button></div>'}).join('')+
  '</div><div class="cd"><h3>Options</h3><p class="mu">Nouveautés et meilleures ventes · Partager ses coups de cœur · Noter et commenter · Discuter avec ses amis · Thèmes premium</p></div><p class="mu">⚠️ Le paiement n\'est pas encore branché : choisir une offre est une simulation pour tester les quotas et les thèmes.</p>')}
@@ -393,7 +395,7 @@ function near(q){if(!navigator.geolocation)return alert('Géolocalisation indisp
 
 /* ----- Quota et favoris (5 max) ----- */
 const si0=saveItem;
-saveItem=function(){if(!edit&&S.it.length>=quota()){$('fm').innerHTML='Quota atteint ('+quota()+' emplacements). <a href="#" onclick="go(\'pr\');return false">Voir les tarifs</a>';return}si0()};
+saveItem=function(){if(!edit&&BF.quota(S).full){$('fm').innerHTML=qFull()+' '+qLink;return}si0()};
 const fv0=favIt;
 favIt=function(id){if(!S.favs.includes(id)&&S.favs.length>=5){alert('5 favoris maximum : retirez-en un d\'abord.');return}fv0(id)};
 
@@ -405,14 +407,14 @@ vPf=function(){const fv=S.favs.map(id=>S.it.find(i=>i.id===id)).filter(Boolean),
  '<label>Biographie</label><textarea id="p_b" rows="3" placeholder="Ce que j\'aime lire…">'+esc(S.bio)+'</textarea><button class="btn" onclick="psave(this)">Modifier mon profil</button></div>'+
  '<div class="cd"><h3>Mes 5 favoris</h3>'+(fv.length?fv.map(card).join(''):'<p class="mu">Épinglez jusqu\'à 5 objets depuis leur fiche (☆ Favori).</p>')+'<button class="btn g" onclick="shareP()">Partager mon profil</button></div>'+
  '<div class="cd"><h3>Apparence</h3><div class="chips">'+T+'</div><p class="mu">Thèmes 🔒 : réservés aux offres payantes.</p></div>'+
- '<div class="cd"><h3>Parrainage</h3><p class="mu">Chaque ami qui s\'abonne vous offre 10 emplacements (comptabilisé quand le serveur sera branché).</p><b>Votre code : '+ref()+'</b><br><button class="btn g" onclick="cpRef()">Copier mon lien</button></div>'+
- '<div class="cd"><h3>Sauvegarde</h3><p class="mu">Vos données restent sur cet appareil.</p><div class="row w"><button class="btn g" onclick="dl(JSON.stringify(S),\'ma-bibliotheque.json\',\'application/json\')">⬇ Exporter</button><label class="btn g">⬆ Importer<input type="file" accept=".json" hidden onchange="imp(this)"></label></div></div>'+
+ '<div class="cd"><h3>Parrainage</h3><p class="mu">Chaque ami qui s\'abonne vous offre 10 emplacements (comptabilisé quand le serveur sera branché).</p><b>Votre code : '+(ref()||'—')+'</b><br><button class="btn g" onclick="cpRef()">Copier mon lien</button></div>'+
+ '<div class="cd"><h3>Sauvegarde</h3><p class="mu">Vos données restent sur cet appareil.</p><div class="row w"><button class="btn g" onclick="BF.exportNow(S)">⬇ Exporter</button><label class="btn g">⬆ Importer<input type="file" accept=".json" hidden onchange="imp(this)"></label></div>'+BF.status(S)+'</div>'+
  (u?'<button class="btn g" style="width:100%" onclick="out()">'+tr('logout')+'</button>':'<button class="btn" style="width:100%" onclick="go(\'au\')">'+tr('login')+'</button>'))};
-function psave(b){S.bio=$('p_b').value;if(S.user&&$('p_n')&&$('p_n').value.trim())S.user.name=$('p_n').value.trim();save();hdr();b.textContent='✓ Profil enregistré'}
+function psave(b){BF.sync(S);const bio=$('p_b'),nm=$('p_n');if(bio.value!==bio.defaultValue)S.bio=bio.value;if(S.user&&nm&&nm.value!==nm.defaultValue&&nm.value.trim())S.user.name=nm.value.trim();save();hdr();b.textContent='✓ Profil enregistré'}
 function pph(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);S.photo=c.toDataURL('image/jpeg',.8);save();vPf()};im.src=e.target.result};r.readAsDataURL(f)}
 function shareP(){const fv=S.favs.map(id=>S.it.find(i=>i.id===id)).filter(Boolean).map(i=>i.title),t=(S.user?S.user.name:'Un lecteur')+' sur Bookfinder'+(fv.length?'\nMes favoris : '+fv.join(', '):'')+(S.bio?'\n'+S.bio:'');
  if(navigator.share)navigator.share({title:'Bookfinder',text:t}).catch(()=>{});else{navigator.clipboard.writeText(t);alert('Profil copié.')}}
-const cpRef=()=>{navigator.clipboard.writeText(location.origin+location.pathname+'?ref='+ref());alert('Lien de parrainage copié.')};
+const cpRef=()=>{const r=ref();if(!r)return;navigator.clipboard.writeText(location.origin+location.pathname+'?ref='+r);alert('Lien de parrainage copié.')};
 
 /* ----- Livre 3D avec sa vraie couverture ----- */
 const cvU=i=>{const n=String(i.isbn||'').replace(/[^0-9Xx]/g,'');return i.cover||(n.length>=10?'https://covers.openlibrary.org/b/isbn/'+n+'-L.jpg?default=false':'')};
@@ -609,6 +611,8 @@ const PT=[
 [/^Rangé : (.+)$/,['Stored: $1','Guardado: $1','Eingeräumt: $1']],
 [/^Votre code : (.+)$/,['Your code: $1','Tu código: $1','Ihr Code: $1']],
 [/^Quota atteint \((\d+) emplacements\)\.$/,['Quota reached ($1 spots).','Cuota alcanzada ($1 lugares).','Kontingent erreicht ($1 Plätze).']],
+[/^Emplacements utilisés : (\d+) \/ (\d+)$/,['Spots used: $1 / $2','Lugares usados: $1 / $2','Belegte Plätze: $1 / $2']],
+[/^Emplacements utilisés : (\d+) \/ illimité$/,['Spots used: $1 / unlimited','Lugares usados: $1 / ilimitado','Belegte Plätze: $1 / unbegrenzt']],
 [/^Couvertures trouvées : (\d+)$/,['Covers found: $1','Portadas encontradas: $1','Gefundene Cover: $1']],
 [/^Ce meuble contient (\d+) objets?\.$/,['This furniture contains $1 item(s).','Este mueble contiene $1 objeto(s).','Dieses Möbel enthält $1 Gegenstand/Gegenstände.']],
 [/^Ce livre est déjà dans votre bibliothèque : (.+)\. L'ajouter quand même \?$/,['This book is already in your library: $1. Add it anyway?','Este libro ya está en tu biblioteca: $1. ¿Añadirlo igualmente?','Dieses Buch ist schon in Ihrer Bibliothek: $1. Trotzdem hinzufügen?']]];
@@ -637,28 +641,31 @@ function askd(title,fields,ok,btn){const o=dg('<h3>'+title+'</h3>'+fields.map(f=
 function sured(title,text,ok,btn){const o=dg('<h3>'+title+'</h3>'+(text?'<p class="mu">'+text+'</p>':'')+'<div class="row" style="margin-top:14px"><button class="btn g" style="margin:0" onclick="dgx()">Annuler</button><button class="btn" style="margin:0" id="d_ok">'+(btn||'Valider')+'</button></div>');o.querySelector('#d_ok').onclick=()=>{dgx();ok()}}
 
 /* ----- meubles : modifier, capacité, retirer (même style partout) ----- */
-function capSh(id){const s=shelfById(id),n=onShelf(id).length;askd("Capacité de l'étagère",[{id:'c',l:"Nombre d'objets",v:s.cap,t:'number'}],v=>{const c=+v.c;if(!(c>=Math.max(1,n)&&c<=500)){toast('Valeur invalide.');return false}s.cap=c;save();vRg()})}
-function addSh(fid){const L=shelvesOf(fid);if(L.length>=30)return toast('Maximum 30 étagères.');S.sh.push({id:uid(),f:fid,lv:(L.length?L[L.length-1].lv:0)+1,cap:L.length?L[L.length-1].cap:30});save();vRg()}
-function editFu(id){const f=S.fu.find(x=>x.id===id);askd('Modifier le meuble',[{id:'n',l:'Nom',v:f.name},{id:'r',l:'Pièce',v:f.room||'',p:'Ex. Salon'},{id:'m',l:'Repère',v:f.memo||''}],v=>{f.name=v.n.trim()||f.name;f.room=v.r.trim();f.memo=v.m.trim();save();vRg()},'Enregistrer')}
+function capSh(id){const s=shelfById(id),n=onShelf(id).length,was=s.cap;askd("Capacité de l'étagère",[{id:'c',l:"Nombre d'objets",v:s.cap,t:'number'}],v=>{BF.sync(S);if(!S.sh.includes(s)){toast(BF.t(18,S));return false}const c=+v.c;if(c===+was)return;if(!(c>=Math.max(1,n)&&c<=500)){toast('Valeur invalide.');return false}s.cap=c;save();vRg()})}
+function addSh(fid){BF.sync(S);if(!S.fu.some(f=>f.id===fid)){toast(BF.t(18,S));return vRg()}const L=shelvesOf(fid);if(L.length>=30)return toast('Maximum 30 étagères.');S.sh.push({id:uid(),f:fid,lv:(L.length?L[L.length-1].lv:0)+1,cap:L.length?L[L.length-1].cap:30});save();vRg()}
+function editFu(id){const f=S.fu.find(x=>x.id===id),was={n:f.name,r:f.room||'',m:f.memo||''};askd('Modifier le meuble',[{id:'n',l:'Nom',v:f.name},{id:'r',l:'Pièce',v:f.room||'',p:'Ex. Salon'},{id:'m',l:'Repère',v:f.memo||''}],v=>{BF.sync(S);if(!S.fu.includes(f)){toast(BF.t(18,S));return false}if(v.n!==was.n)f.name=v.n.trim()||f.name;if(v.r!==was.r)f.room=v.r.trim();if(v.m!==was.m)f.memo=v.m.trim();save();vRg()},'Enregistrer')}
 const optsEx=ex=>S.fu.filter(f=>f.id!==ex).map(f=>{const L=shelvesOf(f.id);return L.length?'<optgroup label="'+esc(f.name)+'">'+L.map(s=>'<option value="'+s.id+'">'+lvl(s)+' · '+(free(s)<1?'plein':free(s)+' place'+(free(s)>1?'s':''))+'</option>').join('')+'</optgroup>':''}).join('');
 function delFu(id){const f=S.fu.find(x=>x.id===id),ids=shelvesOf(id).map(s=>s.id),its=S.it.filter(i=>ids.includes(i.shelf));
+ const sig=()=>JSON.stringify([shelvesOf(id),S.it.filter(i=>shelvesOf(id).some(s=>s.id===i.shelf))]),was=sig(),stale=()=>{BF.sync(S);if(sig()===was)return false;dgx();toast(BF.t(20,S));vRg();return true};
  const fin=()=>{S.sh=S.sh.filter(s=>s.f!==id);S.fu=S.fu.filter(x=>x.id!==id);save();dgx();vRg()};
- if(!its.length)return sured('Retirer ce meuble ?','Cette action est définitive.',()=>{S.sh=S.sh.filter(s=>s.f!==id);S.fu=S.fu.filter(x=>x.id!==id);save();vRg()},'Retirer');
+ if(!its.length)return sured('Retirer ce meuble ?','Cette action est définitive.',()=>{if(stale())return;S.sh=S.sh.filter(s=>s.f!==id);S.fu=S.fu.filter(x=>x.id!==id);save();vRg()},'Retirer');
  const tg=S.sh.some(s=>!ids.includes(s.id));
  const o=dg('<h3>'+esc(f.name)+'</h3><p class="mu">Ce meuble contient '+its.length+' objet'+(its.length>1?'s':'')+'.</p>'+(tg?'<label>Déplacer vers</label><select id="d_t">'+optsEx(id)+'</select><button class="btn" style="width:100%" id="d_mv">Déplacer puis retirer</button>':'')+'<button class="btn g" style="width:100%" id="d_rm">Tout supprimer</button><button class="btn g" style="width:100%" onclick="dgx()">Annuler</button>');
  const mv=o.querySelector('#d_mv');
- if(mv)mv.onclick=()=>{const t=+o.querySelector('#d_t').value,s=shelfById(t),n=its.filter(i=>i.status==='in').length;if(free(s)<n)return toast('Pas assez de place sur cette étagère.');its.forEach(i=>{if(i.status==='in')i.slot=nextSlot(t);i.shelf=t});fin()};
- o.querySelector('#d_rm').onclick=()=>{S.it=S.it.filter(i=>!its.includes(i));S.favs=S.favs.filter(x=>S.it.some(i=>i.id===x));fin()}}
+ if(mv)mv.onclick=()=>{if(stale())return;const t=+o.querySelector('#d_t').value,s=shelfById(t),n=its.filter(i=>i.status==='in').length;if(free(s)<n)return toast('Pas assez de place sur cette étagère.');its.forEach(i=>{if(i.status==='in')i.slot=nextSlot(t);i.shelf=t});fin()};
+ o.querySelector('#d_rm').onclick=()=>{if(stale())return;S.it=S.it.filter(i=>!its.includes(i));S.favs=S.favs.filter(x=>S.it.some(i=>i.id===x));fin()}}
 
 /* ----- objets : supprimer, statut, import, doublon (plus de fenêtres natives) ----- */
 delIt=function(id){sured('Supprimer cet objet ?','Cette action est définitive.',()=>{S.it=S.it.filter(i=>i.id!==id);S.favs=S.favs.filter(x=>x!==id);S.ev=S.ev.filter(e=>e.item!==id);save();closeM()},'Supprimer')};
 act=function(id,k){const i=S.it.find(x=>x.id===id);
- const fin=w=>{i.status=k;i.who=(w||'').trim();i.since=new Date().toISOString();ev(id,k,i.who,placeOf(i.shelf,i.slot));save();closeM()};
- if(k==='back'){const sid=+$('mb').value;if(!sid)return;i.slot=nextSlot(sid);i.shelf=sid;i.status='in';i.who='';i.since='';ev(id,'back','',placeOf(sid,i.slot));save();closeM()}
+ const fin=w=>{BF.sync(S);if(!S.it.includes(i)){toast(BF.t(20,S));return}i.status=k;i.who=(w||'').trim();i.since=new Date().toISOString();ev(id,k,i.who,placeOf(i.shelf,i.slot));save();closeM()};
+ if(k==='back'){const sid=+$('mb').value;if(!sid)return;const n=backSlot(i,sid),ch=sid!==i.shelf||n!==i.slot;i.slot=n;i.shelf=sid;i.status='in';i.who='';i.since='';ev(id,'back','',placeOf(sid,n));save();closeM();if(ch)toast('Rangé : '+placeOf(sid,n))}
  else if(k==='reading')fin('');
  else askd({lent:'À qui le prêtez-vous ?',given:'À qui le donnez-vous ?',sold:"À qui l'avez-vous vendu ?"}[k],[{id:'w',l:'Nom (facultatif)'}],v=>{fin(v.w)})};
-imp=function(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{let d;try{d=JSON.parse(e.target.result);if(!Array.isArray(d.it))throw 0}catch(x){return toast('Fichier invalide.')}
- sured('Remplacer les données actuelles ?','Le contenu de ce fichier remplacera votre bibliothèque.',()=>{S=Object.assign({},DEF,d);save();go('pf')},'Remplacer')};r.readAsText(f)};
+imp=function(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{const text=e.target.result,d=BF.check(text);if(!d)return toast(BF.t(8,S));
+ const q=BF.quota(d),over=q.n>q.max?'</p><p class="mu" id="d_over">⚠️ '+BF.t(26,S).replace('{a}',q.n).replace('{b}',q.max):'';
+ sured(BF.t(21,S),BF.t(9,S).replace('{a}',S.it.length).replace('{b}',d.it.length)+over,()=>{if(BF.replace(text)){Object.assign(S,d);location.reload()}},'Remplacer')};r.readAsText(f);inp.value=''};
+function askUndo(){sured(BF.t(10,S),BF.t(11,S),()=>BF.undo(),BF.t(13,S))}
 let dupOk=0;const si1=saveItem;
 saveItem=function(){const t=($('f_t')||{value:''}).value.trim();
  if(!edit&&t&&!dupOk&&S.it.some(i=>fold(i.title)===fold(t))){sured('Ce livre est déjà dans votre bibliothèque : '+esc(t)+". L'ajouter quand même ?",'',()=>{dupOk=1;saveItem()},'Ajouter');return}
@@ -859,14 +866,38 @@ const vp3=vPf;
 vPf=function(){vp3();const c=[...$('app').querySelectorAll('.cd')].find(e=>{const h=e.querySelector('h3');return h&&h.textContent==='Sauvegarde'});
  if(c)c.insertAdjacentHTML('beforebegin','<div class="cd"><h3>Catalogue de livres</h3><p class="mu">Les fiches (auteur, éditeur, genre, couverture, résumé) viennent de Google Books et d\'Open Library. Si Google refuse (limite atteinte), ajoutez une clé gratuite.</p><label>Clé Google Books (facultatif)</label><input id="gk" value="'+esc(GK())+'" autocomplete="off" onchange="S.gbKey=this.value.trim();save();gbCache.clear();gDown=0"><button class="btn g" onclick="diagApi()">Tester la connexion</button><div id="dgn"></div></div>')};
 
+/* ----- protection entre onglets : formulaire, place, suppression ----- */
+let snap=null,seen={};
+const FM={f_t:'title',f_a:'author',f_p:'publisher',f_c:'collection',f_g:'genre',f_i:'isbn',kind:'kind',cover:'cover'};
+const readForm=()=>{const o={kind:fk,cover:fcov};Object.keys(FM).forEach(k=>{if($(k))o[k]=$(k).value.trim()});return o};
+const va9=vAdd;vAdd=function(){va9();if(!edit&&$('f_t'))$('app').querySelector('h1').insertAdjacentHTML('afterend',qLine());snap=edit&&$('f_t')?readForm():null};
+const si9=saveItem;saveItem=function(){if(!$('f_t'))return;BF.sync(S);const msg=m=>{$('fm').textContent=m};
+ if(!edit){const sel=$('f_s');if(sel&&+sel.value){const sh=S.sh.find(x=>x.id===+sel.value);if(!sh||!S.fu.some(f=>f.id===sh.f)){sel.innerHTML=shelfOpts(firstFree());return msg(BF.t(18,S))}}return si9()}
+ const now=readForm(),it=S.it.find(i=>i.id===edit);
+ if(!it){edit=null;snap=null;if(!$('f_s'))$('fm').insertAdjacentHTML('beforebegin','<select id="f_s">'+shelfOpts(firstFree())+'</select>');$('fm').nextElementSibling.textContent='Ranger cet objet';return msg(BF.t(16,S))}
+ if(!now.f_t)return msg('Saisissez au moins le titre.');
+ const val=k=>String(it[FM[k]]||'').trim(),changed=Object.keys(now).filter(k=>now[k]!==snap[k]),clash=changed.filter(k=>val(k)!==snap[k]&&val(k)!==now[k]);
+ if(clash.length){const a=clash.map(k=>FM[k]+(k==='cover'?'':' « '+val(k)+' »')).join(', ');clash.forEach(k=>snap[k]=val(k));return msg(BF.t(17,S).replace('{a}',a))}
+ changed.forEach(k=>it[FM[k]]=now[k]);if(changed.length)ev(edit,'edit');save();edit=null;go('col')};
+const sig9=id=>JSON.stringify([S.it.find(i=>i.id===id),S.favs.includes(id),S.ev.filter(e=>e.item===id)]);
+const oi9=openItem;openItem=function(id){oi9(id);seen[id]=sig9(id)};
+const dl9=delIt;delIt=function(id){const was=seen[id]||sig9(id);dl9(id);const b=document.querySelector('#d_ok');if(!b)return;const run=b.onclick;
+ b.onclick=()=>{BF.sync(S);if(sig9(id)!==was){dgx();closeM();toast(BF.t(20,S));return}run()}};
+const ac9=act;act=function(id,k){BF.sync(S);if(!S.it.some(i=>i.id===id)){closeM();return toast(BF.t(20,S))}
+ if(k==='back'){const sh=S.sh.find(x=>x.id===+$('mb').value);if($('mb').value&&!sh)return toast(BF.t(18,S));
+  /* un objet donné ou vendu qui revient reprend un emplacement du forfait */
+  if(BF.gone(S.it.find(i=>i.id===id))&&BF.quota(S).full)return toast(qFull())}ac9(id,k)};
+
 /* ----- Routage et démarrage ----- */
 const EX={au:vAu,pr:vPr,inf:vInf};
 const g0=go;
+/* données illisibles : pas de bibliothèque vide trompeuse, seul Profil (import) reste ouvert */
+const vBad=()=>M('<h1>'+esc(BF.t(24,S))+'</h1><div class="cd"><p>'+esc(BF.t(25,S))+'</p><button class="btn" onclick="go(\'pf\')">'+esc(BF.t(23,S))+'</button></div>');
 go=function(t){tab=t;lbl();document.documentElement.dataset.t=S.theme;
- if(t==='au'){location.href='index.html#login';return}if(t==='pr'){location.href='index.html#pricing';return}if(EX[t]){renderNav(t);EX[t]();window.scrollTo(0,0)}else g0(t);
+ if(t==='au'){location.href='index.html#login';return}if(t==='pr'){location.href='index.html#pricing';return}if(EX[t]){renderNav(t);EX[t]();window.scrollTo(0,0)}else if(BF.unreadable()&&t!=='pf'){renderNav(t);vBad();window.scrollTo(0,0)}else g0(t);
  hdr();ftr();if(fxT!==S.theme){fxT=S.theme;fxr()}};
 if(!TH.some(t=>t[0]===S.theme))S.theme='blanc';
 S.bonus=S.bonus||0;
 {const m=/[?&]ref=(\w+)/.exec(location.search);if(m&&!S.refBy){S.refBy=m[1]}}
-save();go('home');{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1])}
+save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&!document.querySelector('dialog[open]'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1])}
 </script><script src="auto-refresh.js"></script></body></html>
