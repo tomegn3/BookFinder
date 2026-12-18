@@ -19,6 +19,7 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 - Menu à 4 onglets avec bouton « + » central, thème sombre automatique
 - Appli installable sur l'iPhone, consultable hors connexion
 - Étiquettes QR sur les meubles
+- Corbeille : récupérer un objet supprimé pendant 30 jours
 - Traduction de l'aide et des textes légaux ; tarifs, parrainage et boutons non fonctionnels masqués
 
 ## 🔄 En cours

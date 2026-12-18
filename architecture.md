@@ -14,6 +14,7 @@
   "wi": [{"id": 12, "title": "", "author": "", "kind": "book", "cover": "", "isbn": ""}]
 }
 ```
+- `cor` (facultatif) : corbeille de cet appareil, jamais synchronisée. Une entrée `{id, d, i, e, f, p}` = date de suppression, objet, historique, favori, place écrite ; effacée après 30 jours.
 - `kind` : `book`, `dvd`, `music`, `game`. `status` : `in`, `reading`, `lent`, `given`, `sold`.
 - `shelf` pointe vers `sh[].id`, `slot` = position depuis la gauche (1 = la plus à gauche).
 - `bf3acc` : comptes locaux (empreinte SHA-256, **pas** de sécurité réelle). `bf3reco` : cache des suggestions.
