@@ -9,7 +9,7 @@ Retrouvez chaque livre (et DVD, disque, jeu) chez vous en un clic : pièce, meub
 - **`pilotage.html`** : espace de pilotage du projet (à ne pas y mettre d'informations confidentielles : le dépôt est public).
 
 ## Comment ça marche
-Le site est statique : pas de serveur, pas de compilation. Les données restent **dans le navigateur** (clé `bf3`), donc propres à chaque appareil. Le menu Profil permet d'exporter et d'importer une sauvegarde.
+Le site est statique : pas de serveur, pas de compilation. Les données restent **dans le navigateur** (clé `bf3`), donc propres à chaque appareil. La synchronisation (Profil, facultative, `synchro.js`) les copie aussi dans Firebase (Firestore) pour les comptes créés par le propriétaire ; la clé `apiKey` qui s'y trouve est publique, l'accès est protégé par les règles Firestore et le mot de passe. Le menu Profil permet d'exporter et d'importer une sauvegarde.
 
 En ajoutant seulement un titre, l'appli complète la fiche : **auteur, éditeur, genre, couverture et résumé court**, à partir de Google Books et d'Open Library. Le test de connexion est dans Profil › Catalogue de livres.
 
