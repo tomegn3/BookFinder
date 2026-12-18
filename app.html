@@ -112,6 +112,7 @@ details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;fon
 .fn{font-size:11px;color:var(--mu);width:12px;text-align:center;flex:none}
 .fcells{flex:1;display:flex;gap:2px;align-items:flex-end}
 .fcells i{flex:1;max-width:14px;height:34px;border-radius:2px 2px 0 0;position:relative}.fcells i.e{background:transparent;border:1px dashed var(--bd);height:26px}
+.fcells i.r{background:repeating-linear-gradient(45deg,var(--mu) 0 2px,transparent 2px 6px);border:1px solid var(--mu);height:26px;opacity:.7}.rsv[onclick]{cursor:pointer;padding:4px 0}
 .fcells i.me{outline:3px solid #ff5a36;outline-offset:1px;box-shadow:0 0 14px #ff5a36aa;z-index:2}
 .fcells i.me .ic{position:absolute;top:-24px;left:50%;margin-left:-9px;width:18px;height:18px;color:#ff5a36;fill:#ff5a36;animation:bob 1.2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-4px)}}
@@ -150,13 +151,20 @@ const ev=(item,k,who,pl)=>S.ev.push({id:uid(),item,k,who:who||'',pl:pl||'',d:new
 const shelfById=id=>S.sh.find(s=>s.id===id);
 const shelvesOf=fid=>S.sh.filter(s=>s.f===fid).sort((a,b)=>a.lv-b.lv);
 const onShelf=id=>S.it.filter(i=>i.status==='in'&&i.shelf===id);
-const free=s=>Math.max(0,s.cap-onShelf(s.id).length);
-const nextSlot=id=>{const t=new Set(onShelf(id).map(i=>i.slot));let n=1;while(t.has(n))n++;return n};
-/* retour d'un objet : son ancienne place si elle est libre, sinon une place qui n'est pas celle d'un autre objet prêté ou en lecture */
-const backSlot=(i,sid)=>{const s=shelfById(sid),t=new Set(onShelf(sid).map(x=>x.slot)),ok=n=>n>=1&&n<=s.cap&&!t.has(n);if(sid===i.shelf&&ok(i.slot))return i.slot;
- S.it.forEach(x=>{if(x!==i&&x.shelf===sid&&(x.status==='lent'||x.status==='reading'))t.add(x.slot)});for(let n=1;n<=s.cap;n++)if(ok(n))return n;return nextSlot(sid)};
+/* la place d'un objet prêté ou en lecture lui est gardée jusqu'à son retour (donné ou vendu : place rendue).
+   held : place → objet attendu. Si deux objets sortis visent la même place, elle va au dernier parti. « ex » ne compte pas sa propre réservation */
+const isOut=i=>i.status==='lent'||i.status==='reading';
+const held=(id,ex)=>{const s=shelfById(id),u=new Set(onShelf(id).map(i=>i.slot)),m=new Map();
+ if(s)S.it.forEach(i=>{if(i.shelf!==id||!isOut(i)||!(i.slot>=1&&i.slot<=s.cap)||u.has(i.slot))return;const p=m.get(i.slot);if(!p||String(i.since||'')>String(p.since||''))m.set(i.slot,i)});
+ if(ex)[...m].forEach(([n,i])=>{if(i===ex)m.delete(n)});return m};
+const hard=s=>Math.max(0,s.cap-onShelf(s.id).length);
+const free=(s,ex)=>Math.max(0,hard(s)-held(s.id,ex).size);
+/* première place ni prise ni gardée ; s'il n'en reste pas, la première place gardée (l'appli demande avant) */
+const nextSlot=(id,ex)=>{const s=shelfById(id),t=new Set(onShelf(id).map(i=>i.slot)),h=held(id,ex);let n=1;while(t.has(n)||h.has(n))n++;if(s&&n>s.cap){n=1;while(t.has(n))n++}return n};
+/* retour d'un objet : son ancienne place si elle est encore à lui ou libre, sinon une place qui n'est gardée pour personne */
+const backSlot=(i,sid)=>{const s=shelfById(sid),n=i.slot;return sid===i.shelf&&n>=1&&n<=s.cap&&!onShelf(sid).some(x=>x.slot===n)&&!held(sid,i).has(n)?n:nextSlot(sid,i)};
 const firstFree=()=>{for(const f of S.fu)for(const s of shelvesOf(f.id))if(free(s)>0)return s.id;return 0};
-const freeOr=i=>{const s=shelfById(i.shelf);return s&&free(s)>0?s.id:firstFree()};
+const freeOr=i=>{const s=shelfById(i.shelf);return s&&free(s,i)>0?s.id:firstFree()};
 const lvl=s=>{const n=shelvesOf(s.f).length;return n<=1?'étagère unique':s.lv===1?'étagère du haut':s.lv===n?'étagère du bas':s.lv+'e étagère en partant du haut'};
 const placeOf=(sid,slot)=>{const s=shelfById(sid);if(!s)return 'Emplacement à définir';const f=S.fu.find(x=>x.id===s.f);return(f?(f.room?f.room+' · ':'')+f.name:'Meuble')+' · '+lvl(s)+(slot?' · place n° '+slot+' en partant de la gauche':'')};
 const stat=i=>i.status==='in'?'<div class="pl">📍 '+esc(placeOf(i.shelf,i.slot))+'</div>':'<span class="bd" style="background:'+ST[i.status][1]+'">'+ST[i.status][0]+(i.who?' · '+esc(i.who):'')+'</span>';
@@ -200,7 +208,8 @@ function exportCsv(){const r=[['Titre','Type','Créateur','Éditeur','Collection
  dl('\ufeff'+r.map(x=>x.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'ma-collection.csv','text/csv')}
 
 /* ---------- Ajouter / modifier ---------- */
-function shelfOpts(sel,cur){return S.fu.map(f=>{const L=shelvesOf(f.id);return L.length?'<optgroup label="'+esc(f.name)+'">'+L.map(s=>'<option value="'+s.id+'"'+(s.id===sel?' selected':'')+(free(s)<1&&s.id!==cur?' disabled':'')+'>'+lvl(s)+' · '+(free(s)<1?'plein':free(s)+' place'+(free(s)>1?'s':''))+'</option>').join('')+'</optgroup>':''}).join('')}
+const spots=(s,ex)=>{const n=free(s,ex);return n<1?(hard(s)<1?'plein':'réservé'):n+' place'+(n>1?'s':'')};
+function shelfOpts(sel,cur,ex){return S.fu.map(f=>{const L=shelvesOf(f.id);return L.length?'<optgroup label="'+esc(f.name)+'">'+L.map(s=>'<option value="'+s.id+'"'+(s.id===sel?' selected':'')+(hard(s)<1&&s.id!==cur?' disabled':'')+'>'+lvl(s)+' · '+spots(s,ex)+'</option>').join('')+'</optgroup>':''}).join('')}
 function setKind(k){fk=k;const c=K[k];document.querySelectorAll('.kb').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
  $('lc').textContent=c.cr;$('lp').textContent=c.pu;$('lo').textContent=c.co;$('gl').innerHTML=c.g.map(g=>'<option value="'+g+'">').join('');$('auto').style.display=k==='book'?'':'none'}
 /* fno : couverture retirée par l'utilisateur, elle ne doit pas revenir toute seule */
@@ -248,7 +257,7 @@ function openItem(id){const i=S.it.find(x=>x.id===id);if(!i)return;const out=i.s
  const h=S.ev.filter(e=>e.item===id).sort((a,b)=>b.id-a.id).slice(0,12);
  $('md').innerHTML='<div class="mc"><div class="it" style="cursor:default">'+cov(i)+'<div class="ib"><h2 style="margin:0">'+esc(i.title)+'</h2><div class="mu">'+esc([i.author,i.publisher,i.collection,i.genre].filter(Boolean).join(' · ')||'—')+'</div><div>'+[1,2,3,4,5].map(n=>'<span class="star'+(n<=i.rating?' on':'')+'" onclick="rate('+id+','+n+')">★</span>').join('')+'</div></div></div>'+
  '<p>'+stat(i)+'</p>'+
- (out?'<p class="mu">Emplacement habituel : '+esc(placeOf(i.shelf,i.slot))+(i.since?' · sorti le '+new Date(i.since).toLocaleDateString('fr-FR'):'')+'</p><label>Le remettre dans</label><select id="mb">'+shelfOpts(freeOr(i))+'</select><button class="btn" onclick="act('+id+',\'back\')">Remettre en place</button>'
+ (out?'<p class="mu">Emplacement habituel : '+esc(placeOf(i.shelf,i.slot))+(i.since?' · sorti le '+new Date(i.since).toLocaleDateString('fr-FR'):'')+'</p>'+(isOut(i)?'<p class="mu" id="rsv">'+(held(i.shelf).get(i.slot)===i?'Sa place lui est gardée.':'Sa place n\'est plus disponible : il en recevra une autre.')+'</p>':'')+'<label>Le remettre dans</label><select id="mb">'+shelfOpts(freeOr(i),0,i)+'</select><button class="btn" onclick="act('+id+',\'back\')">Remettre en place</button>'
  :'<div class="row w"><button class="btn g" onclick="act('+id+',\'reading\')">📖 En cours</button><button class="btn g" onclick="act('+id+',\'lent\')">🤝 Prêter</button><button class="btn g" onclick="act('+id+',\'given\')">🎁 Donner</button><button class="btn g" onclick="act('+id+',\'sold\')">💶 Vendu</button></div><label>Changer de place</label><div class="row"><select id="mv">'+shelfOpts(i.shelf,i.shelf)+'</select><button class="btn g" style="margin:0" onclick="moveIt('+id+')">Déplacer</button></div>')+
  '<div class="row w" style="margin-top:10px"><button class="btn g" onclick="favIt('+id+')">'+(fav?'★ Retirer des favoris':'☆ Favori')+'</button><button class="btn g" onclick="edit='+id+';closeM();go(\'add\')">✏️ Modifier</button><button class="btn g" onclick="delIt('+id+')">🗑 Supprimer</button></div>'+
  (h.length?'<h3 style="margin-top:14px">Historique</h3>'+h.map(e=>'<div class="mu">'+new Date(e.d).toLocaleDateString('fr-FR')+' · '+EV[e.k]+(e.who?' · '+esc(e.who):'')+'</div>').join(''):'')+
@@ -259,7 +268,11 @@ function act(id,k){const i=S.it.find(x=>x.id===id);let who='';
  else{if(k!=='reading'){who=prompt({lent:'À qui le prêtez-vous ? (facultatif)',given:'À qui le donnez-vous ? (facultatif)',sold:"À qui l'avez-vous vendu ? (facultatif)"}[k]);if(who===null)return}
   i.status=k;i.who=(who||'').trim();i.since=new Date().toISOString();ev(id,k,i.who,placeOf(i.shelf,i.slot))}
  save();closeM()}
-function moveIt(id){const i=S.it.find(x=>x.id===id),sid=+$('mv').value;if(sid!==i.shelf){i.shelf=sid;i.slot=nextSlot(sid);ev(id,'move','',placeOf(sid,i.slot));save()}closeM()}
+/* il ne reste que des places gardées : on demande avant d'en utiliser une */
+const askHeld=(n,x,ok)=>sured('Il ne reste que des places réservées.','La place n° '+n+' est gardée pour « '+esc(x.title)+' ». L\'utiliser quand même ?',ok,'Utiliser cette place');
+function moveIt(id){const i=S.it.find(x=>x.id===id),sid=+$('mv').value;if(sid===i.shelf)return closeM();
+ const fin=()=>{BF.sync(S);if(!S.it.includes(i)||!shelfById(sid)||hard(shelfById(sid))<1){closeM();return toast(BF.t(shelfById(sid)?20:18,S))}i.shelf=sid;i.slot=nextSlot(sid);ev(id,'move','',placeOf(sid,i.slot));save();closeM()};
+ const n=nextSlot(sid),x=held(sid).get(n);if(x)askHeld(n,x,fin);else fin()}
 function rate(id,n){const i=S.it.find(x=>x.id===id);i.rating=i.rating===n?0:n;save();openItem(id)}
 function favIt(id){S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):S.favs.concat(id);save();openItem(id)}
 function delIt(id){if(!confirm('Supprimer définitivement cet objet ?'))return;S.it=S.it.filter(i=>i.id!==id);S.favs=S.favs.filter(x=>x!==id);S.ev=S.ev.filter(e=>e.item!==id);save();closeM()}
@@ -268,7 +281,7 @@ function delIt(id){if(!confirm('Supprimer définitivement cet objet ?'))return;S
 function vRg(){M('<h1>Mes rangements</h1><div class="cd"><h3>Ajouter un meuble</h3><label>Pièce</label><input id="r_r" placeholder="Ex. Salon"><label>Nom</label><input id="r_n" placeholder="Ex. Bibliothèque du salon"><div class="row"><div><label>Étagères</label><input id="r_l" type="number" value="4" min="1" max="30"></div><div><label>Objets par étagère</label><input id="r_c" type="number" value="30" min="1" max="500"></div></div><button class="btn" onclick="addFu()">Créer ce meuble</button></div>'+S.fu.map(furCard).join(''))}
 function furCard(f){const L=shelvesOf(f.id),n=L.reduce((a,s)=>a+onShelf(s.id).length,0);
  return '<div class="cd"><div class="row" style="justify-content:space-between"><h3>'+esc(f.name)+(f.room?' <span class="mu">· '+esc(f.room)+'</span>':'')+'</h3><span class="mu">'+n+' rangé'+(n>1?'s':'')+'</span></div><p class="mu">'+esc(f.memo||'Aucun repère.')+'</p>'+
- L.map(s=>{const b=onShelf(s.id).sort((a,c)=>a.slot-c.slot);return '<div class="sh"><div class="row" style="justify-content:space-between"><b>'+lvl(s)+'</b><span class="mu">'+b.length+'/'+s.cap+'</span></div><div class="rowb">'+b.map(x=>'<div class="rb" onclick="openItem('+x.id+')" title="'+esc(x.title)+'">'+b3(x)+'</div>').join('')+'</div><button class="lk" onclick="capSh('+s.id+')">Changer la capacité</button></div>'}).join('')+
+ L.map(s=>{const b=onShelf(s.id).sort((a,c)=>a.slot-c.slot),h=[...held(s.id)].sort((a,c)=>a[0]-c[0]);return '<div class="sh"><div class="row" style="justify-content:space-between"><b>'+lvl(s)+'</b><span class="mu">'+b.length+'/'+s.cap+(h.length?' · '+h.length+' réservée'+(h.length>1?'s':''):'')+'</span></div><div class="rowb">'+b.map(x=>'<div class="rb" onclick="openItem('+x.id+')" title="'+esc(x.title)+'">'+b3(x)+'</div>').join('')+'</div>'+h.map(([n,x])=>'<div class="mu sm rsv" onclick="openItem('+x.id+')">🔖 Place n° '+n+' gardée pour « '+esc(x.title)+' »</div>').join('')+'<button class="lk" onclick="capSh('+s.id+')">Changer la capacité</button></div>'}).join('')+
  '<div class="row w"><button class="btn g" onclick="addSh('+f.id+')">+ Étagère</button><button class="btn g" onclick="editFu('+f.id+')">Modifier</button><button class="btn g" onclick="delFu('+f.id+')">Retirer</button></div></div>'}
 function addFu(){const l=Math.min(30,Math.max(1,+$('r_l').value||4)),c=Math.min(500,Math.max(1,+$('r_c').value||30)),f={id:uid(),name:$('r_n').value.trim()||'Meuble '+(S.fu.length+1),memo:'',room:($('r_r')||{value:''}).value.trim()};
  S.fu.push(f);for(let i=1;i<=l;i++)S.sh.push({id:uid(),f:f.id,lv:i,cap:c});save();vRg()}
@@ -642,10 +655,12 @@ function askd(title,fields,ok,btn){const o=dg('<h3>'+title+'</h3>'+fields.map(f=
 function sured(title,text,ok,btn){const o=dg('<h3>'+title+'</h3>'+(text?'<p class="mu">'+text+'</p>':'')+'<div class="row" style="margin-top:14px"><button class="btn g" style="margin:0" onclick="dgx()">Annuler</button><button class="btn" style="margin:0" id="d_ok">'+(btn||'Valider')+'</button></div>');o.querySelector('#d_ok').onclick=()=>{dgx();ok()}}
 
 /* ----- meubles : modifier, capacité, retirer (même style partout) ----- */
-function capSh(id){const s=shelfById(id),n=onShelf(id).length,was=s.cap;askd("Capacité de l'étagère",[{id:'c',l:"Nombre d'objets",v:s.cap,t:'number'}],v=>{BF.sync(S);if(!S.sh.includes(s)){toast(BF.t(18,S));return false}const c=+v.c;if(c===+was)return;if(!(c>=Math.max(1,n)&&c<=500)){toast('Valeur invalide.');return false}s.cap=c;save();vRg()})}
+function capSh(id){const s=shelfById(id),n=onShelf(id).length,was=s.cap;askd("Capacité de l'étagère",[{id:'c',l:"Nombre d'objets",v:s.cap,t:'number'}],v=>{BF.sync(S);if(!S.sh.includes(s)){toast(BF.t(18,S));return false}const c=+v.c;if(c===+was)return;if(!(c>=Math.max(1,n)&&c<=500)){toast('Valeur invalide.');return false}
+  const lost=[...held(id)].filter(([n])=>n>c).length;if(!lost){s.cap=c;save();vRg();return}
+  sured('Réduire cette étagère ?',lost>1?lost+' places réservées disparaîtront. Ces objets recevront une autre place à leur retour.':'1 place réservée disparaîtra. Cet objet recevra une autre place à son retour.',()=>{BF.sync(S);if(!S.sh.includes(s)||c<onShelf(id).length)return toast(BF.t(18,S));s.cap=c;save();vRg()},'Réduire');return false})}
 function addSh(fid){BF.sync(S);if(!S.fu.some(f=>f.id===fid)){toast(BF.t(18,S));return vRg()}const L=shelvesOf(fid);if(L.length>=30)return toast('Maximum 30 étagères.');S.sh.push({id:uid(),f:fid,lv:(L.length?L[L.length-1].lv:0)+1,cap:L.length?L[L.length-1].cap:30});save();vRg()}
 function editFu(id){const f=S.fu.find(x=>x.id===id),was={n:f.name,r:f.room||'',m:f.memo||''};askd('Modifier le meuble',[{id:'n',l:'Nom',v:f.name},{id:'r',l:'Pièce',v:f.room||'',p:'Ex. Salon'},{id:'m',l:'Repère',v:f.memo||''}],v=>{BF.sync(S);if(!S.fu.includes(f)){toast(BF.t(18,S));return false}if(v.n!==was.n)f.name=v.n.trim()||f.name;if(v.r!==was.r)f.room=v.r.trim();if(v.m!==was.m)f.memo=v.m.trim();save();vRg()},'Enregistrer')}
-const optsEx=ex=>S.fu.filter(f=>f.id!==ex).map(f=>{const L=shelvesOf(f.id);return L.length?'<optgroup label="'+esc(f.name)+'">'+L.map(s=>'<option value="'+s.id+'">'+lvl(s)+' · '+(free(s)<1?'plein':free(s)+' place'+(free(s)>1?'s':''))+'</option>').join('')+'</optgroup>':''}).join('');
+const optsEx=ex=>S.fu.filter(f=>f.id!==ex).map(f=>{const L=shelvesOf(f.id);return L.length?'<optgroup label="'+esc(f.name)+'">'+L.map(s=>'<option value="'+s.id+'">'+lvl(s)+' · '+spots(s)+'</option>').join('')+'</optgroup>':''}).join('');
 function delFu(id){const f=S.fu.find(x=>x.id===id),ids=shelvesOf(id).map(s=>s.id),its=S.it.filter(i=>ids.includes(i.shelf));
  const sig=()=>JSON.stringify([shelvesOf(id),S.it.filter(i=>shelvesOf(id).some(s=>s.id===i.shelf))]),was=sig(),stale=()=>{BF.sync(S);if(sig()===was)return false;dgx();toast(BF.t(20,S));vRg();return true};
  const fin=()=>{S.sh=S.sh.filter(s=>s.f!==id);S.fu=S.fu.filter(x=>x.id!==id);save();dgx();vRg()};
@@ -653,14 +668,21 @@ function delFu(id){const f=S.fu.find(x=>x.id===id),ids=shelvesOf(id).map(s=>s.id
  const tg=S.sh.some(s=>!ids.includes(s.id));
  const o=dg('<h3>'+esc(f.name)+'</h3><p class="mu">Ce meuble contient '+its.length+' objet'+(its.length>1?'s':'')+'.</p>'+(tg?'<label>Déplacer vers</label><select id="d_t">'+optsEx(id)+'</select><button class="btn" style="width:100%" id="d_mv">Déplacer puis retirer</button>':'')+'<button class="btn g" style="width:100%" id="d_rm">Tout supprimer</button><button class="btn g" style="width:100%" onclick="dgx()">Annuler</button>');
  const mv=o.querySelector('#d_mv');
- if(mv)mv.onclick=()=>{if(stale())return;const t=+o.querySelector('#d_t').value,s=shelfById(t),n=its.filter(i=>i.status==='in').length;if(free(s)<n)return toast('Pas assez de place sur cette étagère.');its.forEach(i=>{if(i.status==='in')i.slot=nextSlot(t);i.shelf=t});fin()};
+ if(mv)mv.onclick=()=>{if(stale())return;const t=+o.querySelector('#d_t').value,s=shelfById(t),A=its.filter(i=>i.status==='in'),O=its.filter(isOut);
+  if(hard(s)<A.length)return toast('Pas assez de place sur cette étagère.');
+  /* les objets rangés d'abord, puis une place gardée pour chaque objet sorti ; faute de place, il en recevra une à son retour */
+  const mvA=()=>{A.forEach(i=>{i.slot=nextSlot(t);i.shelf=t});O.forEach(i=>{const n=free(s)>0?nextSlot(t):s.cap+1;i.slot=n;i.shelf=t});its.forEach(i=>{i.shelf=t});fin()};
+  if(free(s)>=A.length+O.length)return mvA();
+  sured('Pas assez de place pour tout garder.','Certains objets sortis n\'auront plus de place réservée. Continuer ?',()=>{if(stale())return;if(!S.sh.includes(s)||hard(s)<A.length)return toast('Pas assez de place sur cette étagère.');mvA()},'Continuer')};
  o.querySelector('#d_rm').onclick=()=>{if(stale())return;S.it=S.it.filter(i=>!its.includes(i));S.favs=S.favs.filter(x=>S.it.some(i=>i.id===x));fin()}}
 
 /* ----- objets : supprimer, statut, import, doublon (plus de fenêtres natives) ----- */
 delIt=function(id){sured('Supprimer cet objet ?','Cette action est définitive.',()=>{S.it=S.it.filter(i=>i.id!==id);S.favs=S.favs.filter(x=>x!==id);S.ev=S.ev.filter(e=>e.item!==id);save();closeM()},'Supprimer')};
 act=function(id,k){const i=S.it.find(x=>x.id===id);
  const fin=w=>{BF.sync(S);if(!S.it.includes(i)){toast(BF.t(20,S));return}i.status=k;i.who=(w||'').trim();i.since=new Date().toISOString();ev(id,k,i.who,placeOf(i.shelf,i.slot));save();closeM()};
- if(k==='back'){const sid=+$('mb').value;if(!sid)return;const n=backSlot(i,sid),ch=sid!==i.shelf||n!==i.slot;i.slot=n;i.shelf=sid;i.status='in';i.who='';i.since='';ev(id,'back','',placeOf(sid,n));save();closeM();if(ch)toast('Rangé : '+placeOf(sid,n))}
+ if(k==='back'){const sid=+$('mb').value;if(!sid)return;
+  const ret=()=>{BF.sync(S);if(!S.it.includes(i)||!shelfById(sid)){closeM();return toast(BF.t(shelfById(sid)?20:18,S))}const n=backSlot(i,sid),ch=sid!==i.shelf||n!==i.slot;i.slot=n;i.shelf=sid;i.status='in';i.who='';i.since='';ev(id,'back','',placeOf(sid,n));save();closeM();if(ch)toast('Rangé : '+placeOf(sid,n))};
+  const n=backSlot(i,sid),x=held(sid,i).get(n);if(x)askHeld(n,x,ret);else ret()}
  else if(k==='reading')fin('');
  else askd({lent:'À qui le prêtez-vous ?',given:'À qui le donnez-vous ?',sold:"À qui l'avez-vous vendu ?"}[k],[{id:'w',l:'Nom (facultatif)'}],v=>{fin(v.w)})};
 imp=function(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{const text=e.target.result,d=BF.check(text);if(!d)return toast(BF.t(8,S));
@@ -746,7 +768,8 @@ vHome=function(){vh3();const e=$('hres');if(e&&!S.it.length)e.insertAdjacentHTML
 function drawFu(i,np){const s=shelfById(i.shelf),f=s&&S.fu.find(x=>x.id===s.f);if(!f)return'';
  return'<div class="fu3"><b>'+esc(f.room?f.room+' · ':'')+esc(f.name)+'</b><div class="fcab">'+shelvesOf(f.id).map(sh=>{const N=Math.min(sh.cap,48),cells=new Array(N).fill(null);
   onShelf(sh.id).forEach(b=>{const k=sh.cap>N?Math.min(N,Math.max(1,Math.round(b.slot*N/sh.cap))):b.slot;if(k>=1&&k<=N&&(!cells[k-1]||b.id===i.id))cells[k-1]=b});
-  return'<div class="fsh'+(sh.id===s.id?' on':'')+'"><span class="fn">'+sh.lv+'</span><div class="fcells">'+cells.map(b=>b?'<i'+(b.id===i.id?' class="me"':'')+' style="background:'+gc(b.genre)+'" title="'+esc(b.title)+'">'+(b.id===i.id?'<svg class="ic" viewBox="0 0 24 24">'+IC.pin+'</svg>':'')+'</i>':'<i class="e"></i>').join('')+'</div></div>'}).join('')+'</div>'+(np?'':'<p class="pl">📍 '+esc(placeOf(i.shelf,i.slot))+'</p>')+'</div>'}
+  held(sh.id).forEach((b,n)=>{const k=sh.cap>N?Math.min(N,Math.max(1,Math.round(n*N/sh.cap))):n;if(!cells[k-1])cells[k-1]={rs:b}});
+  return'<div class="fsh'+(sh.id===s.id?' on':'')+'"><span class="fn">'+sh.lv+'</span><div class="fcells">'+cells.map(b=>b&&b.rs?'<i class="r" title="Réservée : '+esc(b.rs.title)+'"></i>':b?'<i'+(b.id===i.id?' class="me"':'')+' style="background:'+gc(b.genre)+'" title="'+esc(b.title)+'">'+(b.id===i.id?'<svg class="ic" viewBox="0 0 24 24">'+IC.pin+'</svg>':'')+'</i>':'<i class="e"></i>').join('')+'</div></div>'}).join('')+'</div>'+(np?'':'<p class="pl">📍 '+esc(placeOf(i.shelf,i.slot))+'</p>')+'</div>'}
 const hr0=homeRes;
 homeRes=function(){const q=fold(hq.trim());if(!q)return hr0();
  const r=S.it.filter(i=>fold([i.title,i.author,i.publisher,i.collection].join(' ')).includes(q));
@@ -757,6 +780,17 @@ openItem=function(id){oi2(id);const i=S.it.find(x=>x.id===id),m=$('md').querySel
 /* ----- Fiche complétée automatiquement + suggestions façon Spotify ----- */
 PAL.splice(0,PAL.length,'#8c7b6b','#6f7f6a','#a3715a','#7d6b82','#5f7d82','#9a6670','#8a7a55','#6b7585','#b09a5e');
 [`Suggestions pour vous|Suggestions for you|Sugerencias para ti|Vorschläge für Sie`,`Dans le catalogue|In the catalog|En el catálogo|Im Katalog`,`Wishlist|Wishlist|Lista de deseos|Wunschliste`].forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+[`réservé|reserved|reservado|reserviert`,`Sa place lui est gardée.|Its spot is being kept.|Su lugar está reservado.|Sein Platz wird freigehalten.`,
+`Sa place n'est plus disponible : il en recevra une autre.|Its spot is no longer available: it will get another one.|Su lugar ya no está disponible: recibirá otro.|Sein Platz ist nicht mehr verfügbar: Er bekommt einen anderen.`,
+`Il ne reste que des places réservées.|Only reserved spots are left.|Solo quedan lugares reservados.|Es sind nur noch reservierte Plätze übrig.`,`Utiliser cette place|Use this spot|Usar este lugar|Diesen Platz nutzen`,
+`Réduire cette étagère ?|Reduce this shelf?|¿Reducir este estante?|Dieses Regal verkleinern?`,`Réduire|Reduce|Reducir|Verkleinern`,`Continuer|Continue|Continuar|Weiter`,
+`1 place réservée disparaîtra. Cet objet recevra une autre place à son retour.|1 reserved spot will disappear. This item will get another spot when it returns.|Desaparecerá 1 lugar reservado. Este objeto recibirá otro lugar a su regreso.|1 reservierter Platz entfällt. Dieser Gegenstand bekommt bei der Rückkehr einen anderen Platz.`,
+`Pas assez de place pour tout garder.|Not enough room to keep every spot.|No hay sitio para guardar todos los lugares.|Nicht genug Platz, um alles freizuhalten.`,
+`Certains objets sortis n'auront plus de place réservée. Continuer ?|Some items that are out will lose their reserved spot. Continue?|Algunos objetos fuera perderán su lugar reservado. ¿Continuar?|Einige entnommene Gegenstände verlieren ihren reservierten Platz. Fortfahren?`].forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+PT.push([/^(\d+) réservées?$/,['$1 reserved','$1 reservado(s)','$1 reserviert']],[/^Réservée : (.+)$/,['Reserved: $1','Reservado: $1','Reserviert: $1']],
+[/^Place n° (\d+) gardée pour « (.*) »$/,['Spot $1 kept for “$2”','Lugar $1 reservado para «$2»','Platz $1 freigehalten für „$2“']],
+[/^La place n° (\d+) est gardée pour « (.*) »\. L'utiliser quand même \?$/,['Spot $1 is kept for “$2”. Use it anyway?','El lugar $1 está reservado para «$2». ¿Usarlo igualmente?','Platz $1 wird für „$2“ freigehalten. Trotzdem nutzen?']],
+[/^(\d+) places réservées disparaîtront\. Ces objets recevront une autre place à leur retour\.$/,['$1 reserved spots will disappear. These items will get another spot when they return.','Desaparecerán $1 lugares reservados. Estos objetos recibirán otro lugar a su regreso.','$1 reservierte Plätze entfallen. Diese Gegenstände bekommen bei der Rückkehr einen anderen Platz.']]);
 PT.push([/^Fiches complétées : (\d+)$/,['Records completed: $1','Fichas completadas: $1','Ergänzte Einträge: $1']],[/^Parce que vous avez (.+)$/,['Because you have $1','Porque tienes $1','Weil Sie $1 haben']],[/^Dans vos genres préférés : (.+)$/,['In your favorite genres: $1','En tus géneros favoritos: $1','In Ihren Lieblingsgenres: $1']]);
 const gmap=c=>{c=String(c||'');return/mystery|detective|thriller|crime/i.test(c)?'Policier':/science fiction/i.test(c)?'Science-fiction':/fantasy/i.test(c)?'Fantasy':/juvenile|young adult|children/i.test(c)?'Jeunesse':/comic|graphic/i.test(c)?'BD et manga':/biograph/i.test(c)?'Biographie':/histor/i.test(c)?'Histoire':/poetry/i.test(c)?'Poésie':/cook/i.test(c)?'Cuisine':/travel/i.test(c)?'Voyage':/philosoph|social science|political|religion|essay/i.test(c)?'Essai':/science|nature|mathem/i.test(c)?'Sciences':/\bart\b/i.test(c)?'Art':/fiction|literar|novel/i.test(c)?'Roman':''};
 const okT=(a,b)=>{a=fold(a);b=fold(b);return!!a&&!!b&&(a.includes(b)||b.includes(a))};
@@ -946,13 +980,14 @@ vPf=function(){vp3();const c=[...$('app').querySelectorAll('.cd')].find(e=>{cons
  if(c)c.insertAdjacentHTML('beforebegin','<div class="cd"><h3>Catalogue de livres</h3><p class="mu">Les fiches (auteur, éditeur, genre, couverture, résumé) viennent de Google Books et d\'Open Library. Si Google refuse (limite atteinte), ajoutez une clé gratuite.</p><label>Clé Google Books (facultatif)</label><input id="gk" value="'+esc(GK())+'" autocomplete="off" onchange="S.gbKey=this.value.trim();save();gbCache.clear();gDown=0"><button class="btn g" onclick="diagApi()">Tester la connexion</button><div id="dgn"></div></div>')};
 
 /* ----- protection entre onglets : formulaire, place, suppression ----- */
-let snap=null,seen={};
+let snap=null,seen={},resOk=0;
 const FM={f_t:'title',f_a:'author',f_p:'publisher',f_c:'collection',f_g:'genre',f_i:'isbn',f_r:'summary',kind:'kind',cover:'cover',nocov:'noC'};let badI='';
 const readForm=()=>{const o={kind:fk,cover:fcov,nocov:fno?'1':''};Object.keys(FM).forEach(k=>{if($(k))o[k]=$(k).value.trim()});return o};
-const va9=vAdd;vAdd=function(){va9();if(!edit&&$('f_t'))$('app').querySelector('h1').insertAdjacentHTML('afterend',qLine());snap=edit&&$('f_t')?readForm():null};
+const va9=vAdd;vAdd=function(){resOk=0;va9();if(!edit&&$('f_t'))$('app').querySelector('h1').insertAdjacentHTML('afterend',qLine());snap=edit&&$('f_t')?readForm():null};
 const si9=saveItem;saveItem=function(){if(!$('f_t'))return;BF.sync(S);const msg=m=>{$('fm').textContent=m};
  {const v=$('f_i').value.trim();if(fk==='book'&&FI.isbn(v).bad&&badI!==v&&!(edit&&snap&&snap.f_i===v)){badI=v;return msg(ISBAD+' Pour le garder quand même, appuyez à nouveau.')}}
- if(!edit){const sel=$('f_s');if(sel&&+sel.value){const sh=S.sh.find(x=>x.id===+sel.value);if(!sh||!S.fu.some(f=>f.id===sh.f)){sel.innerHTML=shelfOpts(firstFree());return msg(BF.t(18,S))}}return si9()}
+ if(!edit){const sel=$('f_s');if(sel&&+sel.value){const sh=S.sh.find(x=>x.id===+sel.value);if(!sh||!S.fu.some(f=>f.id===sh.f)){sel.innerHTML=shelfOpts(firstFree());return msg(BF.t(18,S))}
+  const n=nextSlot(sh.id),x=held(sh.id).get(n);if(x&&resOk!==sh.id&&$('f_t').value.trim()&&!BF.quota(S).full)return askHeld(n,x,()=>{resOk=sh.id;saveItem()})}return si9()}
  const now=readForm(),it=S.it.find(i=>i.id===edit);
  if(!it){edit=null;snap=null;if(!$('f_s'))$('fm').insertAdjacentHTML('beforebegin','<select id="f_s">'+shelfOpts(firstFree())+'</select>');$('fm').nextElementSibling.textContent='Ranger cet objet';return msg(BF.t(16,S))}
  if(!now.f_t)return msg('Saisissez au moins le titre.');

@@ -24,6 +24,7 @@ select,input[type=number]{width:100%;padding:11px;border:1px solid var(--bd);bor
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cells{display:flex;gap:2px;align-items:flex-end;margin-top:14px;padding:22px 6px 4px;border-bottom:6px solid var(--bd)}
 .cells i{flex:1;max-width:14px;height:34px;border-radius:2px 2px 0 0;position:relative}.cells i.e{border:1px dashed var(--bd);height:26px}
+.cells i.r{background:repeating-linear-gradient(45deg,var(--mu) 0 2px,transparent 2px 6px);border:1px solid var(--mu);height:26px;opacity:.7}
 .cells i.me{background:var(--ac);outline:3px solid var(--ac);outline-offset:1px;box-shadow:0 0 14px #ff5a36aa}
 .cells i.me svg{position:absolute;top:-24px;left:50%;margin-left:-9px;width:18px;height:18px;fill:var(--ac);stroke:var(--ac);animation:b 1.2s ease-in-out infinite}@keyframes b{50%{transform:translateY(-4px)}}
 .pl{color:var(--ac);font-weight:700;font-size:14px;margin:10px 0 0}
@@ -70,6 +71,9 @@ pos|Position (1 = la plus à gauche)|Position (1 = leftmost)|Posición (1 = la m
 freeN|{n} libres|{n} free|{n} libres|{n} frei
 full|plein|full|lleno|voll
 busy|Cette place est occupée par « {t} ». Choisissez-en une autre.|This spot is taken by “{t}”. Choose another.|Este lugar está ocupado por «{t}». Elige otro.|Dieser Platz ist von „{t}“ belegt. Wählen Sie einen anderen.
+resv|réservé|reserved|reservado|reserviert
+resT|Place gardée pour « {t} »|Spot kept for “{t}”|Lugar reservado para «{t}»|Platz freigehalten für „{t}“
+resA|Cette place est gardée pour « {t} ». Appuyez à nouveau pour l’utiliser quand même.|This spot is kept for “{t}”. Press again to use it anyway.|Este lugar está reservado para «{t}». Pulsa otra vez para usarlo igualmente.|Dieser Platz wird für „{t}“ freigehalten. Erneut drücken, um ihn trotzdem zu nutzen.
 cap|Cette étagère n'a pas cette place.|This shelf does not have that spot.|Este estante no tiene ese lugar.|Dieses Regal hat diesen Platz nicht.
 save|Ranger ici|Store here|Guardar aquí|Hier einräumen
 saved|Rangé :|Stored:|Guardado:|Eingeräumt:
@@ -103,7 +107,12 @@ function mut(fn){const c=Object.assign(dflt(),ST());fn(c);if(!BF.save(c))throw E
 /* si l’enregistrement est refusé (stockage plein, données illisibles), la recherche reste utilisable : la bannière prévient et rien n’est rangé */
 function ensure(){S=Object.assign(dflt(),ST());if(!S.defDone)try{mut(c=>{c.defDone=1;if(!c.fu.length&&!c.it.length){const f={id:uid(),name:'Ma bibliothèque',memo:'',room:''};c.fu.push(f);for(let k=1;k<=4;k++)c.sh.push({id:uid(),f:f.id,lv:k,cap:30})}})}catch(e){if(e.message!=="save")throw e}}
 const shelfById=id=>S.sh.find(s=>s.id===id),shelvesOf=fid=>S.sh.filter(s=>s.f===fid).sort((a,b)=>a.lv-b.lv),onShelf=id=>S.it.filter(i=>i.status==='in'&&i.shelf===id);
-const free=s=>Math.max(0,s.cap-onShelf(s.id).length),nextSlot=id=>{const u=new Set(onShelf(id).map(i=>i.slot));let n=1;while(u.has(n))n++;return n};
+/* places gardées pour les objets prêtés ou en lecture : mêmes règles que dans app.html */
+const held=id=>{const s=shelfById(id),u=new Set(onShelf(id).map(i=>i.slot)),m=new Map();
+ if(s)S.it.forEach(i=>{if(i.shelf!==id||(i.status!=='lent'&&i.status!=='reading')||!(i.slot>=1&&i.slot<=s.cap)||u.has(i.slot))return;const p=m.get(i.slot);if(!p||String(i.since||'')>String(p.since||''))m.set(i.slot,i)});return m};
+const hard=s=>Math.max(0,s.cap-onShelf(s.id).length),free=s=>Math.max(0,hard(s)-held(s.id).size);
+const nextSlot=id=>{const s=shelfById(id),u=new Set(onShelf(id).map(i=>i.slot)),h=held(id);let n=1;while(u.has(n)||h.has(n))n++;if(s&&n>s.cap){n=1;while(u.has(n))n++}return n};
+let okR='';
 const lvl=(s,lg)=>{const n=shelvesOf(s.f).length;return n<=1?t('only',0,lg):s.lv===1?t('top',0,lg):s.lv===n?t('bot',0,lg):t('nth',{n:s.lv},lg)};
 const placeStr=(f,s,slot,lg)=>(f.room?f.room+' · ':'')+f.name+' · '+lvl(s,lg)+' · '+t('spot',{n:slot},lg);
 /* ----- recherche : Google Books, puis Open Library ----- */
@@ -150,26 +159,27 @@ function pick(n){cur=res[n];if(!cur)return;ensure();hideList();$('q').blur();con
  '<div class="loc"><h3>'+esc(t('locT'))+'</h3><div id="loc"></div></div><div class="row"><button class="btn" id="sv" onclick="ranger()">'+esc(t('save'))+'</button><button class="btn g" onclick="wish()">'+esc(t('wish'))+'</button></div><p id="msg" class="mu sm" role="status"></p>';
  $('fi').hidden=false;initLoc();drawLoc();if(!x.cover)fillCover(x).then(u=>{if(u&&cur===x){x.cover=u;const b=$('big');if(b){const im=document.createElement('img');im.className='cvr';im.id='big';im.alt='';im.src=u;b.replaceWith(im)}}})}
 function back(){$('fi').hidden=true;cur=null;$('q').focus();if(res.length)renderList(false)}
-function initLoc(){let best=null;for(const f of S.fu){const sh=shelvesOf(f.id).find(s=>free(s)>0);if(sh){best={f,sh};break}}
+function initLoc(){let best=null;okR='';for(const ok of [free,hard]){if(best)break;for(const f of S.fu){const sh=shelvesOf(f.id).find(s=>ok(s)>0);if(sh){best={f,sh};break}}}
  if(!best&&S.fu[0])best={f:S.fu[0],sh:shelvesOf(S.fu[0].id)[0]};loc=best&&best.sh?{room:best.f.room||'',f:best.f.id,sh:best.sh.id,slot:nextSlot(best.sh.id)}:{room:'',f:0,sh:0,slot:1}}
 function lc(k,v){if(k==='room'){loc.room=v;const f=S.fu.find(x=>(x.room||'')===v);lc('f',f?f.id:0);return}
- if(k==='f'){loc.f=+v;const L=shelvesOf(loc.f),s=L.find(z=>free(z)>0)||L[0];loc.sh=s?s.id:0;loc.slot=s?nextSlot(s.id):1}else if(k==='sh'){loc.sh=+v;loc.slot=nextSlot(loc.sh)}
+ if(k==='f'){loc.f=+v;const L=shelvesOf(loc.f),s=L.find(z=>free(z)>0)||L.find(z=>hard(z)>0)||L[0];loc.sh=s?s.id:0;loc.slot=s?nextSlot(s.id):1}else if(k==='sh'){loc.sh=+v;loc.slot=nextSlot(loc.sh)}
  drawLoc()}
 function slotIn(v){loc.slot=Math.max(1,parseInt(v)||1);drawPv()}
 function drawLoc(){const rs=[...new Set(S.fu.map(f=>f.room||''))],fs=S.fu.filter(f=>(f.room||'')===loc.room),L=shelvesOf(loc.f);
  $('loc').innerHTML=(rs.length>1?'<label>'+esc(t('room'))+'</label><select onchange="lc(\'room\',this.value)">'+rs.map(r=>'<option value="'+esc(r)+'"'+(r===loc.room?' selected':'')+'>'+esc(r||t('noroom'))+'</option>').join('')+'</select>':'')+
- '<div class="g2"><div><label>'+esc(t('furn'))+'</label><select onchange="lc(\'f\',this.value)">'+fs.map(f=>'<option value="'+f.id+'"'+(f.id===loc.f?' selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select></div><div><label>'+esc(t('shelf'))+'</label><select onchange="lc(\'sh\',this.value)">'+L.map(s=>'<option value="'+s.id+'"'+(s.id===loc.sh?' selected':'')+'>'+esc(lvl(s))+' · '+esc(free(s)?t('freeN',{n:free(s)}):t('full'))+'</option>').join('')+'</select></div></div>'+
+ '<div class="g2"><div><label>'+esc(t('furn'))+'</label><select onchange="lc(\'f\',this.value)">'+fs.map(f=>'<option value="'+f.id+'"'+(f.id===loc.f?' selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select></div><div><label>'+esc(t('shelf'))+'</label><select onchange="lc(\'sh\',this.value)">'+L.map(s=>'<option value="'+s.id+'"'+(s.id===loc.sh?' selected':'')+'>'+esc(lvl(s))+' · '+esc(free(s)?t('freeN',{n:free(s)}):hard(s)?t('resv'):t('full'))+'</option>').join('')+'</select></div></div>'+
  '<label>'+esc(t('pos'))+'</label><input type="number" min="1" value="'+loc.slot+'" oninput="slotIn(this.value)"><div id="pv"></div>';drawPv()}
 function drawPv(){const s=shelfById(loc.sh),f=S.fu.find(x=>x.id===loc.f),sv=$('sv');if(!s||!f){$('pv').innerHTML='';if(sv)sv.disabled=true;return}
  const bs=onShelf(s.id),N=Math.min(s.cap,48),cells=new Array(N).fill(null),K=n=>s.cap>N?Math.min(N,Math.max(1,Math.round(n*N/s.cap))):n;
- bs.forEach(b=>{const k=K(b.slot);if(k>=1&&k<=N&&!cells[k-1])cells[k-1]=b});const kk=K(loc.slot),taken=bs.find(b=>b.slot===loc.slot),bad=!!taken||loc.slot>s.cap;
- $('pv').innerHTML='<div class="cells">'+cells.map((b,k)=>k+1===kk&&!bad?'<i class="me">'+pin+'</i>':b?'<i style="background:'+gc(b.genre)+'" title="'+esc(b.title)+'"></i>':'<i class="e"></i>').join('')+'</div><p class="pl">'+esc(placeStr(f,s,loc.slot))+'</p>'+(bad?'<p class="err">'+esc(taken?t('busy',{t:taken.title}):t('cap'))+'</p>':'');sv.disabled=bad}
+ bs.forEach(b=>{const k=K(b.slot);if(k>=1&&k<=N&&!cells[k-1])cells[k-1]=b});const hd=held(s.id);hd.forEach((b,n)=>{const k=K(n);if(!cells[k-1])cells[k-1]={rs:b}});const kk=K(loc.slot),rs=hd.get(loc.slot),taken=bs.find(b=>b.slot===loc.slot),bad=!!taken||loc.slot>s.cap;
+ $('pv').innerHTML='<div class="cells">'+cells.map((b,k)=>k+1===kk&&!bad?'<i class="me">'+pin+'</i>':b&&b.rs?'<i class="r" title="'+esc(t('resT',{t:b.rs.title}))+'"></i>':b?'<i style="background:'+gc(b.genre)+'" title="'+esc(b.title)+'"></i>':'<i class="e"></i>').join('')+'</div><p class="pl">'+esc(placeStr(f,s,loc.slot))+'</p>'+(bad?'<p class="err">'+esc(taken?t('busy',{t:taken.title}):t('cap'))+'</p>':rs?'<p class="mu" id="rsv">🔖 '+esc(t('resT',{t:rs.title}))+'</p>':'');sv.disabled=bad}
 function ranger(){const s=shelfById(loc.sh),f=S.fu.find(x=>x.id===loc.f),x=cur;if(!s||!f||!x)return;const pl=placeStr(f,s,loc.slot),plFr=placeStr(f,s,loc.slot,'fr');
  {const d=Object.assign(dflt(),ST()),h=d.sh.find(y=>y.id===loc.sh),say=m=>{$('msg').textContent=m};
   const q=BF.quota(d);if(q.full){S=d;$('msg').innerHTML=esc(t('quota',{n:q.max}))+' <a href="index.html#pricing">'+esc(t('plans'))+'</a>';return}
   if(!h||!d.fu.some(y=>y.id===h.f)){S=d;$('sv').disabled=true;return say(BF.t(18,d))}
   const used=new Set(d.it.filter(i=>i.status==='in'&&i.shelf===h.id).map(i=>i.slot));
-  if(used.has(loc.slot)){let n=1;while(used.has(n))n++;S=d;loc.slot=n;drawPv();return say(BF.t(19,d))}}
+  S=d;if(used.has(loc.slot)){loc.slot=nextSlot(h.id);drawPv();return say(BF.t(19,d))}
+  const rs=held(h.id).get(loc.slot),key=h.id+'|'+loc.slot;if(rs&&okR!==key){okR=key;drawPv();return say(t('resA',{t:rs.title}))}}
  mut(c=>{const it={id:uid(),kind:'book',title:x.title,author:x.authors[0]||'',publisher:x.publisher,collection:'',genre:gmap(x.genre),isbn:x.isbn,cover:x.cover,rating:0,status:'in',shelf:loc.sh,slot:loc.slot,who:'',since:'',nv:1};c.it.unshift(it);c.ev.push({id:uid(),item:it.id,k:'add',who:'',pl:plFr,d:new Date().toISOString()})});
  $('fi').innerHTML='<div class="ok">✓ '+esc(t('saved'))+' '+esc(pl)+'</div><p class="row"><a class="btn" href="app.html">'+esc(t('openApp'))+'</a><button class="btn g" onclick="again()">'+esc(t('again'))+'</button></p>'}
 function wish(){const x=cur;if(!x)return;mut(c=>{if(!c.wi.some(w=>norm(w.title)===norm(x.title)))c.wi.unshift({id:uid(),title:x.title,author:x.authors[0]||'',kind:'book',cover:x.cover,isbn:x.isbn})});$('msg').textContent=t('wishOk')}
