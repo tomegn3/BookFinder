@@ -187,9 +187,32 @@ function vHome(){
 function homeRes(){const q=fold(hq.trim()),el=$('hres');
  if(q){const r=S.it.filter(i=>fold([i.title,i.author,i.publisher,i.collection].join(' ')).includes(q));el.innerHTML=r.length?r.map(card).join(''):'<div class="cd mu">Aucun résultat pour « '+esc(hq)+' ».</div>';return}
  const out=S.it.filter(i=>i.status!=='in'),fr=S.sh.reduce((a,s)=>a+free(s),0),n=out.length;
- el.innerHTML=(n?'<div class="cd warn"><h3>🔔 '+n+(n>1?' objets ne sont pas à leur place':' objet n\'est pas à sa place')+'</h3>'+out.map(i=>'<div class="rw" onclick="openItem('+i.id+')"><b>'+esc(i.title)+'</b><span class="mu">'+(i.who?'chez '+esc(i.who):ST[i.status][0])+'</span></div>').join('')+'</div>':'')+
+ el.innerHTML=lateCd()+(n?'<div class="cd warn"><h3>🔔 '+n+(n>1?' objets ne sont pas à leur place':' objet n\'est pas à sa place')+'</h3>'+out.map(i=>'<div class="rw" onclick="openItem('+i.id+')"><b>'+esc(i.title)+'</b><span class="mu">'+(i.who?'chez '+esc(i.who):ST[i.status][0])+'</span></div>').join('')+loanBt()+'</div>':'')+
  '<div class="stats"><div class="cd"><b>'+(S.it.length-n)+'</b>rangés</div><div class="cd"><b>'+n+'</b>sortis</div><div class="cd"><b>'+fr+'</b>places libres</div></div>'+qLine()+
  '<div class="stats">'+Object.keys(K).map(k=>'<div class="cd"><b>'+S.it.filter(i=>i.kind===k).length+'</b>'+K[k].ic+' '+K[k].l+'</div>').join('')+'</div>'}
+
+/* ---------- Date de retour d'un prêt : toujours facultative (i.due = 'AAAA-MM-JJ', vide ou absente : aucun rappel) ---------- */
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>ymd(new Date());
+const dayOf=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(typeof s==='string'?s:'');if(!m)return null;const d=new Date(+m[1],m[2]-1,+m[3]);return ymd(d)===s?d:null};
+const frD=d=>d.toLocaleDateString('fr-FR'),sinceD=i=>{const d=new Date(i.since||'');return isNaN(d)?null:d};
+/* seulement pour un prêt en cours ; une date antérieure au prêt vient d'un prêt précédent : ignorée */
+const dueOf=i=>{if(i.status!=='lent'||!dayOf(i.due))return'';const s=sinceD(i);return s&&i.due<ymd(s)?'':i.due};
+const lateOf=i=>{const d=dueOf(i);return d&&d<today()?Math.round((dayOf(today())-dayOf(d))/864e5):0};
+const lent=()=>S.it.filter(i=>i.status==='lent').sort((a,b)=>{const x=(dueOf(a)||'9')+'|'+(a.since||''),y=(dueOf(b)||'9')+'|'+(b.since||'');return x<y?-1:x>y?1:0});
+const dueTx=i=>{const d=dueOf(i),n=lateOf(i);return!d?'':n?n+(n>1?' jours':' jour')+' de retard':d===today()?'à rendre aujourd\'hui':'retour prévu le '+frD(dayOf(d))};
+const loanRow=(i,a)=>'<div class="rw" onclick="'+a+'openItem('+i.id+')"><div><b>'+esc(i.title)+'</b><div class="mu">'+[i.who?'chez '+esc(i.who):'',sinceD(i)?'depuis le '+frD(sinceD(i)):'',dueTx(i)||'sans date de retour'].filter(Boolean).join(' · ')+'</div></div></div>';
+function loans(){const L=lent();dg('<h3>Mes prêts</h3>'+(L.length?L.map(i=>loanRow(i,'dgx();')).join(''):'<p class="mu">Aucun prêt en cours.</p>')+'<button class="btn" style="width:100%" onclick="dgx()">Fermer</button>')}
+const loanBt=()=>{const n=lent().length;return n?'<button class="btn g" id="prets" style="width:100%;margin:12px 0 0" onclick="loans()">📋 Voir mes prêts ('+n+')</button>':''};
+const lateCd=()=>{const L=lent().filter(lateOf),n=L.length;return n?'<div class="cd warn" id="late"><h3>⏰ '+n+(n>1?' prêts':' prêt')+' à récupérer</h3>'+L.slice(0,3).map(i=>loanRow(i,'')).join('')+'</div>':''};
+/* choix de la date : « Pas de date » au départ */
+const dueUI=v=>'<label>Retour prévu (facultatif)</label><select id="d_r" onchange="$(\'d_d\').style.display=this.value===\'x\'?\'\':\'none\'"><option value="">Pas de date</option><option value="s">Dans 2 semaines</option><option value="m">Dans 1 mois</option><option value="x"'+(v?' selected':'')+'>Choisir une date</option></select><input id="d_d" type="date" aria-label="Date de retour" min="'+today()+'" value="'+v+'" style="min-width:0;margin-top:8px'+(v?'':';display:none')+'">';
+/* '' : pas de date ; null : saisie à compléter, la fenêtre reste ouverte */
+function dueRd(old){const k=$('d_r').value,d=new Date();if(!k)return'';if(k==='s'){d.setDate(d.getDate()+14);return ymd(d)}
+ if(k==='m'){const j=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(j,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return ymd(d)}
+ const v=$('d_d').value;if(!dayOf(v)){toast('Choisissez une date, ou « Pas de date ».');return null}if(v<today()&&v!==old){toast('Choisissez une date à partir d\'aujourd\'hui.');return null}return v}
+function dueEd(id){const i=S.it.find(x=>x.id===id);if(!i)return;const old=dueOf(i);
+ const o=dg('<h3>Date de retour</h3>'+dueUI(old)+'<div class="row" style="margin-top:14px"><button class="btn g" style="margin:0" onclick="dgx()">Annuler</button><button class="btn" style="margin:0" id="d_ok">Valider</button></div>');
+ o.querySelector('#d_ok').onclick=()=>{const v=dueRd(old);if(v===null)return;BF.sync(S);dgx();if(!S.it.includes(i)||i.status!=='lent'){closeM();return toast(BF.t(20,S))}if(v!==(i.due||'')){i.due=v;save()}openItem(id)}}
 
 /* ---------- Collection ---------- */
 const chip=(k,l)=>'<button class="chip'+(F.kind===k?' on':'')+'" onclick="F.kind=\''+k+'\';vCol()">'+l+'</button>';
@@ -257,7 +280,7 @@ function openItem(id){const i=S.it.find(x=>x.id===id);if(!i)return;const out=i.s
  const h=S.ev.filter(e=>e.item===id).sort((a,b)=>b.id-a.id).slice(0,12);
  $('md').innerHTML='<div class="mc"><div class="it" style="cursor:default">'+cov(i)+'<div class="ib"><h2 style="margin:0">'+esc(i.title)+'</h2><div class="mu">'+esc([i.author,i.publisher,i.collection,i.genre].filter(Boolean).join(' · ')||'—')+'</div><div>'+[1,2,3,4,5].map(n=>'<span class="star'+(n<=i.rating?' on':'')+'" onclick="rate('+id+','+n+')">★</span>').join('')+'</div></div></div>'+
  '<p>'+stat(i)+'</p>'+
- (out?'<p class="mu">Emplacement habituel : '+esc(placeOf(i.shelf,i.slot))+(i.since?' · sorti le '+new Date(i.since).toLocaleDateString('fr-FR'):'')+'</p>'+(isOut(i)?'<p class="mu" id="rsv">'+(held(i.shelf).get(i.slot)===i?'Sa place lui est gardée.':'Sa place n\'est plus disponible : il en recevra une autre.')+'</p>':'')+'<label>Le remettre dans</label><select id="mb">'+shelfOpts(freeOr(i),0,i)+'</select><button class="btn" onclick="act('+id+',\'back\')">Remettre en place</button>'
+ (out?'<p class="mu">Emplacement habituel : '+esc(placeOf(i.shelf,i.slot))+(i.since?' · sorti le '+new Date(i.since).toLocaleDateString('fr-FR'):'')+'</p>'+(isOut(i)?'<p class="mu" id="rsv">'+(held(i.shelf).get(i.slot)===i?'Sa place lui est gardée.':'Sa place n\'est plus disponible : il en recevra une autre.')+'</p>':'')+(i.status==='lent'?'<p class="mu" id="due">'+(dueOf(i)?'Retour prévu le '+frD(dayOf(dueOf(i)))+(lateOf(i)?' · '+dueTx(i):''):'Pas de date de retour.')+'</p><button class="btn g" onclick="dueEd('+id+')">'+(dueOf(i)?'Changer la date':'Ajouter une date de retour')+'</button>':'')+'<label>Le remettre dans</label><select id="mb">'+shelfOpts(freeOr(i),0,i)+'</select><button class="btn" onclick="act('+id+',\'back\')">Remettre en place</button>'
  :'<div class="row w"><button class="btn g" onclick="act('+id+',\'reading\')">📖 En cours</button><button class="btn g" onclick="act('+id+',\'lent\')">🤝 Prêter</button><button class="btn g" onclick="act('+id+',\'given\')">🎁 Donner</button><button class="btn g" onclick="act('+id+',\'sold\')">💶 Vendu</button></div><label>Changer de place</label><div class="row"><select id="mv">'+shelfOpts(i.shelf,i.shelf)+'</select><button class="btn g" style="margin:0" onclick="moveIt('+id+')">Déplacer</button></div>')+
  '<div class="row w" style="margin-top:10px"><button class="btn g" onclick="favIt('+id+')">'+(fav?'★ Retirer des favoris':'☆ Favori')+'</button><button class="btn g" onclick="edit='+id+';closeM();go(\'add\')">✏️ Modifier</button><button class="btn g" onclick="delIt('+id+')">🗑 Supprimer</button></div>'+
  (h.length?'<h3 style="margin-top:14px">Historique</h3>'+h.map(e=>'<div class="mu">'+new Date(e.d).toLocaleDateString('fr-FR')+' · '+EV[e.k]+(e.who?' · '+esc(e.who):'')+'</div>').join(''):'')+
@@ -679,12 +702,12 @@ function delFu(id){const f=S.fu.find(x=>x.id===id),ids=shelvesOf(id).map(s=>s.id
 /* ----- objets : supprimer, statut, import, doublon (plus de fenêtres natives) ----- */
 delIt=function(id){sured('Supprimer cet objet ?','Cette action est définitive.',()=>{S.it=S.it.filter(i=>i.id!==id);S.favs=S.favs.filter(x=>x!==id);S.ev=S.ev.filter(e=>e.item!==id);save();closeM()},'Supprimer')};
 act=function(id,k){const i=S.it.find(x=>x.id===id);
- const fin=w=>{BF.sync(S);if(!S.it.includes(i)){toast(BF.t(20,S));return}i.status=k;i.who=(w||'').trim();i.since=new Date().toISOString();ev(id,k,i.who,placeOf(i.shelf,i.slot));save();closeM()};
+ const fin=(w,due)=>{BF.sync(S);if(!S.it.includes(i)){toast(BF.t(20,S));return}i.status=k;i.who=(w||'').trim();if(due||i.due)i.due=due||'';i.since=new Date().toISOString();ev(id,k,i.who,placeOf(i.shelf,i.slot));save();closeM()};
  if(k==='back'){const sid=+$('mb').value;if(!sid)return;
-  const ret=()=>{BF.sync(S);if(!S.it.includes(i)||!shelfById(sid)){closeM();return toast(BF.t(shelfById(sid)?20:18,S))}const n=backSlot(i,sid),ch=sid!==i.shelf||n!==i.slot;i.slot=n;i.shelf=sid;i.status='in';i.who='';i.since='';ev(id,'back','',placeOf(sid,n));save();closeM();if(ch)toast('Rangé : '+placeOf(sid,n))};
+  const ret=()=>{BF.sync(S);if(!S.it.includes(i)||!shelfById(sid)){closeM();return toast(BF.t(shelfById(sid)?20:18,S))}const n=backSlot(i,sid),ch=sid!==i.shelf||n!==i.slot;i.slot=n;i.shelf=sid;i.status='in';i.who='';i.since='';if(i.due)i.due='';ev(id,'back','',placeOf(sid,n));save();closeM();if(ch)toast('Rangé : '+placeOf(sid,n))};
   const n=backSlot(i,sid),x=held(sid,i).get(n);if(x)askHeld(n,x,ret);else ret()}
  else if(k==='reading')fin('');
- else askd({lent:'À qui le prêtez-vous ?',given:'À qui le donnez-vous ?',sold:"À qui l'avez-vous vendu ?"}[k],[{id:'w',l:'Nom (facultatif)'}],v=>{fin(v.w)})};
+ else{askd({lent:'À qui le prêtez-vous ?',given:'À qui le donnez-vous ?',sold:"À qui l'avez-vous vendu ?"}[k],[{id:'w',l:'Nom (facultatif)'}],v=>{const d=k==='lent'?dueRd(''):'';if(d===null)return false;fin(v.w,d)});if(k==='lent')$('d_w').insertAdjacentHTML('afterend',dueUI(''))}};
 imp=function(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{const text=e.target.result,d=BF.check(text);if(!d)return toast(BF.t(8,S));
  const q=BF.quota(d),over=q.n>q.max?'</p><p class="mu" id="d_over">⚠️ '+BF.t(26,S).replace('{a}',q.n).replace('{b}',q.max):'';
  sured(BF.t(21,S),BF.t(9,S).replace('{a}',S.it.length).replace('{b}',d.it.length)+over,()=>{if(BF.replace(text)){Object.assign(S,d);location.reload()}},'Remplacer')};r.readAsText(f);inp.value=''};
@@ -787,6 +810,11 @@ PAL.splice(0,PAL.length,'#8c7b6b','#6f7f6a','#a3715a','#7d6b82','#5f7d82','#9a66
 `1 place réservée disparaîtra. Cet objet recevra une autre place à son retour.|1 reserved spot will disappear. This item will get another spot when it returns.|Desaparecerá 1 lugar reservado. Este objeto recibirá otro lugar a su regreso.|1 reservierter Platz entfällt. Dieser Gegenstand bekommt bei der Rückkehr einen anderen Platz.`,
 `Pas assez de place pour tout garder.|Not enough room to keep every spot.|No hay sitio para guardar todos los lugares.|Nicht genug Platz, um alles freizuhalten.`,
 `Certains objets sortis n'auront plus de place réservée. Continuer ?|Some items that are out will lose their reserved spot. Continue?|Algunos objetos fuera perderán su lugar reservado. ¿Continuar?|Einige entnommene Gegenstände verlieren ihren reservierten Platz. Fortfahren?`].forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+[`Mes prêts|My loans|Mis préstamos|Meine Verleihungen`,`Aucun prêt en cours.|No loans right now.|Ningún préstamo en curso.|Derzeit nichts verliehen.`,`sans date de retour|no return date|sin fecha de devolución|ohne Rückgabedatum`,`à rendre aujourd'hui|due today|para devolver hoy|heute fällig`,
+`Retour prévu (facultatif)|Expected return (optional)|Devolución prevista (opcional)|Rückgabe geplant (optional)`,`Pas de date|No date|Sin fecha|Kein Datum`,`Dans 2 semaines|In 2 weeks|En 2 semanas|In 2 Wochen`,`Dans 1 mois|In 1 month|En 1 mes|In 1 Monat`,`Choisir une date|Choose a date|Elegir una fecha|Datum wählen`,`Date de retour|Return date|Fecha de devolución|Rückgabedatum`,
+`Pas de date de retour.|No return date.|Sin fecha de devolución.|Kein Rückgabedatum.`,`Changer la date|Change the date|Cambiar la fecha|Datum ändern`,`Ajouter une date de retour|Add a return date|Añadir una fecha de devolución|Rückgabedatum hinzufügen`,
+`Choisissez une date, ou « Pas de date ».|Choose a date, or “No date”.|Elige una fecha o «Sin fecha».|Wählen Sie ein Datum oder „Kein Datum“.`,`Choisissez une date à partir d'aujourd'hui.|Choose today or a later date.|Elige hoy o una fecha posterior.|Wählen Sie heute oder ein späteres Datum.`].forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+PT.push([/^Voir mes prêts \((\d+)\)$/,['See my loans ($1)','Ver mis préstamos ($1)','Meine Verleihungen ansehen ($1)']],[/^(\d+) prêts? à récupérer$/,['$1 loan(s) overdue','$1 préstamo(s) por recuperar','$1 überfällige Verleihung(en)']],[/^depuis le (.+)$/,['since $1','desde el $1','seit $1']],[/^retour prévu le (.+)$/,['due back $1','devolución prevista el $1','Rückgabe am $1']],[/^Retour prévu le (.+)$/,['Due back $1','Devolución prevista el $1','Rückgabe am $1']],[/^(\d+) jours? de retard$/,['$1 day(s) late','$1 día(s) de retraso','$1 Tag(e) überfällig']]);
 PT.push([/^(\d+) réservées?$/,['$1 reserved','$1 reservado(s)','$1 reserviert']],[/^Réservée : (.+)$/,['Reserved: $1','Reservado: $1','Reserviert: $1']],
 [/^Place n° (\d+) gardée pour « (.*) »$/,['Spot $1 kept for “$2”','Lugar $1 reservado para «$2»','Platz $1 freigehalten für „$2“']],
 [/^La place n° (\d+) est gardée pour « (.*) »\. L'utiliser quand même \?$/,['Spot $1 is kept for “$2”. Use it anyway?','El lugar $1 está reservado para «$2». ¿Usarlo igualmente?','Platz $1 wird für „$2“ freigehalten. Trotzdem nutzen?']],
@@ -939,7 +967,7 @@ async function takeBook(id,n,btn){const p=PR[id],b=p&&p.L[n];if(!b)return;const 
  toast(rp.has('summary')&&!d?'Aucun résumé trouvé : l’ancien est gardé.':'Fiche mise à jour.')}
 function keepBook(id){const j=S.it.find(x=>x.id===id);if(j){delete j.av;delete j.nv;j.enr2=1;save()}delete PR[id];ES[id]='';openItem(id)}
 const toCheck=()=>S.it.filter(i=>i.kind==='book'&&i.av);
-const vcA=vCol;vCol=function(){vcA();const n=toCheck().length,b=document.querySelector('.bar');if(n&&b)b.insertAdjacentHTML('afterend','<button class="lk" onclick="openItem(toCheck()[0].id)">Fiches à vérifier : '+n+'</button> ')};
+const vcA=vCol;vCol=function(){vcA();{const b=document.querySelector('.bar');if(b)b.insertAdjacentHTML('afterend',loanBt())}const n=toCheck().length,b=document.querySelector('.bar');if(n&&b)b.insertAdjacentHTML('afterend','<button class="lk" onclick="openItem(toCheck()[0].id)">Fiches à vérifier : '+n+'</button> ')};
 /* ----- autres couvertures du même livre ----- */
 let cvL=[];
 async function pickCov(){const o=$('cvl'),t=$('f_t').value.trim(),i={title:t,author:$('f_a').value.trim(),isbn:$('f_i').value};if(!t&&!FI.isbn(i.isbn).ok){o.innerHTML='<p class="mu sm">Renseignez le titre ou l\'ISBN.</p>';return}
