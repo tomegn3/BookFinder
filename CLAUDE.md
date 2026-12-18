@@ -35,7 +35,7 @@ Google Books **et** Open Library, interrogés en parallèle (voir `docs/api.md`)
 1. `node --check` sur le JavaScript de chaque page.
 2. Tester avec un faux navigateur (réseau simulé) : Google en 429, Google qui répond, les deux en échec.
 3. Vérifier les 4 langues sur les écrans modifiés.
-4. Augmenter `version.json` pour forcer le rechargement chez les utilisateurs.
+4. Augmenter `version.json` et le numéro de `sw.js` (`const V`) pour forcer le rechargement chez les utilisateurs.
 
 ## Ne pas faire
 - Ne pas ajouter de clé, de mot de passe ou de donnée personnelle au dépôt.

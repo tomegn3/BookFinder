@@ -14,6 +14,12 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 - Fiche complétée automatiquement (auteur, éditeur, genre, couverture, **résumé court**) avec Google Books + Open Library, diagnostic dans le profil
 - `recherche.html` : suggestions en direct et fiche prête à ranger
 - Espace de pilotage : coûts, rentabilité, roadmap
+- Scan du code-barres, scan en série sur une même étagère
+- Déplacement de plusieurs objets à la fois
+- Menu à 4 onglets avec bouton « + » central, thème sombre automatique
+- Appli installable sur l'iPhone, consultable hors connexion
+- Étiquettes QR sur les meubles
+- Traduction de l'aide et des textes légaux ; tarifs, parrainage et boutons non fonctionnels masqués
 
 ## 🔄 En cours
 - Choisir le serveur (Base44 ou Supabase) : comptes réels, base de données, paiement
@@ -24,16 +30,11 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 3. Quotas et parrainage côté serveur (+10 emplacements par ami abonné)
 4. Photo d'une étagère : reconnaître les titres (IA, serveur requis)
 5. Déplacer un livre : nouvelle photo et comparaison avant / après
-6. Scan du code-barres avec la caméra
-7. Menu à 4 onglets avec bouton « + » central, thème sombre automatique
-8. Appli installable sur l'iPhone (PWA) avec mode hors ligne
-9. Traduction complète (aide, textes légaux)
-10. Amis, messagerie, partage de collection, notes et avis publics
-11. Nouveautés et meilleures ventes, suivi des commandes
-12. Autocollants QR sur les meubles
-13. Vidéo de démonstration et vraies captures d'écran
-14. Choisir le logo et le nom (voir pilotage › Identité) et vérifier leur disponibilité
-15. Faire relire les textes légaux ; vérifier les droits des couvertures
-16. 5 interviews de lecteurs ; tester trois applis proches avec 100 à 200 livres
-17. Connexion Apple (compte développeur payant)
-18. Chatbot intelligent, bibliothèque 3D générée depuis une photo, appli mobile native
+6. Amis, messagerie, partage de collection, notes et avis publics
+7. Nouveautés et meilleures ventes, suivi des commandes
+8. Vidéo de démonstration et vraies captures d'écran
+9. Choisir le logo et le nom (voir pilotage › Identité) et vérifier leur disponibilité
+10. Faire relire les textes légaux ; vérifier les droits des couvertures
+11. 5 interviews de lecteurs ; tester trois applis proches avec 100 à 200 livres
+12. Connexion Apple (compte développeur payant)
+13. Chatbot intelligent, bibliothèque 3D générée depuis une photo, appli mobile native

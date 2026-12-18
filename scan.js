@@ -72,7 +72,7 @@ function ouvrir(o){if(ouv)ouv.fin();const l=Math.max(0,LG.indexOf(o.lang)),t=k=>
  const B='font:inherit;font-weight:700;border-radius:12px;padding:13px 16px;border:1px solid #fff6;cursor:pointer;flex:1;text-align:center;';
  e.innerHTML='<h2 style="margin:0;padding:16px;font-size:19px;color:#fff">'+t('ti')+'</h2><div style="position:relative;flex:1;min-height:0;overflow:hidden;background:#111"><video playsinline muted autoplay style="width:100%;height:100%;object-fit:cover;display:block"></video><div style="position:absolute;left:7%;right:7%;top:50%;height:34%;max-height:210px;transform:translateY(-50%);border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 2000px #0007"></div></div><p role="status" aria-live="polite" style="margin:0;padding:14px 16px;min-height:72px;color:#fff"></p><div style="display:flex;gap:10px;padding:0 16px 16px"><label style="'+B+'background:#fff;color:#000">'+t('ph')+'<input type="file" accept="image/*" capture="environment" style="position:absolute;opacity:0;width:1px;height:1px"></label><button type="button" style="'+B+'background:#000;color:#fff">'+t('fe')+'</button></div>';
  document.body.append(e);const deb=document.body.style.overflow;document.body.style.overflow='hidden';
- const v=e.querySelector('video'),p=e.querySelector('p'),cad=v.nextElementSibling,inp=e.querySelector('input'),cv=document.createElement('canvas');let flux=null,vif=true,der='',n=0,t0=0,min=0,demande=0,natif=null,tenu=0;
+ const v=e.querySelector('video'),p=e.querySelector('p'),cad=v.nextElementSibling,inp=e.querySelector('input'),cv=document.createElement('canvas');let flux=null,vif=true,der='',n=0,t0=0,min=0,demande=0,natif=null,tenu=0,sauf=o.sauf||'',vu=0;
  /* m : message de la caméra, il n'efface pas tout de suite celui d'une photo */
  const dit=(k,m)=>{if(m&&Date.now()<tenu)return;if(p.textContent!==t(k))p.textContent=t(k)};
  const stop=()=>{clearTimeout(min);if(flux){flux.getTracks().forEach(x=>x.stop());flux=null}v.srcObject=null};
@@ -85,11 +85,13 @@ function ouvrir(o){if(ouv)ouv.fin();const l=Math.max(0,LG.indexOf(o.lang)),t=k=>
    const r=v.getBoundingClientRect(),q=cad.getBoundingClientRect(),k=Math.max(r.width/w,r.height/h)||1,sw=Math.min(w,q.width*1.12/k),sh=Math.min(h,q.height*1.2/k),W=Math.round(Math.min(1100,sw)),H=Math.max(40,Math.round(sh*W/sw));
    const g=gris(v,(w-sw)/2,(h-sh)/2,sw,sh,W,H,cv);n++;c=lire(g,W,H,n%3?[0,8,-8]:[90,20,-20],9);
    if(!c&&natif)try{const L=await natif.detect(cv);const x=L.map(y=>y.rawValue).find(y=>/^\d{13}$/.test(y)&&cle(y));if(x)c=x}catch(x){}
+   /* livre précédent encore devant la caméra : ignoré tant qu'il n'a pas quitté l'image */
+   if(sauf){if(c===sauf){vu=Date.now();c=null}else if(Date.now()-vu>2500)sauf=''}
    if(!vif)return;if(c&&c===der){gagne(c);if(!vif)return}if(c)der=c;else if(Date.now()-t0>12000)dit('lg',1)}
   min=setTimeout(tour,Math.max(60,Math.min(300,(Date.now()-d0)*.6)))}
  async function cam(){const moi=++demande;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return dit('no',1);dit('at',1);
   try{const f=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});if(!vif||moi!==demande){f.getTracks().forEach(x=>x.stop());return}
-   flux=f;v.srcObject=f;try{await v.play()}catch(x){}t0=Date.now();dit('vi',1);tour()}catch(x){if(vif&&moi===demande)dit(x&&(x.name==='NotAllowedError'||x.name==='SecurityError')?'re':'no',1)}}
+   flux=f;v.srcObject=f;try{await v.play()}catch(x){}t0=vu=Date.now();dit('vi',1);tour()}catch(x){if(vif&&moi===demande)dit(x&&(x.name==='NotAllowedError'||x.name==='SecurityError')?'re':'no',1)}}
  inp.onchange=()=>{const f=inp.files[0];inp.value='';if(!f)return;tenu=Date.now()+60000;dit('an');const u=URL.createObjectURL(f),im=new Image(),lib=()=>URL.revokeObjectURL(u);
   im.onerror=()=>{lib();tenu=Date.now()+6000;if(vif)dit('im')};im.onload=()=>setTimeout(()=>{let c=null;try{c=photo(im)}catch(x){}lib();if(!vif)return;tenu=Date.now()+6000;if(c)gagne(c);else{dit('ec');t0=Date.now()}},60);im.src=u};
  e.querySelector('button').onclick=fin;document.addEventListener('visibilitychange',vis);addEventListener('pagehide',fin);addEventListener('keydown',tch);ouv={fin};e.querySelector('button').focus();cam();return ouv}

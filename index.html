@@ -2,6 +2,8 @@
 <html lang="fr"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bookfinder</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bookfinder"><meta name="color-scheme" content="light">
 <style>
 :root{--fg:#0b0b0f;--mu:#6b7280;--bd:#e5e7eb;--or:#ff5a36}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -80,6 +82,8 @@ footer{border-top:1px solid var(--bd);padding:28px 20px;display:flex;gap:18px;fl
 <script>
 /* ===== Réglage : identifiant Google (voir guide dans l'espace de pilotage) ===== */
 const GID='';
+/* ===== Offres payantes : true pour les réafficher (le paiement n'est pas branché) ===== */
+const TARIFS=false;
 /* ===== Textes : clé | français | English | Español | Deutsch ===== */
 const D=`
 nav_how|Comment ça marche|How it works|Cómo funciona|So funktioniert's
@@ -98,7 +102,7 @@ how_t|Comment ça marche ?|How does it work?|¿Cómo funciona?|Wie funktioniert 
 s1t|Décrivez vos meubles|Describe your furniture|Describe tus muebles|Möbel beschreiben
 s1d|Étagères et capacité, une seule fois.|Shelves and capacity, just once.|Estantes y capacidad, solo una vez.|Regale und Kapazität, nur einmal.
 s2t|Ajoutez vos livres|Add your books|Añade tus libros|Bücher hinzufügen
-s2d|À la main, à la voix ou avec une photo de couverture.|By hand, by voice or with a cover photo.|A mano, por voz o con una foto de portada.|Per Hand, per Sprache oder mit Coverfoto.
+s2d|Avec le code-barres, à la main ou à la voix.|With the barcode, by hand or by voice.|Con el código de barras, a mano o por voz.|Mit Strichcode, per Hand oder per Sprache.
 s3t|Tapez un titre|Type a title|Escribe un título|Titel eingeben
 s3d|L'emplacement exact s'affiche : meuble, étagère, place.|The exact spot appears: furniture, shelf, position.|Aparece el lugar exacto: mueble, estante, posición.|Der genaue Platz erscheint: Möbel, Regal, Position.
 feat_t|Tout pour garder votre bibliothèque en ordre|Everything to keep your library in order|Todo para mantener tu biblioteca en orden|Alles für eine geordnete Bibliothek
@@ -162,13 +166,17 @@ faq_t|Questions fréquentes|Frequently asked questions|Preguntas frecuentes|Häu
 q1|Mes données sont-elles sauvegardées ?|Is my data saved?|¿Se guardan mis datos?|Werden meine Daten gespeichert?
 a1|Elles restent sur votre appareil, sauf si vous activez la synchronisation. Exportez-les depuis votre profil pour les sauvegarder ou les transférer.|They stay on your device, unless you turn on sync. Export them from your profile to back them up or move them.|Se quedan en tu dispositivo, salvo si activas la sincronización. Expórtalos desde tu perfil para guardarlos o moverlos.|Sie bleiben auf Ihrem Gerät, außer Sie aktivieren die Synchronisierung. Exportieren Sie sie im Profil, um sie zu sichern oder zu übertragen.
 q2|Puis-je essayer gratuitement ?|Can I try it for free?|¿Puedo probarlo gratis?|Kann ich es kostenlos testen?
-a2|Oui : le forfait Gratuit permet de localiser jusqu'à 30 objets.|Yes: the Free plan lets you locate up to 30 items.|Sí: el plan Gratis permite localizar hasta 30 objetos.|Ja: Mit dem kostenlosen Tarif finden Sie bis zu 30 Gegenstände.
+a2|Oui : Bookfinder est gratuit, jusqu'à 30 objets par appareil.|Yes: Bookfinder is free, up to 30 items per device.|Sí: Bookfinder es gratis, hasta 30 objetos por dispositivo.|Ja: Bookfinder ist kostenlos, bis zu 30 Gegenstände pro Gerät.
 q3|Puis-je changer de forfait ?|Can I change plans?|¿Puedo cambiar de plan?|Kann ich den Tarif wechseln?
 a3|Oui, à tout moment. Les règles précises seront affichées à l'ouverture du paiement.|Yes, anytime. The exact rules will be shown when payment opens.|Sí, en cualquier momento. Las reglas exactas se mostrarán al abrir el pago.|Ja, jederzeit. Die genauen Regeln erscheinen, sobald die Zahlung freigeschaltet ist.
 q4|Comment fonctionne le parrainage ?|How does referral work?|¿Cómo funcionan los referidos?|Wie funktioniert die Empfehlung?
 a4|Chaque ami qui s'abonne vous offre 10 emplacements de plus.|Each friend who subscribes gives you 10 more spots.|Cada amigo que se suscribe te regala 10 lugares más.|Jeder Freund, der abonniert, schenkt Ihnen 10 weitere Plätze.
-a_h|Connectez-vous ou créez votre compte|Log in or create your account|Inicia sesión o crea tu cuenta|Anmelden oder Konto erstellen
-a_s|En quelques secondes, pour retrouver vos livres partout.|In seconds, to find your books anywhere.|En segundos, para encontrar tus libros en cualquier lugar.|In Sekunden, um Ihre Bücher überall zu finden.
+q5|Faut-il Internet ?|Do I need the internet?|¿Hace falta internet?|Brauche ich Internet?
+a5|Seulement la première fois, et pour chercher de nouvelles fiches. Vos livres restent ensuite consultables sans connexion.|Only the first time, and to look up new books. After that, your books can be viewed offline.|Solo la primera vez y para buscar fichas nuevas. Después puedes consultar tus libros sin conexión.|Nur beim ersten Mal und für neue Einträge. Danach sind Ihre Bücher auch offline abrufbar.
+q6|Puis-je l'installer sur mon téléphone ?|Can I install it on my phone?|¿Puedo instalarlo en mi teléfono?|Kann ich es auf meinem Handy installieren?
+a6|Oui : ouvrez l'appli dans Safari, touchez Partager, puis « Sur l'écran d'accueil » (parfois sous « En voir plus »).|Yes: open the app in Safari, tap Share, then “Add to Home Screen”.|Sí: abre la app en Safari, toca Compartir y luego «Añadir a pantalla de inicio».|Ja: App in Safari öffnen, auf Teilen tippen, dann „Zum Home-Bildschirm“.
+a_h|Choisissez un pseudo|Choose a username|Elige un apodo|Wählen Sie einen Benutzernamen
+a_s|Il s'affiche dans l'appli, rien de plus.|It is shown in the app, nothing more.|Se muestra en la app, nada más.|Er wird in der App angezeigt, mehr nicht.
 a_g|Continuer avec Google|Continue with Google|Continuar con Google|Weiter mit Google
 a_a|Continuer avec Apple|Continue with Apple|Continuar con Apple|Weiter mit Apple
 or|OU|OR|O|ODER
@@ -186,7 +194,7 @@ haveacc|Déjà un compte ?|Already have an account?|¿Ya tienes cuenta?|Schon ei
 err_f|E-mail et mot de passe (6 caractères min.) requis.|Email and password (6 characters min.) required.|Se requieren correo y contraseña (mín. 6 caracteres).|E-Mail und Passwort (mind. 6 Zeichen) erforderlich.
 err_x|Compte existant : connectez-vous.|Account exists: please log in.|La cuenta ya existe: inicia sesión.|Konto vorhanden: bitte anmelden.
 err_b|E-mail ou mot de passe incorrect.|Wrong email or password.|Correo o contraseña incorrectos.|E-Mail oder Passwort falsch.
-local|Compte enregistré sur cet appareil uniquement, en attendant le serveur.|Account stored on this device only, until the server is ready.|Cuenta guardada solo en este dispositivo, hasta que el servidor esté listo.|Konto nur auf diesem Gerät gespeichert, bis der Server bereit ist.
+local|Ce pseudo reste sur cet appareil.|This username stays on this device.|Este apodo se queda en este dispositivo.|Dieser Benutzername bleibt auf diesem Gerät.
 g_cfg|Connexion Google : il manque l'identifiant Google du site (étape de configuration). En attendant, utilisez l'e-mail.|Google sign-in: the site's Google client ID is missing (setup step). Meanwhile, use email.|Acceso con Google: falta el ID de cliente de Google del sitio (paso de configuración). Mientras tanto, usa el correo.|Google-Anmeldung: Die Google-Client-ID der Seite fehlt (Einrichtungsschritt). Nutzen Sie bis dahin die E-Mail.
 a_cfg|Connexion Apple : demande un compte Apple Developer. En attendant, utilisez l'e-mail.|Apple sign-in: requires an Apple Developer account. Meanwhile, use email.|Acceso con Apple: requiere una cuenta Apple Developer. Mientras tanto, usa el correo.|Apple-Anmeldung: erfordert ein Apple-Developer-Konto. Nutzen Sie bis dahin die E-Mail.
 close|Fermer|Close|Cerrar|Schließen
@@ -211,7 +219,7 @@ const GI='<svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H
 const AI='<svg viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.033 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';
 /* ----- tarifs ----- */
 const PLN=[{k:'free',p:0,o:0,n:30,f:['f_loc','f_types','f_loans','f_export']},{k:'dec',p:2,o:2.5,n:250,f:['f_shelves','f_cover','f_scan','f_ref']},{k:'conf',p:3.5,o:5,n:500,f:['f_themes','f_wish','f_cloud','f_news']},{k:'prem',p:6.9,o:11.5,n:0,pop:1,f:['f_social','f_reviews','f_reco','f_3d','f_support']}];
-const SOON=new Set(['f_scan','f_cloud','f_news','f_social','f_reco','f_3d']);
+const SOON=new Set(['f_news','f_social','f_reco','f_3d']);
 const money=n=>lang==='en'?'€'+n.toFixed(2):n.toFixed(2).replace('.',',')+' €';
 function pricing(){const cur=ST().plan||'free',m=yearly?0.8:1;
  const mx=20;
@@ -224,7 +232,7 @@ function pricing(){const cur=ST().plan||'free',m=yearly?0.8:1;
 function setLang(v){lang=v;upd({lang:v});render()}
 const setY=y=>{yearly=y;$('pr').innerHTML=pricing()};
 function pick(k){pend=k;if(!ST().user){openAuth();return}const saved=upd({plan:k});S=ST();if(saved)toast(t('plan_ok',{p:t('pn_'+k)}));$('pr').innerHTML=pricing()}
-const start=()=>{if(ST().user)location.href='app.html';else{pend='free';openAuth()}};
+const start=()=>{if(ST().user||!TARIFS)location.href='app.html';else{pend='free';openAuth()}};
 function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2800)}
 /* ----- scène 3D et démo ----- */
 const BK=[['Dune','9780441172719','#c9a227'],['1984','9780451524935','#b4541a'],['Le Petit Prince','9782070612758','#1f6f8b'],["L'Étranger",'9782070360024','#6b4a1f'],['The Hobbit','9780547928227','#1b7a4b']];
@@ -235,15 +243,15 @@ function demo(){clearInterval(dt);const q="Le Voleur d'art",el=$('dq'),rs=$('dr'
  dt=setInterval(()=>{if(ph===0){el.textContent=q.slice(0,++i);if(i>=q.length){ph=1;rs.classList.add('on');setTimeout(()=>ph=2,2600)}}else if(ph===2){rs.classList.remove('on');el.textContent='';i=0;ph=0}},110)}
 /* ----- page ----- */
 const FT=[['library','ft1'],['grid','ft2'],['loan','ft3'],['heart','ft4'],['sun','ft5'],['down','ft6']];
-function page(){return '<section class="w hero"><div><h1>'+t('h1')+'</h1><p class="lead">'+t('sub')+'</p><div class="row"><button class="btn" onclick="start()">'+t('cta1')+'</button><a class="btn g" href="#pricing">'+t('cta2')+'</a></div></div>'+scene()+'</section>'+
+function page(){return '<section class="w hero"><div><h1>'+t('h1')+'</h1><p class="lead">'+t('sub')+'</p><div class="row"><button class="btn" onclick="start()">'+t('cta1')+'</button>'+(TARIFS?'<a class="btn g" href="#pricing">'+t('cta2')+'</a>':'<a class="btn g" href="#how">'+t('nav_how')+'</a>')+'</div></div>'+scene()+'</section>'+
  '<section id="how" class="w sec"><h2>'+t('how_t')+'</h2><div class="how"><div>'+[1,2,3].map(i=>'<div class="st"><span class="num">'+i+'</span><div><b>'+t('s'+i+'t')+'</b><p class="mu" style="margin:2px 0 0">'+t('s'+i+'d')+'</p></div></div>').join('')+'</div>'+phone()+'</div></section>'+
  '<section id="features" class="w sec"><h2>'+t('feat_t')+'</h2><div class="fg">'+FT.map(f=>'<div class="fc">'+ico(f[0])+'<b>'+t(f[1]+'t')+'</b><p class="mu">'+t(f[1]+'d')+'</p></div>').join('')+'</div></section>'+
- '<section id="pricing" class="w sec"><h2>'+t('price_t')+'</h2><p class="mu" style="text-align:center;margin:0">'+t('price_s')+'</p><div id="pr">'+pricing()+'</div></section>'+
- '<section id="faq" class="w sec"><h2>'+t('faq_t')+'</h2>'+[1,2,3,4].map(i=>'<details><summary>'+t('q'+i)+'</summary><p class="mu">'+t('a'+i)+'</p></details>').join('')+'</section>'+
+ (TARIFS?'<section id="pricing" class="w sec"><h2>'+t('price_t')+'</h2><p class="mu" style="text-align:center;margin:0">'+t('price_s')+'</p><div id="pr">'+pricing()+'</div></section>':'')+
+ '<section id="faq" class="w sec"><h2>'+t('faq_t')+'</h2>'+(TARIFS?[1,2,3,4]:[1,2,5,6]).map(i=>'<details><summary>'+t('q'+i)+'</summary><p class="mu">'+t('a'+i)+'</p></details>').join('')+'</section>'+
  '<footer><span class="brand" style="margin:0">'+logo()+'Bookfinder</span>'+[['legal','legal'],['cgu','cgu'],['priv','priv']].map(l=>'<a href="app.html#info-'+l[0]+'">'+t(l[1])+'</a>').join('')+'</footer>'}
-function hdr(){const u=ST().user;return '<a class="brand" href="#">'+logo()+'Bookfinder</a><nav class="nl"><a href="#how">'+t('nav_how')+'</a><a href="#features">'+t('nav_feat')+'</a><a href="#pricing">'+t('nav_price')+'</a><a href="#faq">'+t('nav_faq')+'</a></nav>'+
+function hdr(){const u=ST().user;return '<a class="brand" href="#">'+logo()+'Bookfinder</a><nav class="nl"><a href="#how">'+t('nav_how')+'</a><a href="#features">'+t('nav_feat')+'</a>'+(TARIFS?'<a href="#pricing">'+t('nav_price')+'</a>':'')+'<a href="#faq">'+t('nav_faq')+'</a></nav>'+
  lgMenu()+
- (u?'<a class="btn" href="app.html">'+t('openapp')+'</a>':'<button class="btn" onclick="openAuth()">'+t('login')+'</button>')}
+ (u||!TARIFS?'<a class="btn" href="app.html">'+t('openapp')+'</a>':'<button class="btn" onclick="openAuth()">'+t('login')+'</button>')}
 function render(){document.documentElement.lang=lang;$('hd').innerHTML=hdr();$('root').innerHTML=page();demo();if($('ov').classList.contains('on'))drawAuth()}
 /* ----- connexion ----- */
 const sha=async s=>(window.crypto&&crypto.subtle)?[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join(''):btoa(unescape(encodeURIComponent(s)));
@@ -252,7 +260,7 @@ const closeAuth=()=>$('ov').classList.remove('on');
 function note(m,e){const el=$('am');if(el){el.textContent=m;el.style.color=e?'#b42318':'#6b7280'}}
 function drawAuth(){const i=am==='in';
  $('mc').innerHTML='<button class="x" onclick="closeAuth()" aria-label="'+t('close')+'">×</button><h3>'+t('a_h')+'</h3><p class="mu" style="margin:0 0 14px">'+t('a_s')+'</p>'+
- '<button class="sb" onclick="gSign()">'+GI+'<span>'+t('a_g')+'</span></button><button class="sb" onclick="note(t(\'a_cfg\'))">'+AI+'<span>'+t('a_a')+'</span></button><div class="or"><i></i>'+t('or')+'<i></i></div>'+
+ (GID?'<button class="sb" onclick="gSign()">'+GI+'<span>'+t('a_g')+'</span></button><div class="or"><i></i>'+t('or')+'<i></i></div>':'')+
  '<input id="a_n" placeholder="'+t('name')+'">'+
  '<p id="am" class="err"></p><button class="btn full" onclick="auth()">'+BF.go({lang})+'</button>'+
  '<p class="mu sm">'+t('terms',{a:'<a href="app.html#info-cgu">'+t('terms_a')+'</a>',b:'<a href="app.html#info-priv">'+t('terms_b')+'</a>'})+'</p>'+

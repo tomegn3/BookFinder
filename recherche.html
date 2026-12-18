@@ -2,6 +2,8 @@
 <html lang="fr"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bookfinder · Rechercher un livre</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bookfinder"><meta name="color-scheme" content="light dark">
 <style>
 :root{--bg:#fff;--fg:#0b0b0f;--mu:#6b7280;--bd:#e5e7eb;--hv:#f5f5f7;--ac:#ff5a36}
 [data-t=noir]{--bg:#0a0a0a;--fg:#f5f5f5;--mu:#9ca3af;--bd:#262626;--hv:#161616}
@@ -80,7 +82,7 @@ save|Ranger ici|Store here|Guardar aquí|Hier einräumen
 saved|Rangé :|Stored:|Guardado:|Eingeräumt:
 dup|Ce livre est déjà dans votre bibliothèque.|This book is already in your library.|Este libro ya está en tu biblioteca.|Dieses Buch ist schon in Ihrer Bibliothek.
 quota|Quota atteint ({n} emplacements).|Quota reached ({n} spots).|Cuota alcanzada ({n} lugares).|Kontingent erreicht ({n} Plätze).
-plans|Voir les tarifs|See pricing|Ver precios|Preise ansehen
+plans|Lever la limite avec la synchronisation|Lift the limit with sync|Quitar el límite con la sincronización|Limit mit Synchronisierung aufheben
 wish|Ajouter à ma wishlist|Add to my wishlist|Añadir a mi lista de deseos|Zur Wunschliste
 wishOk|Ajouté à votre wishlist.|Added to your wishlist.|Añadido a tu lista de deseos.|Zur Wunschliste hinzugefügt.
 openApp|Ouvrir l'appli|Open the app|Abrir la app|App öffnen
@@ -180,20 +182,20 @@ function drawPv(){const s=shelfById(loc.sh),f=S.fu.find(x=>x.id===loc.f),sv=$('s
  $('pv').innerHTML='<div class="cells">'+cells.map((b,k)=>k+1===kk&&!bad?'<i class="me">'+pin+'</i>':b&&b.rs?'<i class="r" title="'+esc(t('resT',{t:b.rs.title}))+'"></i>':b?'<i style="background:'+gc(b.genre)+'" title="'+esc(b.title)+'"></i>':'<i class="e"></i>').join('')+'</div><p class="pl">'+esc(placeStr(f,s,loc.slot))+'</p>'+(bad?'<p class="err">'+esc(taken?t('busy',{t:taken.title}):t('cap'))+'</p>':rs?'<p class="mu" id="rsv">🔖 '+esc(t('resT',{t:rs.title}))+'</p>':'');sv.disabled=bad}
 function ranger(){const s=shelfById(loc.sh),f=S.fu.find(x=>x.id===loc.f),x=cur;if(!s||!f||!x)return;const pl=placeStr(f,s,loc.slot),plFr=placeStr(f,s,loc.slot,'fr');
  {const d=Object.assign(dflt(),ST()),h=d.sh.find(y=>y.id===loc.sh),say=m=>{$('msg').textContent=m};
-  const q=BF.quota(d);if(q.full){S=d;$('msg').innerHTML=esc(t('quota',{n:q.max}))+' <a href="index.html#pricing">'+esc(t('plans'))+'</a>';return}
+  const q=BF.quota(d);if(q.full){S=d;$('msg').innerHTML=esc(t('quota',{n:q.max}))+' <a href="app.html#profil">'+esc(t('plans'))+'</a>';return}
   if(!h||!d.fu.some(y=>y.id===h.f)){S=d;$('sv').disabled=true;return say(BF.t(18,d))}
   const used=new Set(d.it.filter(i=>i.status==='in'&&i.shelf===h.id).map(i=>i.slot));
   S=d;if(used.has(loc.slot)){loc.slot=nextSlot(h.id);drawPv();return say(BF.t(19,d))}
   const rs=held(h.id).get(loc.slot),key=h.id+'|'+loc.slot;if(rs&&okR!==key){okR=key;drawPv();return say(t('resA',{t:rs.title}))}}
  mut(c=>{const it={id:uid(),kind:'book',title:x.title,author:x.authors[0]||'',publisher:x.publisher,collection:'',genre:gmap(x.genre),isbn:x.isbn,cover:x.cover,rating:0,status:'in',shelf:loc.sh,slot:loc.slot,who:'',since:'',nv:1};c.it.unshift(it);c.ev.push({id:uid(),item:it.id,k:'add',who:'',pl:plFr,d:new Date().toISOString()})});
- $('fi').innerHTML='<div class="ok">✓ '+esc(t('saved'))+' '+esc(pl)+'</div><p class="row"><a class="btn" href="app.html">'+esc(t('openApp'))+'</a><button class="btn g" onclick="scanner()">'+esc(t('scan2'))+'</button><button class="btn g" onclick="again()">'+esc(t('again'))+'</button></p>'}
+ $('fi').innerHTML='<div class="ok">✓ '+esc(t('saved'))+' '+esc(pl)+'</div><p class="row"><a class="btn" href="app.html">'+esc(t('openApp'))+'</a><button class="btn g" onclick="scanner(1)">'+esc(t('scan2'))+'</button><button class="btn g" onclick="again()">'+esc(t('again'))+'</button></p>'}
 function wish(){const x=cur;if(!x)return;mut(c=>{if(!c.wi.some(w=>norm(w.title)===norm(x.title)))c.wi.unshift({id:uid(),title:x.title,author:x.authors[0]||'',kind:'book',cover:x.cover,isbn:x.isbn})});$('msg').textContent=t('wishOk')}
 function again(){$('fi').hidden=true;cur=null;res=[];$('q').value='';hideList();setSt('');$('q').focus()}
 /* ----- code-barres : lu sur l'appareil (scan.js), puis même recherche que l'ISBN tapé ----- */
-function scanner(){SCAN.ouvrir({lang,ok:async c=>{clearTimeout(timer);again();$('q').blur();$('q').value=c;await run(c);if($('q').value!==c||cur)return;
+let lu='';function scanner(suite){SCAN.ouvrir({lang,sauf:suite===1?lu:'',ok:async c=>{lu=c;clearTimeout(timer);again();$('q').blur();$('q').value=c;await run(c);if($('q').value!==c||cur)return;
  if(res.length===1)pick(0);else if(!res.length&&cache.has(c)){const m=t('nofi',{n:c});showList('<li class="nt"><span>'+esc(m)+' <a href="app.html#isbn-'+c+'" style="color:inherit;font-weight:700">'+esc(t('hand'))+'</a>.</span></li>');setSt(m+' '+t('hand'))}}})}
 /* ----- démarrage ----- */
-document.documentElement.lang=lang;document.documentElement.dataset.t=S.theme==='noir'?'noir':'blanc';
+document.documentElement.lang=lang;document.documentElement.dataset.t=S.theme==='noir'||S.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches?'noir':'blanc';
 GB_KEY=S.gbKey||'';$('h').textContent=t('h');$('sc').textContent=t('scan');$('q').placeholder=t('ph');$('q').setAttribute('aria-label',t('h'));ensure();
 $('q').addEventListener('input',()=>{clearTimeout(timer);const q=$('q').value.trim();if(q.length<2){if(ctl)ctl.abort();$('sb').classList.remove('ld');hideList();setSt(q?t('hint'):'');return}timer=setTimeout(()=>run(q),300)});
 $('q').addEventListener('keydown',e=>{if($('lb').hidden||!res.length)return;if(e.key==='ArrowDown'){e.preventDefault();mark((act+1)%res.length)}else if(e.key==='ArrowUp'){e.preventDefault();mark((act-1+res.length)%res.length)}else if(e.key==='Enter'&&act>=0){e.preventDefault();pick(act)}else if(e.key==='Escape')hideList()});

@@ -3,6 +3,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bookfinder</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bookfinder"><meta name="color-scheme" content="light dark">
 
 
 <style>
@@ -47,7 +49,10 @@ input.big{padding:15px;background:var(--cd)}
 .mc{background:var(--cd);border-radius:18px 18px 0 0;padding:18px;width:100%;max-width:560px;max-height:88vh;overflow:auto}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--cd);border-top:1px solid var(--bd);display:flex;padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:20}
 nav button{flex:1;background:none;border:0;color:var(--mu);font:600 10px var(--bf);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0}
-nav b{font-size:18px}nav .on{color:var(--pr)}
+nav b{font-size:18px}nav button:nth-child(3) b{display:grid;place-items:center;width:44px;height:44px;margin:-18px 0 0;border-radius:50%;background:var(--pr);color:var(--pf);box-shadow:0 4px 12px #0003}nav button:nth-child(3){color:var(--fg)}
+.sel{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:15;box-shadow:0 8px 30px #0003}.sl .ck{width:26px;height:26px;border:2px solid var(--bd);border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800}.sl.on{border-color:var(--pr)}.sl.on .ck{background:var(--pr);color:var(--pf);border-color:var(--pr)}.sl.no{opacity:.5;cursor:default}
+.vise{outline:3px solid #ff5a36;outline-offset:2px}.qr svg{display:block;width:min(240px,70vw);margin:10px auto}#prt{display:none}
+@media print{body>*{display:none!important}body{background:#fff;padding:0}body>#prt{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8mm}.etq{border:1px dashed #999;border-radius:3mm;padding:4mm;text-align:center;color:#000;font:700 12pt var(--bf);break-inside:avoid}.etq svg{display:block;width:40mm;height:40mm;margin:0 auto 2mm}.etq span{display:block;font-weight:400;font-size:9pt}}nav .on{color:var(--pr)}
 /* ===== v4 ===== */
 :root,[data-t=blanc]{--bg:#fff;--cd:#fff;--fg:#0a0a0a;--mu:#6b7280;--pr:#111;--pf:#fff;--bd:#e5e7eb;--ok:#16794c;--wn:#b45309;--sh:#d4d4d8}
 [data-t=noir]{--bg:#0a0a0a;--cd:#141414;--fg:#f5f5f5;--mu:#9ca3af;--pr:#fff;--pf:#000;--bd:#262626;--ok:#4ade80;--wn:#fbbf24;--sh:#3f3f46}
@@ -57,7 +62,7 @@ nav b{font-size:18px}nav .on{color:var(--pr)}
 [data-t=noel]{--bg:#0f1f17;--cd:#162b20;--fg:#f4efe6;--mu:#a9c0b2;--pr:#e04545;--pf:#fff;--bd:#25402f;--ok:#7be0a0;--wn:#ffd166;--sh:#2f5440}
 h1,h2,h3{font-family:var(--bf)}h1{font-weight:800;letter-spacing:-.03em}
 a{color:var(--pr)}
-#bfh{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;padding:10px 16px}
+#bfh{position:sticky;top:0;padding-top:calc(10px + env(safe-area-inset-top))!important;z-index:30;background:var(--bg);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;padding:10px 16px}
 #bfh .br{font:800 19px var(--bf);letter-spacing:-.03em;margin-right:auto;cursor:pointer}
 #bfh button,#bfh select{width:auto;margin:0;padding:6px 10px;font-size:13px}
 .hero .sp{height:110px;justify-content:center;margin:0 0 14px}.hero .sp i{max-width:18px}
@@ -124,7 +129,7 @@ details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;fon
 <main id="app"></main>
 <div id="md" class="md" onclick="if(event.target===this)closeM()"></div>
 <nav id="nav"></nav>
-<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script>
+<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script><script src="qr.js"></script>
 <script>
 const K={
 book:{l:'Livres',cr:'Auteur',pu:'Éditeur',co:'Collection',ic:'📖',g:['Roman','Policier','Science-fiction','Fantasy','Biographie','Histoire','Essai','BD et manga','Jeunesse','Poésie','Cuisine','Sciences','Art','Voyage','Autre']},
@@ -134,8 +139,12 @@ game:{l:'Jeux',cr:'Studio',pu:'Éditeur',co:'Série',ic:'🎮',g:['Action','Aven
 const ST={in:['Rangé','var(--ok)'],reading:['En lecture','var(--wn)'],lent:['Prêté','var(--wn)'],given:['Donné','var(--mu)'],sold:['Vendu','var(--mu)']};
 const EV={add:'ajouté',reading:'sorti pour lecture',lent:'prêté',given:'donné',sold:'vendu',back:'remis en place',move:'déplacé',edit:'modifié'};
 const PAL=['#2744d8','#1b7a4b','#b4541a','#7a3b8c','#0f6b74','#8c2f4a','#6b4a1f','#33415c','#c9a227'];
-const TABS=[['home','🔍','Accueil'],['col','📚','Collection'],['add','➕','Ajouter'],['rg','🗄️','Rangements'],['wi','⭐','Envies'],['pf','👤','Profil']];
+const TABS=[['home','🔍','Accueil'],['col','📚','Collection'],['add','➕','Ajouter'],['rg','🗄️','Rangements'],['pf','👤','Profil']];
 const DEF={theme:'papier',bio:'',favs:[],fu:[],sh:[],it:[],ev:[],wi:[]};
+/* TARIFS=true réaffiche les offres, le parrainage et les thèmes réservés : le paiement n'est pas branché */
+const TARIFS=false;
+/* thème « Automatique » : suit le réglage clair ou sombre de l'appareil */
+const sombre=matchMedia('(prefers-color-scheme:dark)'),thm=()=>S.theme==='auto'?(sombre.matches?'noir':'blanc'):S.theme;
 let S=BF.load();
 S=Object.assign({},DEF,S||{});
 let tab='home',hq='',F={kind:'',status:'',sort:'title',view:'grid',q:''},edit=null,pre={},fk='book',fcov='',gres=[],_u=0;
@@ -173,12 +182,12 @@ return '<div class="cv '+(c||'')+'" style="background:'+gc(i.genre)+'"><span>'+e
 const card=i=>'<div class="cd it" onclick="openItem('+i.id+')">'+cov(i)+'<div class="ib"><b>'+esc(i.title)+'</b><div class="mu">'+esc([i.author,i.publisher,i.genre].filter(Boolean).join(' · ')||'—')+'</div>'+stat(i)+'</div></div>';
 const dl=(t,n,m)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m+';charset=utf-8'}));a.download=n;a.click()};
 
-function go(t){tab=t;document.documentElement.dataset.t=S.theme;
+function go(t){tab=t;document.documentElement.dataset.t=thm();
  $('nav').innerHTML=TABS.map(x=>'<button class="'+(x[0]===t?'on':'')+'" onclick="'+(x[0]==='add'?'edit=null;pre={};':'')+'go(\''+x[0]+'\')"><b>'+x[1]+'</b>'+x[2]+'</button>').join('');
  ({home:vHome,col:vCol,add:vAdd,rg:vRg,wi:vWi,pf:vPf})[t]();window.scrollTo(0,0)}
 
 /* ---------- Accueil ---------- */
-const qFull=()=>'Quota atteint ('+BF.quota(S).max+' emplacements).',qLink='<a href="#" onclick="go(\'pr\');return false">Voir les tarifs</a>';
+const qFull=()=>'Quota atteint ('+BF.quota(S).max+' emplacements).',qLink=TARIFS?'<a href="#" onclick="go(\'pr\');return false">Voir les tarifs</a>':'<a href="#" onclick="go(\'pf\');return false">Lever la limite avec la synchronisation</a>';
 /* compteur du forfait, affiché sur l'accueil et dans « Ajouter » */
 const qLine=()=>{const q=BF.quota(S);return '<p class="mu" id="qt"><span>Emplacements utilisés : '+q.n+' / '+(q.max>=9999?'illimité':q.max)+'</span>'+(q.full?' '+qLink:'')+'</p>'};
 function vHome(){
@@ -234,7 +243,7 @@ function exportCsv(){const r=[['Titre','Type','Créateur','Éditeur','Collection
 const spots=(s,ex)=>{const n=free(s,ex);return n<1?(hard(s)<1?'plein':'réservé'):n+' place'+(n>1?'s':'')};
 function shelfOpts(sel,cur,ex){return S.fu.map(f=>{const L=shelvesOf(f.id);return L.length?'<optgroup label="'+esc(f.name)+'">'+L.map(s=>'<option value="'+s.id+'"'+(s.id===sel?' selected':'')+(hard(s)<1&&s.id!==cur?' disabled':'')+'>'+lvl(s)+' · '+spots(s,ex)+'</option>').join('')+'</optgroup>':''}).join('')}
 function setKind(k){fk=k;const c=K[k];document.querySelectorAll('.kb').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
- $('lc').textContent=c.cr;$('lp').textContent=c.pu;$('lo').textContent=c.co;$('gl').innerHTML=c.g.map(g=>'<option value="'+g+'">').join('');$('auto').style.display=$('sci').style.display=k==='book'?'':'none'}
+ $('lc').textContent=c.cr;$('lp').textContent=c.pu;$('lo').textContent=c.co;$('gl').innerHTML=c.g.map(g=>'<option value="'+g+'">').join('');$('auto').style.display=$('sci').style.display=k==='book'?'':'none';if($('scs'))$('scs').style.display=$('sci').style.display}
 /* fno : couverture retirée par l'utilisateur, elle ne doit pas revenir toute seule */
 let fno=0;
 const pv=()=>{const u=fcov||(fk==='book'&&!fno&&$('f_i')?cvU({isbn:$('f_i').value}):''),x=$('cvx'),c=$('cvs');if(x)x.style.display=u?'':'none';if(c)c.style.display=fk==='book'?'':'none';
@@ -243,7 +252,7 @@ const setCov=u=>{fcov=u;fno=0;pv()},dropCov=()=>{fcov='';fno=1;$('cvl').innerHTM
 function vAdd(){
  if(!S.sh.length){M('<h1>Ajouter</h1><div class="cd"><p>Créez d\'abord un meuble pour savoir où ranger vos objets.</p><button class="btn" onclick="go(\'rg\')">Créer un meuble</button></div>');return}
  const e=edit?S.it.find(i=>i.id===edit):null,v=e||{kind:pre.kind||'book',title:pre.title||'',author:pre.author||''};fk=v.kind;fcov=v.cover||'';fno=v.noC?1:0;
- M('<h1>'+(e?'Modifier':'Ajouter un objet')+'</h1><div class="cd"><div class="chips">'+Object.keys(K).map(k=>'<button class="chip kb" data-k="'+k+'" onclick="setKind(\''+k+'\')">'+K[k].ic+' '+K[k].l+'</button>').join('')+'</div><button type="button" class="btn g" id="sci" style="margin-top:12px" onclick="scanI()">Scanner le code-barres</button>'+
+ M('<h1>'+(e?'Modifier':'Ajouter un objet')+'</h1><div class="cd"><div class="chips">'+Object.keys(K).map(k=>'<button class="chip kb" data-k="'+k+'" onclick="setKind(\''+k+'\')">'+K[k].ic+' '+K[k].l+'</button>').join('')+'</div><button type="button" class="btn g" id="sci" style="margin-top:12px" onclick="scanI()">Scanner le code-barres</button>'+(e?'':' <button type="button" class="btn g" id="scs" onclick="go(\'ser\')">Scanner plusieurs livres</button>')+
  '<label>Titre</label><div class="row"><input id="f_t" value="'+esc(v.title)+'"><button class="btn g mic" onclick="dict(\'f_t\',this)">🎤</button></div>'+
  '<label id="lc"></label><div class="row"><input id="f_a" value="'+esc(v.author)+'"><button class="btn g mic" onclick="dict(\'f_a\',this)">🎤</button></div>'+
  '<label id="lp"></label><input id="f_p" value="'+esc(v.publisher)+'"><label id="lo"></label><input id="f_c" value="'+esc(v.collection)+'">'+
@@ -308,9 +317,9 @@ function delIt(id){if(!confirm('Supprimer définitivement cet objet ?'))return;S
 /* ---------- Rangements ---------- */
 function vRg(){M('<h1>Mes rangements</h1><div class="cd"><h3>Ajouter un meuble</h3><label>Pièce</label><input id="r_r" placeholder="Ex. Salon"><label>Nom</label><input id="r_n" placeholder="Ex. Bibliothèque du salon"><div class="row"><div><label>Étagères</label><input id="r_l" type="number" value="4" min="1" max="30"></div><div><label>Objets par étagère</label><input id="r_c" type="number" value="30" min="1" max="500"></div></div><button class="btn" onclick="addFu()">Créer ce meuble</button></div>'+S.fu.map(furCard).join(''))}
 function furCard(f){const L=shelvesOf(f.id),n=L.reduce((a,s)=>a+onShelf(s.id).length,0);
- return '<div class="cd"><div class="row" style="justify-content:space-between"><h3>'+esc(f.name)+(f.room?' <span class="mu">· '+esc(f.room)+'</span>':'')+'</h3><span class="mu">'+n+' rangé'+(n>1?'s':'')+'</span></div><p class="mu">'+esc(f.memo||'Aucun repère.')+'</p>'+
+ return '<div class="cd" id="fu_'+f.id+'"><div class="row" style="justify-content:space-between"><h3>'+esc(f.name)+(f.room?' <span class="mu">· '+esc(f.room)+'</span>':'')+'</h3><span class="mu">'+n+' rangé'+(n>1?'s':'')+'</span></div><p class="mu">'+esc(f.memo||'Aucun repère.')+'</p>'+
  L.map(s=>{const b=onShelf(s.id).sort((a,c)=>a.slot-c.slot),h=[...held(s.id)].sort((a,c)=>a[0]-c[0]);return '<div class="sh"><div class="row" style="justify-content:space-between"><b>'+lvl(s)+'</b><span class="mu">'+b.length+'/'+s.cap+(h.length?' · '+h.length+' réservée'+(h.length>1?'s':''):'')+'</span></div><div class="rowb">'+b.map(x=>'<div class="rb" onclick="openItem('+x.id+')" title="'+esc(x.title)+'">'+b3(x)+'</div>').join('')+'</div>'+h.map(([n,x])=>'<div class="mu sm rsv" onclick="openItem('+x.id+')">🔖 Place n° '+n+' gardée pour « '+esc(x.title)+' »</div>').join('')+'<button class="lk" onclick="capSh('+s.id+')">Changer la capacité</button></div>'}).join('')+
- '<div class="row w"><button class="btn g" onclick="addSh('+f.id+')">+ Étagère</button><button class="btn g" onclick="editFu('+f.id+')">Modifier</button><button class="btn g" onclick="delFu('+f.id+')">Retirer</button></div></div>'}
+ '<div class="row w"><button class="btn g" onclick="addSh('+f.id+')">+ Étagère</button><button class="btn g" onclick="editFu('+f.id+')">Modifier</button><button class="btn g" onclick="qrFu('+f.id+')">Étiquette QR</button><button class="btn g" onclick="delFu('+f.id+')">Retirer</button></div></div>'}
 function addFu(){const l=Math.min(30,Math.max(1,+$('r_l').value||4)),c=Math.min(500,Math.max(1,+$('r_c').value||30)),f={id:uid(),name:$('r_n').value.trim()||'Meuble '+(S.fu.length+1),memo:'',room:($('r_r')||{value:''}).value.trim()};
  S.fu.push(f);for(let i=1;i<=l;i++)S.sh.push({id:uid(),f:f.id,lv:i,cap:c});save();vRg()}
 function addSh(fid){const L=shelvesOf(fid);if(L.length>=30)return alert('Maximum 30 étagères.');S.sh.push({id:uid(),f:fid,lv:(L.length?L[L.length-1].lv:0)+1,cap:L.length?L[L.length-1].cap:30});save();vRg()}
@@ -351,16 +360,17 @@ es:{home:'Inicio',col:'Colección',add:'Añadir',rg:'Estantes',wi:'Deseos',pf:'P
 de:{home:'Start',col:'Sammlung',add:'Neu',rg:'Regale',wi:'Wunschliste',pf:'Profil',hero:'Verlieren Sie Ihre Bücher nie mehr aus den Augen.',sub:'Titel eingeben: Die App zeigt, in welchem Regal es steht.',login:'Anmelden',logout:'Abmelden',plans:'Preise',how:'So funktioniert es'}};
 const tr=k=>(L[S.lang||'fr']||L.fr)[k]||L.fr[k]||k;
 const PL={free:['Gratuit','0 €',30,'Pour essayer : 30 emplacements'],dec:['Découverte','2 € / mois',250,'250 emplacements'],conf:['Confort','3,50 € / mois',500,'500 emplacements + thèmes premium'],prem:['Premium','À définir',9999,'Illimité, thèmes premium, recommandations, social']};
-const TH=[['blanc','Blanc','#ffffff',0],['noir','Noir','#0a0a0a',0],['acad','Dark Academia','#c9a15a',0],['hallo','Halloween','#ff7a1a',1],['autumn','Automne','#c2571a',1],['noel','Noël','#e04545',1]];
+const TH=[['auto','Automatique','linear-gradient(90deg,#fff 50%,#0a0a0a 50%)',0],['blanc','Blanc','#ffffff',0],['noir','Noir','#0a0a0a',0],['acad','Dark Academia','#c9a15a',0],['hallo','Halloween','#ff7a1a',1],['autumn','Automne','#c2571a',1],['noel','Noël','#e04545',1]];
 const FAQ=[
 ['Comment retrouver un livre ?',"Créez vos meubles et étagères, ajoutez vos livres, puis tapez un titre dans la recherche : l'appli indique le meuble, l'étagère et la place.",'retrouver livre chercher trouver emplacement'],
-['Mes données sont-elles sauvegardées ?',"Elles sont enregistrées sur votre appareil. Exportez-les depuis Profil pour les sauvegarder ou les transférer.",'données sauvegarde export transférer perdre'],
-['Combien coûte Bookfinder ?',"Gratuit jusqu'à 30 objets, puis 2 € / mois pour 250 emplacements et 3,50 € / mois pour 500. Voir Tarifs.",'prix tarif abonnement coût payer combien'],
+['Mes données sont-elles sauvegardées ?',"Elles restent sur votre appareil, sauf si vous activez la synchronisation. Exportez-les depuis Profil pour les sauvegarder ou les transférer.",'données sauvegarde export transférer perdre'],
+['Combien coûte Bookfinder ?',"Bookfinder est gratuit, jusqu'à 30 objets par appareil. Un compte de synchronisation lève cette limite.",'prix tarif abonnement coût payer combien'],
 ['Puis-je prêter un livre ?',"Oui : sur la fiche, choisissez « Prêter » et indiquez à qui. Il reste dans la liste des objets sortis jusqu'à son retour.",'prêt prêter emprunt'],
-['Comment changer de thème ?',"Dans Profil › Apparence. Blanc, Noir et Dark Academia sont gratuits ; les autres thèmes demandent une offre payante.",'thème couleur apparence sombre noir'],
-['Comment fonctionne le parrainage ?',"Partagez votre code (Profil). Chaque ami abonné vous offre 10 emplacements, une fois le suivi serveur en place.",'parrain parrainage ami code']];
+['Comment changer de thème ?',"Dans Profil › Apparence. « Automatique » suit le réglage clair ou sombre de votre appareil.",'thème couleur apparence sombre noir'],
+['Comment utiliser Bookfinder sans Internet ?',"Ouvrez l'appli une première fois avec Internet. Ensuite, vos livres et leurs places restent consultables sans connexion. La recherche de nouvelles fiches demande Internet.",'internet hors connexion réseau avion'],
+['À quoi servent les étiquettes QR ?',"Dans Rangements, imprimez l'étiquette d'un meuble et collez-la dessus. En la visant avec l'appareil photo du téléphone, vous ouvrez directement ses étagères.",'étiquette qr code meuble']];
 let amode='in',fxT='';
-const paid=()=>(S.plan||'free')!=='free';
+const paid=()=>!TARIFS||(S.plan||'free')!=='free';
 const quota=()=>BF.quota(S).max;
 const IC={home:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',col:'<path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/>',add:'<path d="M12 5v14M5 12h14"/>',rg:'<path d="M4 4h16v16H4zM4 12h16M12 4v8"/>',wi:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',pf:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
 const lbl=()=>{TABS.forEach(x=>{x[1]='<svg class="ic" viewBox="0 0 24 24">'+IC[x[0]]+'</svg>';x[2]=tr(x[0])})};
@@ -368,7 +378,7 @@ const renderNav=t=>{$('nav').innerHTML=TABS.map(x=>'<button class="'+(x[0]===t?'
 const ref=()=>{if(S.ref)return S.ref;const r=Math.random().toString(36).slice(2,8).toUpperCase();S.ref=r;if(BF.save(S))return r;delete S.ref;return ''};
 
 function hdr(){let h=$('bfh');if(!h){h=document.createElement('header');h.id='bfh';document.body.prepend(h)}
- h.innerHTML='<a class="br" href="index.html" style="display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none"><svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="9" fill="#0b0b0f"/><rect x="7" y="9" width="4" height="15" rx="1" fill="#fff"/><rect x="13" y="6" width="4" height="18" rx="1" fill="#fff"/><rect x="19" y="11" width="4" height="13" rx="1" fill="#fff" transform="rotate(8 21 17)"/><circle cx="25" cy="8" r="3.2" fill="#ff5a36"/></svg>Bookfinder</a><button class="btn g" onclick="location.href=\'index.html#pricing\'">'+tr('plans')+'</button>'+lgMenu()+'<button class="btn" onclick="go(\''+(S.user?'pf':'au')+'\')">'+(S.user?'👤 '+esc(S.user.name):tr('login'))+'</button>'}
+ h.innerHTML='<a class="br" href="index.html" style="display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none"><svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="9" fill="#0b0b0f"/><rect x="7" y="9" width="4" height="15" rx="1" fill="#fff"/><rect x="13" y="6" width="4" height="18" rx="1" fill="#fff"/><rect x="19" y="11" width="4" height="13" rx="1" fill="#fff" transform="rotate(8 21 17)"/><circle cx="25" cy="8" r="3.2" fill="#ff5a36"/></svg>Bookfinder</a>'+(TARIFS?'<button class="btn g" onclick="location.href=\'index.html#pricing\'">'+tr('plans')+'</button>':'')+lgMenu()+'<button class="btn" onclick="go(\'pf\')">'+(S.user?'👤 '+esc(S.user.name):tr('pf'))+'</button>'}
 const LNK=[['legal','Mentions légales'],['cgu','Conditions d\'utilisation'],['priv','Confidentialité'],['ck','Cookies'],['faq','Aide']];
 const ftr=()=>$('app').insertAdjacentHTML('beforeend','<p class="mu" style="margin-top:30px;text-align:center">'+LNK.map(l=>'<a href="#" onclick="info(\''+l[0]+'\');return false">'+l[1]+'</a>').join(' · ')+'</p>');
 function info(k){go('inf');setTimeout(()=>{const e=$('i_'+k);if(e){e.open=true;e.scrollIntoView()}},0)}
@@ -394,13 +404,13 @@ function setTh(k){const t=TH.find(x=>x[0]===k);if(t[3]&&!paid()){alert('Ce thèm
 
 /* ----- Aide, FAQ, pages légales ----- */
 function vInf(){M('<h1>Aide et informations</h1><div class="cd">'+
- det('how',tr('how'),'<ol><li>Créez un meuble et ses étagères (Rangements).</li><li>Ajoutez vos livres à la main, à la voix ou avec une photo de couverture.</li><li>Tapez un titre : l\'emplacement exact s\'affiche.</li></ol><p class="mu">Exemple : « Le Voleur d\'art » → Salon · étagère du haut · place n° 4.</p>')+
+ det('how',tr('how'),'<ol><li>Créez un meuble et ses étagères (Rangements).</li><li>Ajoutez vos livres avec leur code-barres, à la main ou à la voix.</li><li>Tapez un titre : l\'emplacement exact s\'affiche.</li></ol><p class="mu">Exemple : « Le Voleur d\'art » → Salon · étagère du haut · place n° 4.</p>')+
  det('faq','Questions fréquentes',FAQ.map(f=>'<p><b>'+f[0]+'</b><br>'+f[1]+'</p>').join(''))+
  det('about','À propos','<p>Bookfinder aide à retrouver ses livres (et DVD, disques, jeux) chez soi, puis à partager ses découvertes.</p>')+
  det('legal','Mentions légales','<p>Éditeur : [nom ou raison sociale], [adresse], [contact]. Hébergeur : GitHub Pages (GitHub, Inc.).</p><p class="mu">Modèle à compléter et à faire valider avant tout lancement commercial.</p>')+
- det('cgu','Conditions d\'utilisation','<p>Bookfinder est fourni pour un usage personnel. Les offres payantes (quand elles seront ouvertes) donneront droit à un nombre d\'emplacements précisé sur la page Tarifs. Le service est fourni « en l\'état » ; pensez à exporter vos données.</p><p class="mu">Modèle à faire valider (résiliation, remboursement, responsabilité).</p>')+
- det('priv','Politique de confidentialité','<p>Lorsque vous scannez un code-barres, l’image de la caméra est lue sur votre appareil : elle n’est ni enregistrée ni envoyée. Seul le numéro du livre est cherché chez Google Books et Open Library.</p><p>'+(BFS.on()?'Sans synchronisation, vos livres et votre profil restent dans votre navigateur. Si vous activez la synchronisation, vos livres, meubles, prêts (avec les noms saisis), historique, favoris et wishlist, ainsi que votre adresse e-mail, sont aussi enregistrés chez Firebase, un service de Google.':'Actuellement, vos livres, votre profil et votre compte sont stockés uniquement dans votre navigateur ; aucune donnée n\'est envoyée à nos serveurs.')+' Les fonctions « Compléter la fiche » et les couvertures (Open Library) envoient votre requête à ces services. Avec un vrai compte, cette page devra préciser les données collectées, leur durée et vos droits (accès, suppression).</p><p class="mu">À faire valider (RGPD).</p>')+
- det('ck','Cookies','<p>Nécessaire : stockage local du navigateur pour faire fonctionner l\'appli. Mesure d\'audience : uniquement avec votre accord (non activée pour le moment).</p><p>Choix actuel : <b>'+(S.ck?(S.ck.a?'accepté':'refusé'):'non défini')+'</b></p><button class="btn g" onclick="S.ck=null;save();ckb()">Modifier mon choix</button>')+
+ det('cgu','Conditions d\'utilisation','<p>Bookfinder est fourni pour un usage personnel et gratuit. Le service est fourni « en l\'état » ; pensez à exporter vos données.</p><p class="mu">Modèle à faire valider.</p>')+
+ det('priv','Politique de confidentialité','<p>Lorsque vous scannez un code-barres, l’image de la caméra est lue sur votre appareil : elle n’est ni enregistrée ni envoyée. Seul le numéro du livre est cherché chez Google Books et Open Library.</p><p>'+(BFS.on()?'Sans synchronisation, vos livres et votre profil restent dans votre navigateur. Si vous activez la synchronisation, vos livres, meubles, prêts (avec les noms saisis), historique, favoris et wishlist, ainsi que votre adresse e-mail, sont aussi enregistrés chez Firebase, un service de Google.':'Actuellement, vos livres, votre profil et votre compte sont stockés uniquement dans votre navigateur ; aucune donnée n\'est envoyée à nos serveurs.')+'</p><p>Les fonctions « Compléter la fiche » et les couvertures (Open Library) envoient votre requête à ces services. Cette page devra préciser les données collectées, leur durée et vos droits (accès, suppression).</p><p class="mu">À faire valider (RGPD).</p>')+
+ det('ck','Cookies','<p>Bookfinder n\'utilise ni cookie publicitaire ni mesure d\'audience. L\'appli garde seulement vos livres et ses propres fichiers dans votre navigateur, pour fonctionner.</p>')+
  '</div>')}
 function ckb(){let b=$('ck');if(b)b.remove();if(S.ck)return;b=document.createElement('div');b.id='ck';b.className='cd';
  b.innerHTML='<b>🍪 Cookies et stockage</b><p class="mu">Bookfinder utilise le stockage de votre navigateur pour fonctionner (nécessaire). Avec votre accord, nous pourrons mesurer l\'usage pour améliorer le service. <a href="#" onclick="info(\'ck\');return false">En savoir plus</a></p><div class="row"><button class="btn g" style="margin:0" onclick="ckSet(0)">Refuser</button><button class="btn" style="margin:0" onclick="ckSet(1)">Accepter</button></div>';document.body.append(b)}
@@ -422,7 +432,7 @@ function fxr(){document.querySelectorAll('.fx').forEach(e=>e.remove());
 
 /* ----- Accueil : hero, comment ça marche, exemple, avis ----- */
 const heroShelf=()=>'<div class="hero"><div class="sp">'+Array.from({length:20},(_,i)=>'<i style="background:'+PAL[i%9]+';height:'+(40+(i*37)%60)+'%;animation-delay:'+i*60+'ms"></i>').join('')+'</div></div>';
-const how=()=>'<h2>'+tr('how')+'</h2><div class="steps"><div class="cd"><b class="ill">🗄️</b><b>1. Décrivez vos meubles</b><p class="mu">Étagères et capacité, une seule fois.</p></div><div class="cd"><b class="ill">➕</b><b>2. Ajoutez vos livres</b><p class="mu">À la main, à la voix ou en photo.</p></div><div class="cd"><b class="ill">🔍</b><b>3. Tapez un titre</b><p class="mu">L\'emplacement exact s\'affiche.</p></div></div>'+
+const how=()=>'<h2>'+tr('how')+'</h2><div class="steps"><div class="cd"><b class="ill">🗄️</b><b>1. Décrivez vos meubles</b><p class="mu">Étagères et capacité, une seule fois.</p></div><div class="cd"><b class="ill">➕</b><b>2. Ajoutez vos livres</b><p class="mu">Avec le code-barres, à la main ou à la voix.</p></div><div class="cd"><b class="ill">🔍</b><b>3. Tapez un titre</b><p class="mu">L\'emplacement exact s\'affiche.</p></div></div>'+
  '<div class="cd"><p class="mu">Exemple</p><b>Le Voleur d\'art</b> — Michael Finkel<div class="pl">📍 Salon · étagère du haut · place n° 4 en partant de la gauche</div></div>';
 const vh0=vHome;
 vHome=function(){vh0();const a=$('app'),h=a.querySelector('h1');h.textContent=tr('hero');const p=h.nextElementSibling;if(p&&p.classList.contains('mu'))p.textContent=tr('sub');
@@ -444,14 +454,14 @@ favIt=function(id){if(!S.favs.includes(id)&&S.favs.length>=5){alert('5 favoris m
 /* ----- Profil ----- */
 vPf=function(){const fv=S.favs.map(id=>S.it.find(i=>i.id===id)).filter(Boolean),u=S.user;
  const T=TH.map(t=>{const lk=t[3]&&!paid();return '<button class="chip'+(S.theme===t[0]?' on':'')+(lk?' lock':'')+'" onclick="setTh(\''+t[0]+'\')"><i class="dot" style="background:'+t[2]+';border:1px solid var(--bd)"></i>'+t[1]+(lk?' 🔒':'')+'</button>'}).join('');
- M('<h1>'+tr('pf')+'</h1><div class="cd"><div class="row"><div style="flex:none;width:72px">'+(S.photo?'<img src="'+esc(S.photo)+'" style="width:72px;height:72px;border-radius:50%;object-fit:cover" alt="">':'<div class="av">👤</div>')+'</div><div><b>'+esc(u?u.name:'Lecteur invité')+'</b><div class="mu">'+esc(u?u.email:'Non connecté')+'</div></div></div>'+
+ M('<h1>'+tr('pf')+'</h1><div class="cd"><div class="row"><div style="flex:none;width:72px">'+(S.photo?'<img src="'+esc(S.photo)+'" style="width:72px;height:72px;border-radius:50%;object-fit:cover" alt="">':'<div class="av">👤</div>')+'</div><div><b>'+esc(u?u.name:'Lecteur invité')+'</b><div class="mu">'+esc(u?u.email:'')+'</div></div></div>'+
  '<label>Photo de profil</label><input type="file" accept="image/*" onchange="pph(this)">'+(u?'<label>Pseudo</label><input id="p_n" value="'+esc(u.name)+'">':'')+
  '<label>Biographie</label><textarea id="p_b" rows="3" placeholder="Ce que j\'aime lire…">'+esc(S.bio)+'</textarea><button class="btn" onclick="psave(this)">Modifier mon profil</button></div>'+
  '<div class="cd"><h3>Mes 5 favoris</h3>'+(fv.length?fv.map(card).join(''):'<p class="mu">Épinglez jusqu\'à 5 objets depuis leur fiche (☆ Favori).</p>')+'<button class="btn g" onclick="shareP()">Partager mon profil</button></div>'+
- '<div class="cd"><h3>Apparence</h3><div class="chips">'+T+'</div><p class="mu">Thèmes 🔒 : réservés aux offres payantes.</p></div>'+
- '<div class="cd"><h3>Parrainage</h3><p class="mu">Chaque ami qui s\'abonne vous offre 10 emplacements (comptabilisé quand le serveur sera branché).</p><b>Votre code : '+(ref()||'—')+'</b><br><button class="btn g" onclick="cpRef()">Copier mon lien</button></div>'+
+ '<div class="cd"><h3>Apparence</h3><div class="chips">'+T+'</div>'+(TARIFS?'<p class="mu">Thèmes 🔒 : réservés aux offres payantes.</p>':'')+'</div>'+
+ (TARIFS?'<div class="cd"><h3>Parrainage</h3><p class="mu">Chaque ami qui s\'abonne vous offre 10 emplacements (comptabilisé quand le serveur sera branché).</p><b>Votre code : '+(ref()||'—')+'</b><br><button class="btn g" onclick="cpRef()">Copier mon lien</button></div>':'')+
  '<div class="cd"><h3>Sauvegarde</h3><p class="mu">Vos données restent sur cet appareil.</p><div class="row w"><button class="btn g" onclick="BF.exportNow(S)">⬇ Exporter</button><label class="btn g">⬆ Importer<input type="file" accept=".json" hidden onchange="imp(this)"></label></div>'+BF.status(S)+'</div>'+
- (u?'<button class="btn g" style="width:100%" onclick="out()">'+tr('logout')+'</button>':'<button class="btn" style="width:100%" onclick="go(\'au\')">'+tr('login')+'</button>'))};
+ (u?'<button class="btn g" style="width:100%" onclick="out()">'+tr('logout')+'</button>':'<button class="btn" style="width:100%" onclick="go(\'au\')">Choisir un pseudo</button>'))};
 function psave(b){BF.sync(S);const bio=$('p_b'),nm=$('p_n');if(bio.value!==bio.defaultValue)S.bio=bio.value;if(S.user&&nm&&nm.value!==nm.defaultValue&&nm.value.trim())S.user.name=nm.value.trim();save();hdr();b.textContent='✓ Profil enregistré'}
 function pph(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);S.photo=c.toDataURL('image/jpeg',.8);save();vPf()};im.src=e.target.result};r.readAsDataURL(f)}
 function shareP(){const fv=S.favs.map(id=>S.it.find(i=>i.id===id)).filter(Boolean).map(i=>i.title),t=(S.user?S.user.name:'Un lecteur')+' sur Bookfinder'+(fv.length?'\nMes favoris : '+fv.join(', '):'')+(S.bio?'\n'+S.bio:'');
@@ -478,7 +488,7 @@ Jeux|Games|Juegos|Spiele
 1. Décrivez vos meubles|1. Describe your furniture|1. Describe tus muebles|1. Möbel beschreiben
 Étagères et capacité, une seule fois.|Shelves and capacity, just once.|Estantes y capacidad, solo una vez.|Regale und Kapazität, nur einmal.
 2. Ajoutez vos livres|2. Add your books|2. Añade tus libros|2. Bücher hinzufügen
-À la main, à la voix ou en photo.|By hand, by voice or with a photo.|A mano, por voz o con una foto.|Per Hand, per Sprache oder per Foto.
+Avec le code-barres, à la main ou à la voix.|With the barcode, by hand or by voice.|Con el código de barras, a mano o por voz.|Mit Strichcode, per Hand oder per Sprache.
 3. Tapez un titre|3. Type a title|3. Escribe un título|3. Titel eingeben
 L'emplacement exact s'affiche.|The exact spot appears.|Aparece el lugar exacto.|Der genaue Platz erscheint.
 Exemple|Example|Ejemplo|Beispiel
@@ -1064,7 +1074,7 @@ function syAsk(){const c=BFS.etat().choix;if(!c)return;const P=a=>a.map(x=>'<p c
  vider:['Beaucoup d\'objets ont disparu ici.',['Objets sur cet appareil : '+c.n,'Objets sur votre compte : '+c.r],'Les remettre ici']}[c.t];
  const o=dg('<h3>'+q[0]+'</h3>'+P(q[1])+'<div class="row w" style="margin-top:14px"><button class="btn" style="margin:0" id="d_ok">'+q[2]+'</button>'+(c.t==='vider'?'<button class="btn g" style="margin:0" id="d_tout">Supprimer partout</button>':'')+'<button class="btn g" style="margin:0" onclick="dgx()">Plus tard</button></div>');
  o.querySelector('#d_ok').onclick=()=>{dgx();BFS.lance(c.t==='vider'?{t:'rendre'}:c)};const t=o.querySelector('#d_tout');if(t)t.onclick=()=>{dgx();BFS.lance({t:'vider'})}}
-const syLibre=()=>!document.querySelector('#dg.open,#md.open')&&tab!=='add';
+const syLibre=()=>!document.querySelector('#dg.open,#md.open')&&tab!=='add'&&tab!=='ser';
 function syNotes(){const n=BFS.notes();if(!n.length||!syLibre())return;dg('<h3>Places modifiées</h3><p class="mu">Deux objets avaient la même place. Vérifiez ceux-ci :</p>'+n.map(x=>{const i=S.it.find(y=>y.id===x.id);return i?'<div class="rw" onclick="dgx();openItem('+i.id+')"><div><b>'+esc(i.title)+'</b><div class="mu">'+esc(placeOf(i.shelf,i.slot))+'</div></div></div>':''}).join('')+'<button class="btn" style="width:100%" onclick="dgx()">OK</button>');BFS.lu()}
 /* réception : ce qui est ouvert s'actualise tout de suite, sauf si l'utilisateur est en train de saisir */
 const loS=loans;loans=function(){loS();$('dg').querySelector('h3').id='pretsL'};
@@ -1073,7 +1083,7 @@ function syVue(neuf){if(!booted)return;const ou=x=>$(x)&&$(x).classList.contains
  if(ou('dg')){if(neuf&&$('pretsL'))loans();syP=1;return}
  if(ou('md')){const m=$('md'),id=+m.dataset.cur,pris=[...m.querySelectorAll('select')].some(s=>[...s.options].some(o=>o.selected!==o.defaultSelected)&&s.selectedIndex>0);
   if(seen[id]&&!f&&!pris&&sig9(id)!==seen[id]){if(S.it.some(i=>i.id===id)){const c=m.querySelector('.mc'),y=c?c.scrollTop:0;openItem(id);const d=m.querySelector('.mc');if(d)d.scrollTop=y}else{closeM();toast(BF.t(20,S))}}syP=1;return}
- if(f||tab==='add'||tab==='pf'){syP=1;return}
+ if(f||tab==='add'||tab==='pf'||tab==='ser'){syP=1;return}
  syP=0;const y=scrollY;go(tab);scrollTo(0,y)}
 if(BFS.on())setInterval(()=>{if(syP)syVue()},800);
 BFS.ecran({affiche:syDraw,demande:()=>{if(syLibre())syAsk()},notes:syNotes,vue:syVue});
@@ -1087,16 +1097,138 @@ const vpS=vPf;vPf=function(){vpS();if(!BFS.on())return;const c=[...$('app').quer
 `Adresse ou mot de passe incorrect.|Wrong address or password.|Correo o contraseña incorrectos.|Adresse oder Passwort falsch.`,`Trop d'essais : attendez quelques minutes.|Too many attempts: wait a few minutes.|Demasiados intentos: espera unos minutos.|Zu viele Versuche: Bitte einige Minuten warten.`,`Ce compte n'a pas accès à la synchronisation.|This account cannot use sync.|Esta cuenta no tiene acceso a la sincronización.|Dieses Konto hat keinen Zugriff auf die Synchronisierung.`,`Le service ne répond pas. Nouvel essai automatique.|The service is not responding. Retrying automatically.|El servicio no responde. Se reintentará solo.|Der Dienst antwortet nicht. Neuer Versuch folgt automatisch.`,`Pas d'Internet : vos changements partiront au retour du réseau.|No internet: your changes will be sent when you are back online.|Sin internet: tus cambios se enviarán al volver la red.|Kein Internet: Ihre Änderungen werden später gesendet.`,`Limite gratuite du jour atteinte. Nouvel essai plus tard.|Today's free limit reached. Retrying later.|Límite gratuito del día alcanzado. Se reintentará más tarde.|Kostenloses Tageslimit erreicht. Späterer Versuch folgt.`,`Votre connexion a expiré : reconnectez-vous.|Your session has expired: sign in again.|Tu sesión ha caducado: vuelve a iniciarla.|Ihre Sitzung ist abgelaufen: Bitte erneut anmelden.`,`Mémoire du navigateur pleine : synchronisation arrêtée, vos livres restent ici.|Browser storage full: sync stopped, your books stay here.|Memoria del navegador llena: sincronización detenida, tus libros siguen aquí.|Browserspeicher voll: Synchronisierung gestoppt, Ihre Bücher bleiben hier.`,`Bibliothèque trop grande pour la synchronisation : vos livres restent ici.|Library too large to sync: your books stay here.|Biblioteca demasiado grande para sincronizar: tus libros siguen aquí.|Bibliothek zu groß für die Synchronisierung: Ihre Bücher bleiben hier.`,`Ces données viennent d'une version plus récente : rechargez cette page.|This data comes from a newer version: reload this page.|Estos datos son de una versión más reciente: recarga esta página.|Diese Daten stammen aus einer neueren Version: Seite neu laden.`,`Les données du compte sont illisibles. Rien n'a été modifié ici.|The account data cannot be read. Nothing was changed here.|No se pueden leer los datos de la cuenta. Aquí no ha cambiado nada.|Die Kontodaten sind nicht lesbar. Hier wurde nichts geändert.`,`Les données de cet appareil sont illisibles. Rien n'a été envoyé.|This device's data cannot be read. Nothing was sent.|No se pueden leer los datos de este dispositivo. No se ha enviado nada.|Die Daten dieses Geräts sind nicht lesbar. Nichts wurde gesendet.`].forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
 PT.push([/^À jour : (.+)$/,['Up to date: $1','Al día: $1','Aktuell: $1']],[/^Revenir à la copie du (.+)$/,['Go back to the copy from $1','Volver a la copia del $1','Zurück zur Kopie vom $1']],[/^Objets sur cet appareil : (\d+)$/,['Items on this device: $1','Objetos en este dispositivo: $1','Gegenstände auf diesem Gerät: $1']],[/^Objets sur votre compte : (\d+)$/,['Items in your account: $1','Objetos en tu cuenta: $1','Gegenstände in Ihrem Konto: $1']],[/^Reconnus comme identiques : (\d+)$/,['Recognised as the same: $1','Reconocidos como iguales: $1','Als identisch erkannt: $1']],[/^Après la réunion : (\d+)$/,['After merging: $1','Tras la unión: $1','Nach dem Zusammenführen: $1']]);
 
+/* ----- Scan en série : une étagère choisie une fois, puis un livre après l'autre ----- */
+let ser={sh:0,cur:null,done:[]};
+function vSer(){if(!S.sh.length)return vAdd();if(!shelfById(ser.sh)||hard(shelfById(ser.sh))<1)ser.sh=firstFree();const c=ser.cur,b=c&&c.b,L=ser.done.filter(id=>S.it.some(i=>i.id===id));let h='';
+ if(c)h='<div class="cd" id="s_c">'+(c.st==='load'?'<p class="mu">Recherche…</p>':(b?'<div class="row">'+bkImg(b)+bkTxt(b)+'</div>':'<p>'+(c.st==='err'?catMsg():'Livre introuvable dans les catalogues. Tapez son titre.')+'</p><label>Titre</label><input id="s_t" value="'+esc(c.t||'')+'" oninput="ser.cur.t=this.value"><label>Auteur</label><input id="s_a" value="'+esc(c.a||'')+'" oninput="ser.cur.a=this.value">')+
+  '<p class="mu sm">ISBN '+esc(c.isbn)+'</p>'+(serDup(c)?'<p style="color:var(--wn);font-weight:700">Ce livre est déjà dans votre bibliothèque.</p>':'')+'<div class="row w"><button class="btn" style="margin:0" onclick="serOk(1)">Ranger et scanner le suivant</button><button class="btn g" style="margin:0" onclick="serOk(0)">Ranger et terminer</button><button class="btn g" style="margin:0" onclick="ser.cur=null;serScan(1)">Passer</button></div>')+'</div>';
+ M('<h1>Scanner plusieurs livres</h1>'+qLine()+'<div class="cd"><label>Étagère pour tous ces livres</label><select id="s_s" onchange="ser.sh=+this.value">'+shelfOpts(ser.sh)+'</select><p id="s_m" class="mu" role="status"></p>'+(c?'':'<button class="btn" onclick="serScan()">'+(L.length?'Scanner le livre suivant':'Scanner le premier livre')+'</button> <button class="btn g" onclick="ser.done=[];go(\'col\')">Terminer</button>')+'</div>'+h+
+ (L.length?'<h2>Rangés à l\'instant</h2>'+L.map(id=>card(S.it.find(i=>i.id===id))).join(''):''))}
+const serTi=c=>String(c.b?c.b.title:c.t||'').trim();
+const serDup=c=>S.it.some(i=>FI.isbn(i.isbn).v===c.isbn||(serTi(c)&&fold(i.title)===fold(serTi(c))));
+function serScan(suite){if(tab!=='ser')return;vSer();SCAN.ouvrir({lang:S.lang,sauf:suite?ser.vu:'',ok:async isbn=>{ser.vu=isbn;const c=ser.cur={isbn,st:'load'};if(tab==='ser')vSer();
+ try{const r=await findBook({title:'',author:'',isbn});c.st=r.exact?'ok':'non';if(r.exact)c.b=r.fill}catch(e){c.st='err'}if(ser.cur===c&&tab==='ser')vSer()}})}
+function serOk(suite){const c=ser.cur,m=x=>{$('s_m').textContent=x;$('s_m').scrollIntoView({block:'center'})};if(!c||c.st==='load')return;const t=serTi(c);if(!t)return m('Saisissez au moins le titre.');
+ BF.sync(S);if(BF.quota(S).full)return m(qFull());const sh=shelfById(ser.sh);if(!sh)return m(BF.t(18,S));if(free(sh)<1)return m('Cette étagère est pleine : choisissez-en une autre.');
+ const b=c.b||{},it={id:uid(),rating:0,status:'in',shelf:sh.id,slot:nextSlot(sh.id),who:'',since:'',kind:'book',title:t,author:(c.b?b.author:c.a||'').trim(),publisher:b.publisher||'',collection:'',genre:c.b?genreOf(b):'',isbn:c.isbn,cover:b.cover||'',nv:1};
+ S.it.unshift(it);ev(it.id,'add','',placeOf(it.shelf,it.slot));save();ser.done.unshift(it.id);ser.cur=null;vSer();if(suite)serScan(1);else fixCovers()}
+
+/* ----- Déplacer plusieurs objets à la fois ----- */
+let selOn=false;const sel=new Set(),selFin=()=>{selOn=false;sel.clear()};
+const cl7=colList;colList=function(){if(!selOn)return cl7();const r=colRows();$('cn').textContent=r.length+' objet'+(r.length>1?'s':'');
+ $('clist').innerHTML=r.map(i=>{const ok=i.status==='in',on=sel.has(i.id);return'<div class="cd it sl'+(on?' on':'')+(ok?'':' no')+'" role="checkbox" tabindex="0" aria-checked="'+on+'"'+(ok?' onclick="selT('+i.id+')" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();selT('+i.id+')}"':' aria-disabled="true"')+' data-s="'+i.id+'"><span class="ck">'+(on?'✓':'')+'</span>'+cov(i)+'<div class="ib"><b>'+esc(i.title)+'</b>'+stat(i)+'</div></div>'}).join('')+
+ '<div class="cd sel"><b id="s_n"></b><select id="s_v" aria-label="Déplacer vers" style="margin-top:8px">'+shelfOpts(selSh||firstFree())+'</select><div class="row w"><button class="btn" id="s_d" onclick="selMv()">Déplacer</button><button class="btn g" onclick="selTout()">Tout cocher</button><button class="btn g" onclick="selFin();vCol()">Annuler</button></div></div>';$('s_v').onchange=e=>{selSh=+e.target.value};selN()};
+let selSh=0;const selN=()=>{const n=sel.size;$('s_n').textContent=n+(n>1?' objets cochés':' objet coché');$('s_d').disabled=!n};
+function selT(id){const on=!sel.has(id);on?sel.add(id):sel.delete(id);const e=document.querySelector('[data-s="'+id+'"]');if(e){e.classList.toggle('on',on);e.setAttribute('aria-checked',on);e.querySelector('.ck').textContent=on?'✓':''}selN()}
+function selTout(){const r=colRows().filter(i=>i.status==='in'),tous=r.every(i=>sel.has(i.id));r.forEach(i=>tous?sel.delete(i.id):sel.add(i.id));const y=scrollY;colList();scrollTo(0,y)}
+function selMv(){const sid=+$('s_v').value;
+ const prend=()=>{BF.sync(S);const s=shelfById(sid);if(!s){toast(BF.t(18,S));return null}const L=S.it.filter(i=>sel.has(i.id)&&i.status==='in'&&i.shelf!==sid).sort((a,b)=>{const x=shelfById(a.shelf)||{f:0,lv:0},y=shelfById(b.shelf)||{f:0,lv:0};return x.f-y.f||x.lv-y.lv||a.slot-b.slot});
+  if(!L.length){toast('Ces objets sont déjà sur cette étagère.');return null}if(free(s)<L.length){toast('Pas assez de place sur cette étagère.');return null}return L};
+ const L=prend();if(!L)return;
+ sured('Déplacer '+L.length+' objet'+(L.length>1?'s':'')+' ?',esc((f=>(f.room?f.room+' · ':'')+f.name)(S.fu.find(f=>f.id===shelfById(sid).f)||{name:'Meuble'})+' · '+lvl(shelfById(sid))),()=>{const L=prend();if(!L)return;L.forEach(i=>{const n=nextSlot(sid);i.shelf=sid;i.slot=n;ev(i.id,'move','',placeOf(sid,n))});save();selFin();vCol();toast('Objets déplacés : '+L.length)},'Déplacer')}
+const vc7=vCol;vCol=function(){vc7();const b=document.querySelector('.bar');if(!b)return;b.insertAdjacentHTML('afterend','<div class="row w">'+(selOn||!S.it.length?'':'<button class="btn g" id="selB" onclick="selOn=true;vCol()">Déplacer plusieurs objets</button>')+'<button class="btn g" onclick="go(\'wi\')">'+tr('wi')+'</button></div>')};
+
+/* ----- Étiquettes QR : chaque meuble a la sienne, elle ouvre ses étagères ----- */
+const qrU=id=>location.origin+location.pathname+'#meuble-'+id;
+function qrFu(id){const f=S.fu.find(x=>x.id===id);if(!f)return;dg('<div class="qr"><h3>'+esc(f.name)+'</h3>'+(f.room?'<p class="mu" style="margin:0">'+esc(f.room)+'</p>':'')+QR.svg(qrU(id))+'<p class="mu">Collez cette étiquette sur le meuble. Visez-la avec l\'appareil photo du téléphone pour ouvrir ses étagères.</p><p class="mu">Elle fonctionne sur les appareils où vos livres sont présents.</p><button class="btn" style="width:100%" onclick="qrPr(['+id+'])">Imprimer cette étiquette</button>'+(S.fu.length>1?'<button class="btn g" style="width:100%" onclick="qrPr(S.fu.map(f=>f.id))">Imprimer toutes les étiquettes</button>':'')+'<button class="btn g" style="width:100%" onclick="dgx()">Fermer</button></div>')}
+function qrPr(ids){let p=$('prt');if(!p){p=document.createElement('div');p.id='prt';document.body.append(p)}p.innerHTML=ids.map(id=>S.fu.find(f=>f.id===id)).filter(Boolean).map(f=>'<div class="etq">'+QR.svg(qrU(f.id))+esc(f.name)+(f.room?'<span>'+esc(f.room)+'</span>':'')+'</div>').join('');window.print()}
+function ouvreFu(){const m=/^#meuble-(\d+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);if(BF.unreadable())return;
+ if(!S.fu.some(f=>f.id===+m[1]))return dg('<h3>Meuble introuvable ici</h3><p class="mu">Cet appareil ne connaît pas ce meuble. Connectez la synchronisation dans Profil, ou visez l\'étiquette avec un appareil où vos livres sont présents.</p><button class="btn" style="width:100%" onclick="dgx()">Fermer</button>');
+ dgx();$('md').classList.remove('open');go('rg');const e=$('fu_'+m[1]);if(e){e.scrollIntoView({block:'start'});scrollBy(0,-70);e.classList.add('vise');setTimeout(()=>e.classList.remove('vise'),4000)}}
+
+/* ----- Appli installée, hors connexion, thème automatique ----- */
+const pose=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const vh7=vHome;vHome=function(){vh7();const e=$('hres');if(e&&pose()&&!S.it.length&&BFS.on()&&!BFS.etat().ok)e.insertAdjacentHTML('beforebegin','<div class="cd" id="pose"><h3>Retrouver vos livres</h3><p class="mu">L\'appli installée a sa propre mémoire. Connectez la synchronisation pour y afficher vos livres.</p><button class="btn" onclick="go(\'pf\')">Ouvrir la synchronisation</button></div>')};
+const vp7=vPf;vPf=function(){vp7();const A=[...$('app').querySelectorAll('.cd')],a=A.find(e=>{const h=e.querySelector('h3');return h&&h.textContent==='Apparence'});if(!a)return;
+ a.insertAdjacentHTML('beforebegin','<div class="cd"><h3>'+tr('wi')+'</h3><p class="mu">Les livres que vous aimeriez avoir.</p><button class="btn g" onclick="go(\'wi\')">Ouvrir</button></div>');
+ if(!pose())a.insertAdjacentHTML('afterend','<div class="cd" id="inst"><h3>Installer sur l\'iPhone</h3><p class="mu">Dans Safari, touchez Partager, puis « Sur l\'écran d\'accueil » (parfois sous « En voir plus »).</p><p class="mu">L\'appli installée démarre vide : connectez-y la synchronisation pour retrouver vos livres.</p></div>')};
+const coul=()=>{if(S.theme==='auto')document.documentElement.dataset.t=thm()};if(sombre.addEventListener)sombre.addEventListener('change',coul);else sombre.addListener(coul);
+/* sw.js garde l'appli consultable sans Internet ; activé ici car cette page est toujours relue après une mise à jour */
+if(window.isSecureContext&&navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('offline',()=>toast('Hors connexion : vos livres restent consultables.'));
+
+`Genre|Genre|Género|Genre
+Collection|Collection|Colección|Sammlung
+Automatique|Automatic|Automático|Automatisch
+Lever la limite avec la synchronisation|Lift the limit with sync|Quitar el límite con la sincronización|Limit mit Synchronisierung aufheben
+Déplacer plusieurs objets|Move several items|Mover varios objetos|Mehrere Gegenstände verschieben
+Tout cocher|Select all|Seleccionar todo|Alle auswählen
+Ces objets sont déjà sur cette étagère.|These items are already on this shelf.|Estos objetos ya están en este estante.|Diese Gegenstände stehen schon auf diesem Regal.
+Scanner plusieurs livres|Scan several books|Escanear varios libros|Mehrere Bücher scannen
+Étagère pour tous ces livres|Shelf for all these books|Estante para todos estos libros|Regal für alle diese Bücher
+Scanner le premier livre|Scan the first book|Escanear el primer libro|Erstes Buch scannen
+Scanner le livre suivant|Scan the next book|Escanear el siguiente libro|Nächstes Buch scannen
+Terminer|Finish|Terminar|Fertig
+Passer|Skip|Omitir|Überspringen
+Ranger et scanner le suivant|Store and scan the next one|Guardar y escanear el siguiente|Einräumen und nächstes scannen
+Ranger et terminer|Store and finish|Guardar y terminar|Einräumen und beenden
+Livre introuvable dans les catalogues. Tapez son titre.|Book not found in the catalogs. Type its title.|Libro no encontrado en los catálogos. Escribe su título.|Buch in den Katalogen nicht gefunden. Geben Sie den Titel ein.
+Cette étagère est pleine : choisissez-en une autre.|This shelf is full: choose another one.|Este estante está lleno: elige otro.|Dieses Regal ist voll: Bitte ein anderes wählen.
+Rangés à l'instant|Just stored|Guardados ahora mismo|Gerade eingeräumt
+Étiquette QR|QR label|Etiqueta QR|QR-Etikett
+Collez cette étiquette sur le meuble. Visez-la avec l'appareil photo du téléphone pour ouvrir ses étagères.|Stick this label on the furniture. Point your phone's camera at it to open its shelves.|Pega esta etiqueta en el mueble. Apúntala con la cámara del teléfono para abrir sus estantes.|Kleben Sie dieses Etikett auf das Möbel. Richten Sie die Handykamera darauf, um seine Regale zu öffnen.
+Elle fonctionne sur les appareils où vos livres sont présents.|It works on devices that have your books.|Funciona en los dispositivos que tienen tus libros.|Es funktioniert auf Geräten, die Ihre Bücher enthalten.
+Imprimer cette étiquette|Print this label|Imprimir esta etiqueta|Dieses Etikett drucken
+Imprimer toutes les étiquettes|Print all labels|Imprimir todas las etiquetas|Alle Etiketten drucken
+Meuble introuvable ici|Furniture not found here|Mueble no encontrado aquí|Möbel hier nicht gefunden
+Cet appareil ne connaît pas ce meuble. Connectez la synchronisation dans Profil, ou visez l'étiquette avec un appareil où vos livres sont présents.|This device does not know this furniture. Sign in to sync in Profile, or scan the label with a device that has your books.|Este dispositivo no conoce este mueble. Conecta la sincronización en Perfil o escanea la etiqueta con un dispositivo que tenga tus libros.|Dieses Gerät kennt dieses Möbel nicht. Verbinden Sie die Synchronisierung im Profil oder scannen Sie das Etikett mit einem Gerät, das Ihre Bücher enthält.
+Les livres que vous aimeriez avoir.|The books you would like to have.|Los libros que te gustaría tener.|Bücher, die Sie gern hätten.
+Ouvrir|Open|Abrir|Öffnen
+Ex. Stephen King|E.g. Stephen King|P. ej. Stephen King|Z. B. Stephen King
+Ex. Dune|E.g. Dune|P. ej. Dune|Z. B. Dune
+Installer sur l'iPhone|Install on iPhone|Instalar en el iPhone|Auf dem iPhone installieren
+Dans Safari, touchez Partager, puis « Sur l'écran d'accueil » (parfois sous « En voir plus »).|In Safari, tap Share, then “Add to Home Screen” (it may be further down the list).|En Safari, toca Compartir y luego «Añadir a pantalla de inicio» (puede estar más abajo en la lista).|In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“ (eventuell weiter unten in der Liste).
+L'appli installée démarre vide : connectez-y la synchronisation pour retrouver vos livres.|The installed app starts empty: sign in to sync there to get your books back.|La app instalada empieza vacía: conecta allí la sincronización para recuperar tus libros.|Die installierte App startet leer: Verbinden Sie dort die Synchronisierung, um Ihre Bücher zu sehen.
+Retrouver vos livres|Get your books back|Recuperar tus libros|Ihre Bücher wiederfinden
+L'appli installée a sa propre mémoire. Connectez la synchronisation pour y afficher vos livres.|The installed app has its own storage. Sign in to sync to show your books here.|La app instalada tiene su propia memoria. Conecta la sincronización para mostrar aquí tus libros.|Die installierte App hat einen eigenen Speicher. Verbinden Sie die Synchronisierung, um Ihre Bücher hier zu sehen.
+Ouvrir la synchronisation|Open sync|Abrir la sincronización|Synchronisierung öffnen
+Hors connexion : vos livres restent consultables.|Offline: you can still view your books.|Sin conexión: puedes seguir consultando tus libros.|Offline: Ihre Bücher bleiben abrufbar.
+Choisir un pseudo|Choose a username|Elegir un apodo|Benutzernamen wählen
+Aide et informations|Help and information|Ayuda e información|Hilfe und Informationen
+Créez un meuble et ses étagères (Rangements).|Create a piece of furniture and its shelves (Shelves).|Crea un mueble y sus estantes (Estantes).|Legen Sie ein Möbel mit seinen Regalen an (Regale).
+Ajoutez vos livres avec leur code-barres, à la main ou à la voix.|Add your books with their barcode, by hand or by voice.|Añade tus libros con su código de barras, a mano o por voz.|Fügen Sie Ihre Bücher per Strichcode, per Hand oder per Sprache hinzu.
+Tapez un titre : l'emplacement exact s'affiche.|Type a title: the exact spot appears.|Escribe un título: aparece el lugar exacto.|Titel eingeben: Der genaue Platz erscheint.
+Exemple : « Le Voleur d'art » → Salon · étagère du haut · place n° 4.|Example: “The Art Thief” → Living room · top shelf · spot 4.|Ejemplo: «El ladrón de arte» → Salón · estante superior · lugar 4.|Beispiel: „Der Kunstdieb“ → Wohnzimmer · oberstes Regal · Platz 4.
+Questions fréquentes|Frequently asked questions|Preguntas frecuentes|Häufige Fragen
+Comment retrouver un livre ?|How do I find a book?|¿Cómo encuentro un libro?|Wie finde ich ein Buch?
+Créez vos meubles et étagères, ajoutez vos livres, puis tapez un titre dans la recherche : l'appli indique le meuble, l'étagère et la place.|Create your furniture and shelves, add your books, then type a title in the search: the app shows the furniture, the shelf and the spot.|Crea tus muebles y estantes, añade tus libros y escribe un título en la búsqueda: la app indica el mueble, el estante y el lugar.|Legen Sie Möbel und Regale an, fügen Sie Ihre Bücher hinzu und geben Sie einen Titel in die Suche ein: Die App zeigt Möbel, Regal und Platz.
+Mes données sont-elles sauvegardées ?|Is my data saved?|¿Se guardan mis datos?|Werden meine Daten gespeichert?
+Elles restent sur votre appareil, sauf si vous activez la synchronisation. Exportez-les depuis Profil pour les sauvegarder ou les transférer.|It stays on your device, unless you turn on sync. Export it from Profile to back it up or move it.|Se quedan en tu dispositivo, salvo si activas la sincronización. Expórtalos desde Perfil para guardarlos o moverlos.|Sie bleiben auf Ihrem Gerät, außer Sie aktivieren die Synchronisierung. Exportieren Sie sie im Profil, um sie zu sichern oder zu übertragen.
+Combien coûte Bookfinder ?|How much does Bookfinder cost?|¿Cuánto cuesta Bookfinder?|Was kostet Bookfinder?
+Bookfinder est gratuit, jusqu'à 30 objets par appareil. Un compte de synchronisation lève cette limite.|Bookfinder is free, up to 30 items per device. A sync account lifts this limit.|Bookfinder es gratis, hasta 30 objetos por dispositivo. Una cuenta de sincronización quita este límite.|Bookfinder ist kostenlos, bis zu 30 Gegenstände pro Gerät. Ein Synchronisierungskonto hebt dieses Limit auf.
+Puis-je prêter un livre ?|Can I lend a book?|¿Puedo prestar un libro?|Kann ich ein Buch verleihen?
+Oui : sur la fiche, choisissez « Prêter » et indiquez à qui. Il reste dans la liste des objets sortis jusqu'à son retour.|Yes: on the book's page, choose “Lend” and say to whom. It stays in the list of items that are out until it returns.|Sí: en la ficha, elige «Prestar» e indica a quién. Permanece en la lista de objetos fuera hasta que vuelva.|Ja: Wählen Sie auf der Detailseite „Verleihen“ und geben Sie an, an wen. Das Buch bleibt bis zur Rückgabe in der Liste der entnommenen Gegenstände.
+Comment changer de thème ?|How do I change the theme?|¿Cómo cambio el tema?|Wie ändere ich das Thema?
+Dans Profil › Apparence. « Automatique » suit le réglage clair ou sombre de votre appareil.|In Profile › Appearance. “Automatic” follows your device's light or dark setting.|En Perfil › Apariencia. «Automático» sigue el ajuste claro u oscuro de tu dispositivo.|Unter Profil › Darstellung. „Automatisch“ folgt der hellen oder dunklen Einstellung Ihres Geräts.
+Comment utiliser Bookfinder sans Internet ?|How do I use Bookfinder offline?|¿Cómo uso Bookfinder sin internet?|Wie nutze ich Bookfinder ohne Internet?
+Ouvrez l'appli une première fois avec Internet. Ensuite, vos livres et leurs places restent consultables sans connexion. La recherche de nouvelles fiches demande Internet.|Open the app once while online. After that, your books and their spots can be viewed offline. Looking up new books needs the internet.|Abre la app una primera vez con internet. Después puedes consultar tus libros y sus lugares sin conexión. Buscar fichas nuevas requiere internet.|Öffnen Sie die App einmal mit Internet. Danach sind Ihre Bücher und deren Plätze offline abrufbar. Für neue Einträge wird Internet benötigt.
+À quoi servent les étiquettes QR ?|What are the QR labels for?|¿Para qué sirven las etiquetas QR?|Wozu dienen die QR-Etiketten?
+Dans Rangements, imprimez l'étiquette d'un meuble et collez-la dessus. En la visant avec l'appareil photo du téléphone, vous ouvrez directement ses étagères.|In Shelves, print a piece of furniture's label and stick it on. Point your phone's camera at it to open its shelves directly.|En Estantes, imprime la etiqueta de un mueble y pégala en él. Al apuntarla con la cámara del teléfono, abres directamente sus estantes.|Drucken Sie unter Regale das Etikett eines Möbels und kleben Sie es auf. Richten Sie die Handykamera darauf, öffnen sich direkt seine Regale.
+À propos|About|Acerca de|Über Bookfinder
+Bookfinder aide à retrouver ses livres (et DVD, disques, jeux) chez soi, puis à partager ses découvertes.|Bookfinder helps you find your books (and DVDs, records, games) at home, then share your discoveries.|Bookfinder te ayuda a encontrar tus libros (y DVD, discos, juegos) en casa y a compartir tus descubrimientos.|Bookfinder hilft Ihnen, Ihre Bücher (sowie DVDs, Platten und Spiele) zu Hause zu finden und Entdeckungen zu teilen.
+Éditeur : [nom ou raison sociale], [adresse], [contact]. Hébergeur : GitHub Pages (GitHub, Inc.).|Publisher: [name or company], [address], [contact]. Host: GitHub Pages (GitHub, Inc.).|Editor: [nombre o razón social], [dirección], [contacto]. Alojamiento: GitHub Pages (GitHub, Inc.).|Herausgeber: [Name oder Firma], [Adresse], [Kontakt]. Hosting: GitHub Pages (GitHub, Inc.).
+Modèle à compléter et à faire valider avant tout lancement commercial.|Template to be completed and checked before any commercial launch.|Modelo por completar y validar antes de cualquier lanzamiento comercial.|Vorlage, vor einem kommerziellen Start zu ergänzen und prüfen zu lassen.
+Bookfinder est fourni pour un usage personnel et gratuit. Le service est fourni « en l'état » ; pensez à exporter vos données.|Bookfinder is provided for personal use, free of charge. The service is provided “as is”; remember to export your data.|Bookfinder se ofrece para uso personal y gratuito. El servicio se ofrece «tal cual»; recuerda exportar tus datos.|Bookfinder wird kostenlos zur privaten Nutzung angeboten. Der Dienst wird „wie besehen“ bereitgestellt; denken Sie daran, Ihre Daten zu exportieren.
+Modèle à faire valider.|Template to be checked.|Modelo por validar.|Vorlage, noch zu prüfen.
+Politique de confidentialité|Privacy policy|Política de privacidad|Datenschutzerklärung
+Lorsque vous scannez un code-barres, l’image de la caméra est lue sur votre appareil : elle n’est ni enregistrée ni envoyée. Seul le numéro du livre est cherché chez Google Books et Open Library.|When you scan a barcode, the camera image is read on your device: it is neither stored nor sent. Only the book's number is looked up with Google Books and Open Library.|Al escanear un código de barras, la imagen de la cámara se lee en tu dispositivo: no se guarda ni se envía. Solo se busca el número del libro en Google Books y Open Library.|Beim Scannen eines Strichcodes wird das Kamerabild auf Ihrem Gerät gelesen: Es wird weder gespeichert noch gesendet. Nur die Nummer des Buches wird bei Google Books und Open Library gesucht.
+Sans synchronisation, vos livres et votre profil restent dans votre navigateur. Si vous activez la synchronisation, vos livres, meubles, prêts (avec les noms saisis), historique, favoris et wishlist, ainsi que votre adresse e-mail, sont aussi enregistrés chez Firebase, un service de Google.|Without sync, your books and profile stay in your browser. If you turn on sync, your books, furniture, loans (with the names you enter), history, favorites and wishlist, as well as your email address, are also stored with Firebase, a Google service.|Sin sincronización, tus libros y tu perfil se quedan en tu navegador. Si activas la sincronización, tus libros, muebles, préstamos (con los nombres introducidos), historial, favoritos y lista de deseos, así como tu correo electrónico, también se guardan en Firebase, un servicio de Google.|Ohne Synchronisierung bleiben Ihre Bücher und Ihr Profil in Ihrem Browser. Wenn Sie die Synchronisierung aktivieren, werden Ihre Bücher, Möbel, Verleihungen (mit den eingegebenen Namen), Verlauf, Favoriten und Wunschliste sowie Ihre E-Mail-Adresse auch bei Firebase, einem Google-Dienst, gespeichert.
+Actuellement, vos livres, votre profil et votre compte sont stockés uniquement dans votre navigateur ; aucune donnée n'est envoyée à nos serveurs.|Currently, your books, profile and account are stored only in your browser; no data is sent to our servers.|Actualmente, tus libros, tu perfil y tu cuenta se guardan solo en tu navegador; no se envía ningún dato a nuestros servidores.|Derzeit werden Ihre Bücher, Ihr Profil und Ihr Konto nur in Ihrem Browser gespeichert; es werden keine Daten an unsere Server gesendet.
+Les fonctions « Compléter la fiche » et les couvertures (Open Library) envoient votre requête à ces services. Cette page devra préciser les données collectées, leur durée et vos droits (accès, suppression).|The “Complete the record” feature and the covers (Open Library) send your request to these services. This page still has to specify the data collected, how long it is kept and your rights (access, deletion).|Las funciones «Completar la ficha» y las portadas (Open Library) envían tu consulta a estos servicios. Esta página deberá precisar los datos recogidos, su duración y tus derechos (acceso, eliminación).|Die Funktion „Eintrag ergänzen“ und die Cover (Open Library) senden Ihre Anfrage an diese Dienste. Diese Seite muss noch die erhobenen Daten, deren Speicherdauer und Ihre Rechte (Auskunft, Löschung) angeben.
+À faire valider (RGPD).|To be checked (GDPR).|Por validar (RGPD).|Noch zu prüfen (DSGVO).
+Bookfinder n'utilise ni cookie publicitaire ni mesure d'audience. L'appli garde seulement vos livres et ses propres fichiers dans votre navigateur, pour fonctionner.|Bookfinder uses no advertising cookies and no audience measurement. The app only keeps your books and its own files in your browser, in order to work.|Bookfinder no usa cookies publicitarias ni medición de audiencia. La app solo guarda tus libros y sus propios archivos en tu navegador, para funcionar.|Bookfinder verwendet weder Werbe-Cookies noch Reichweitenmessung. Die App speichert nur Ihre Bücher und ihre eigenen Dateien in Ihrem Browser, um zu funktionieren.`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+PT.push([/^(\d+) objets? cochés?$/,['$1 item(s) selected','$1 objeto(s) seleccionado(s)','$1 ausgewählt']],[/^Déplacer (\d+) objets? \?$/,['Move $1 item(s)?','¿Mover $1 objeto(s)?','$1 Gegenstand/Gegenstände verschieben?']],[/^Objets déplacés : (\d+)$/,['Items moved: $1','Objetos movidos: $1','Verschobene Gegenstände: $1']]);
+
 /* ----- Routage et démarrage ----- */
-const EX={au:vAu,pr:vPr,inf:vInf};
+const EX={au:vAu,pr:vPr,inf:vInf,ser:vSer};
 const g0=go;
 /* données illisibles : pas de bibliothèque vide trompeuse, seul Profil (import) reste ouvert */
 const vBad=()=>M('<h1>'+esc(BF.t(24,S))+'</h1><div class="cd"><p>'+esc(BF.t(25,S))+'</p><button class="btn" onclick="go(\'pf\')">'+esc(BF.t(23,S))+'</button></div>');
-go=function(t){tab=t;lbl();document.documentElement.dataset.t=S.theme;
+go=function(t){if(t==='pr'&&!TARIFS)t='pf';if(t!=='col')selFin();tab=t;lbl();document.documentElement.dataset.t=thm();
  if(t==='au'){location.href='index.html#login';return}if(t==='pr'){location.href='index.html#pricing';return}if(EX[t]){renderNav(t);EX[t]();window.scrollTo(0,0)}else if(BF.unreadable()&&t!=='pf'){renderNav(t);vBad();window.scrollTo(0,0)}else g0(t);
  hdr();ftr();if(fxT!==S.theme){fxT=S.theme;fxr()}};
-if(!TH.some(t=>t[0]===S.theme))S.theme='blanc';
+if(!TH.some(t=>t[0]===S.theme))S.theme='auto';
 S.bonus=S.bonus||0;
 {const m=/[?&]ref=(\w+)/.exec(location.search);if(m&&!S.refBy){S.refBy=m[1]}}
-save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&!document.querySelector('dialog[open]'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}}
+save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&!document.querySelector('dialog[open]'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu)}
 </script><script src="auto-refresh.js"></script></body></html>
