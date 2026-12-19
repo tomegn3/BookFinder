@@ -3,6 +3,7 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## ✅ Terminé
+- Chantier 17 : site refait (étagère à essayer, quatre styles), page Tarifs lue dans `offres.json`, page Aide et contact (à valider, non publié)
 - Concept, première version en ligne (GitHub Pages)
 - Appli : meubles, étagères, places, 4 types d'objets, prêts, historique, wishlist, sauvegarde
 - Site d'accueil blanc, tarifs avec réductions croissantes (−20 / −30 / −40 %), 4 langues

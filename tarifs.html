@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr" data-t="contemp"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tarifs Bookfinder</title><meta name="description" content="Bookfinder est gratuit aujourd’hui. Voici les offres prévues pour la suite.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bookfinder"><meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="site.css?v=17"></head><body>
+<header id="hd"></header>
+<main id="root"></main>
+<footer id="ft"></footer>
+<script src="storage.js"></script><script src="site.js?v=17"></script>
+<script>
+/* Les prix et les textes des offres se changent dans offres.json, pas ici. Aucun paiement n'est branché. */
+textes(`
+h1|Gratuit aujourd'hui|Free today|Gratis hoy|Heute kostenlos
+sub|Rien n'est en vente : on ne peut pas payer ici, et aucune carte n'est demandée. Voici les offres prévues pour la suite. Les prix sont provisoires.|Nothing is on sale: you cannot pay here and no card is requested. These are the offers planned for later. Prices are provisional.|No hay nada a la venta: aquí no se puede pagar y no se pide ninguna tarjeta. Estas son las ofertas previstas. Los precios son provisionales.|Hier wird nichts verkauft: Sie können nicht bezahlen und es wird keine Karte verlangt. Dies sind die geplanten Angebote. Die Preise sind vorläufig.
+sub0|Rien n'est en vente et aucune carte n'est demandée.|Nothing is on sale and no card is requested.|No hay nada a la venta y no se pide ninguna tarjeta.|Hier wird nichts verkauft und keine Karte verlangt.
+mois|Par mois|Monthly|Mensual|Monatlich
+an|Par an ({n} % de moins)|Yearly ({n}% less)|Anual ({n} % menos)|Jährlich ({n} % weniger)
+an0|Par an|Yearly|Anual|Jährlich
+pm|par mois|per month|al mes|pro Monat
+pa|par an, soit {p} par mois|per year, or {p} per month|al año, es decir {p} al mes|pro Jahr, also {p} pro Monat
+pl|{n} objets|{n} items|{n} objetos|{n} Gegenstände
+il|Nombre d'objets illimité|Unlimited items|Objetos ilimitados|Unbegrenzt viele Gegenstände
+bi|bientôt|coming later|próximamente|geplant
+pv|Offre prévue|Planned offer|Oferta prevista|Geplantes Angebot
+ko|Les offres prévues ne s'affichent pas pour le moment. Bookfinder reste gratuit.|The planned offers cannot be shown right now. Bookfinder remains free.|Las ofertas previstas no se pueden mostrar ahora. Bookfinder sigue siendo gratis.|Die geplanten Angebote können gerade nicht angezeigt werden. Bookfinder bleibt kostenlos.
+f_t|Commencez avec 30 objets|Start with 30 items|Empieza con 30 objetos|Starten Sie mit 30 Gegenständen
+f_d|Si une offre payante ouvre un jour, vous choisirez. Rien ne sera débité sans votre accord, et vos livres resteront exportables.|If a paid offer ever opens, you will choose. Nothing will be charged without your consent, and you can always export your books.|Si algún día hay una oferta de pago, tú elegirás. No se cobrará nada sin tu acuerdo y siempre podrás exportar tus libros.|Falls es einmal ein bezahltes Angebot gibt, entscheiden Sie. Ohne Ihre Zustimmung wird nichts abgebucht, und Ihre Bücher bleiben exportierbar.
+`);
+let O=null,an=false;
+/* accepte « 3.50 », 3.5 ou « 3,50 » ; tout le reste est refusé */
+const nb=v=>{const n=typeof v==='string'?+v.trim().replace(',','.'):v;return typeof n==='number'&&isFinite(n)&&n>=0&&v!==''?n:null};
+const tx=v=>v&&typeof v==='object'?v[lang]||v.fr||'':typeof v==='string'?v:'';
+const prix=n=>new Intl.NumberFormat({fr:'fr-FR',en:'en-IE',es:'es-ES',de:'de-DE'}[lang],{style:'currency',currency:'EUR',minimumFractionDigits:n?2:0}).format(n);
+function lit(j){if(!j||typeof j!=='object'||!Array.isArray(j.offres))return null;const L=j.offres.map(o=>({o,p:nb(o&&o.prix_par_mois),n:nb(o&&o.places)}));if(!L.length||L.some(x=>x.p===null||x.n===null||!tx(x.o.nom)))return null;const r=nb(j.remise_annuelle_pourcent);return{voir:j.afficher!==false,r:r!==null&&r<100?r:0,L}}
+const carte=x=>{const c=Math.round(x.p*100)/100,A=Math.round(c*12*(100-O.r))/100;return '<article class="of"><div><h2>'+esc(tx(x.o.nom))+'</h2><p class="mu" style="margin-top:8px">'+esc(tx(x.o.phrase))+'</p></div><div><div class="px">'+esc(prix(!x.p?0:an?A:c))+'</div><p class="mu">'+(!x.p?'&nbsp;':esc(an?t('pa',{p:prix(A/12)}):t('pm'))+'. '+esc(t('pv'))+'.')+'</p><p class="nb">'+esc(x.n?t('pl',{n:x.n.toLocaleString(lang)}):t('il'))+'</p></div><ul>'+(Array.isArray(x.o.inclus)?x.o.inclus:[]).map(i=>'<li>'+esc(tx(i))+'</li>').join('')+(Array.isArray(x.o.bientot)?x.o.bientot:[]).map(i=>'<li class="bi">'+esc(tx(i))+' ('+t('bi')+')</li>').join('')+'</ul></article>'};
+const per=v=>{an=v;render()};
+function render(){cadre();const v=O&&O.voir;
+ $('root').innerHTML='<section class="bande champ"><h1>'+t('h1')+'</h1><p class="sous" style="margin-top:16px;max-width:38em;font-size:1.15rem">'+t(O&&!O.voir?'sub0':'sub')+'</p>'+(v&&O.L.some(x=>x.p)?'<div class="per"><button aria-pressed="'+!an+'" onclick="per(false)">'+t('mois')+'</button><button aria-pressed="'+an+'" onclick="per(true)">'+t(O.r?'an':'an0',{n:O.r})+'</button></div>':'')+'</section>'+
+ (v?'<section class="bande off" id="offres">'+O.L.map(carte).join('')+'</section>':O===false?'<section class="bande"><p id="ko">'+t('ko')+'</p></section>':'')+
+ '<section class="bande fin"><h2>'+t('f_t')+'</h2><p style="margin-top:14px;max-width:38em">'+t('f_d')+'</p><div class="act"><a class="bt" href="app.html">'+t('cta1')+'</a></div></section>'}
+render();
+fetch('offres.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{O=lit(j)||false;render()}).catch(()=>{O=false;render()});
+</script><script src="auto-refresh.js"></script></body></html>

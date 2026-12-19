@@ -1572,7 +1572,7 @@ const vhQ=vHome;vHome=function(){vhQ();const a=$('app'),i=$('hq');if(!i)return;
  if(t){const p=t.nextElementSibling;if(p&&p.matches('p.mu'))p.remove();t.className='vh';t.textContent='Où est mon livre ?'}
  if(s){const x=s.nextElementSibling,y=s.previousElementSibling;if(x&&x.matches('.cd'))x.remove();if(y&&y.matches('h2'))y.remove();s.remove()}a.prepend(d)};
 const vpH=vPf;vPf=function(){vpH();const c=$('app').querySelector('.cd');const A=[...$('app').querySelectorAll('.cd')],s=A.find(e=>{const h=e.querySelector('h3');return h&&h.textContent==='Sauvegarde'})||c;
- if(s)s.insertAdjacentHTML('afterend','<div class="cd" id="ccm"><h3>'+tr('how')+'</h3><p class="mu">Trois étapes pour ranger et retrouver vos livres.</p><button class="btn g" onclick="info(\'how\')">Ouvrir</button></div>')};
+ if(s)s.insertAdjacentHTML('afterend','<div class="cd" id="ccm"><h3>'+tr('how')+'</h3><p class="mu">Trois étapes pour ranger et retrouver vos livres.</p><button class="btn g" onclick="info(\'how\')">Ouvrir</button><button class="btn g" onclick="location.href=\'tarifs.html\'">Tarifs</button><button class="btn g" onclick="location.href=\'aide.html#contact\'">Contact</button></div>')};
 const mesH=()=>{const h=$('bfh');if(h)document.documentElement.style.setProperty('--hh',Math.round(h.getBoundingClientRect().height)+'px')};addEventListener('resize',mesH);
 
 /* couvertures d'Open Library pas encore gardées : chargées doucement, une à la fois, pour la prochaine ouverture.
@@ -1648,6 +1648,8 @@ Changer la photo de profil|Change the profile photo|Cambiar la foto de perfil|Pr
 Supprimer la photo|Delete photo|Eliminar la foto|Foto löschen
 Supprimer l'image|Delete image|Eliminar la imagen|Bild löschen
 Impossible de lire cette image.|This image cannot be read.|No se puede leer esta imagen.|Dieses Bild kann nicht gelesen werden.`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
+
+[['Tarifs',['Pricing','Precios','Preise']],['Contact',['Contact','Contacto','Kontakt']]].forEach(x=>{if(!TD[x[0]])TD[x[0]]=x[1]});
 
 /* ----- Routage et démarrage ----- */
 const EX={au:vAu,pr:vPr,inf:vInf,ser:vSer,cor:vCor};

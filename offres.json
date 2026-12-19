@@ -1,0 +1,57 @@
+{
+  "mode_d_emploi": "Changez ici les prix, le nombre de places et les textes. Les prix s'écrivent avec un point : 3.50. Gardez les guillemets et les virgules. places = 0 veut dire illimité. Mettez afficher à false pour cacher les offres. Aucun paiement n'est branché.",
+  "afficher": true,
+  "remise_annuelle_pourcent": 20,
+  "offres": [
+    {
+      "nom": {"fr": "Gratuit", "en": "Free", "es": "Gratis", "de": "Kostenlos"},
+      "prix_par_mois": 0,
+      "places": 30,
+      "phrase": {"fr": "Tout ce qui existe aujourd'hui.", "en": "Everything available today.", "es": "Todo lo que existe hoy.", "de": "Alles, was es heute gibt."},
+      "inclus": [
+        {"fr": "Meuble, étagère et place de chaque objet", "en": "Furniture, shelf and position of every item", "es": "Mueble, estante y lugar de cada objeto", "de": "Möbel, Regal und Platz für jeden Gegenstand"},
+        {"fr": "Scan des codes-barres", "en": "Barcode scanning", "es": "Escaneo de códigos de barras", "de": "Barcode-Scan"},
+        {"fr": "Prêts, historique et liste d'envies", "en": "Loans, history and wishlist", "es": "Préstamos, historial y lista de deseos", "de": "Verleih, Verlauf und Wunschliste"},
+        {"fr": "Les quatre styles", "en": "All four styles", "es": "Los cuatro estilos", "de": "Alle vier Stile"}
+      ],
+      "bientot": []
+    },
+    {
+      "nom": {"fr": "Découverte", "en": "Starter", "es": "Descubrimiento", "de": "Entdecker"},
+      "prix_par_mois": 2.00,
+      "places": 250,
+      "phrase": {"fr": "Pour une bibliothèque qui grandit.", "en": "For a growing library.", "es": "Para una biblioteca que crece.", "de": "Für eine wachsende Bibliothek."},
+      "inclus": [
+        {"fr": "Tout ce qui est gratuit", "en": "Everything in Free", "es": "Todo lo gratuito", "de": "Alles aus Kostenlos"}
+      ],
+      "bientot": []
+    },
+    {
+      "nom": {"fr": "Confort", "en": "Comfort", "es": "Confort", "de": "Komfort"},
+      "prix_par_mois": 3.50,
+      "places": 500,
+      "phrase": {"fr": "Pour plusieurs meubles et plusieurs appareils.", "en": "For several bookcases and devices.", "es": "Para varios muebles y dispositivos.", "de": "Für mehrere Möbel und Geräte."},
+      "inclus": [
+        {"fr": "Tout Découverte", "en": "Everything in Starter", "es": "Todo Descubrimiento", "de": "Alles aus Entdecker"}
+      ],
+      "bientot": [
+        {"fr": "Synchronisation ouverte à tous", "en": "Sync open to everyone", "es": "Sincronización abierta a todos", "de": "Synchronisierung für alle"},
+        {"fr": "Nouveautés en librairie", "en": "New releases", "es": "Novedades", "de": "Neuerscheinungen"}
+      ]
+    },
+    {
+      "nom": {"fr": "Premium", "en": "Premium", "es": "Premium", "de": "Premium"},
+      "prix_par_mois": 6.90,
+      "places": 0,
+      "phrase": {"fr": "Pour les grandes collections.", "en": "For large collections.", "es": "Para grandes colecciones.", "de": "Für große Sammlungen."},
+      "inclus": [
+        {"fr": "Tout Confort", "en": "Everything in Comfort", "es": "Todo Confort", "de": "Alles aus Komfort"}
+      ],
+      "bientot": [
+        {"fr": "Amis, messages et partage choisi", "en": "Friends, messages and sharing you control", "es": "Amigos, mensajes y uso compartido a elección", "de": "Freunde, Nachrichten und Teilen nach Wahl"},
+        {"fr": "Bibliothèque 3D depuis une photo", "en": "3D library from a photo", "es": "Biblioteca 3D desde una foto", "de": "3D-Bibliothek aus einem Foto"},
+        {"fr": "Réponse prioritaire", "en": "Priority support", "es": "Respuesta prioritaria", "de": "Bevorzugter Support"}
+      ]
+    }
+  ]
+}

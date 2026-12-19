@@ -35,3 +35,9 @@ Styles complets (`STY` : edito, mini, premium, contemp) : `S.theme` porte leur n
 
 ## Pages et données partagées
 `index.html` écrit `user`, `plan`, `lang` ; `recherche.html` ajoute des livres ; `app.html` lit et écrit tout. Toujours relire `bf3` avant d'écrire.
+
+## Site de présentation (chantier 17)
+- `index.html` (accueil), `tarifs.html`, `aide.html` partagent `site.css` et `site.js` (textes, langue, styles, en-tête et pied de page).
+- Les liens portent un numéro (`site.css?v=17`) : l'augmenter dans les trois pages dès que `site.css` ou `site.js` change.
+- `offres.json` : seul endroit où changer les prix et le contenu des offres. Aucun paiement n'est branché. Le champ `places` est un texte affiché : la limite réelle de l'application est dans `storage.js`.
+- Le style essayé sur le site est gardé le temps de la visite (`sessionStorage`, `bf-site-style`), jamais dans la bibliothèque. Seule la langue y est écrite.
