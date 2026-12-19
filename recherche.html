@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bookfinder"><meta name="color-scheme" content="light dark">
 <style>
 :root{--bg:#fff;--fg:#0b0b0f;--mu:#6b7280;--bd:#e5e7eb;--hv:#f5f5f7;--ac:#ff5a36}
+[data-t=edito]{--bg:#fbf6ec;--fg:#2b1a17;--mu:#75604f;--bd:#e2d3bf;--hv:#f1e7d6;--ac:#8a2438}[data-t=mini]{--bg:#fff;--fg:#0a0a0a;--mu:#666;--bd:#e4e4e4;--hv:#f2f2f2;--ac:#1746ff}[data-t=premium]{--bg:#101c19;--fg:#eef2ec;--mu:#9db0a7;--bd:#30453e;--hv:#1a2b26;--ac:#d8e6c3}[data-t=contemp]{--bg:#fff;--fg:#1c1240;--mu:#5f567f;--bd:#ddd4f7;--hv:#f1ecff;--ac:#b3300f}
 [data-t=noir]{--bg:#0a0a0a;--fg:#f5f5f5;--mu:#9ca3af;--bd:#262626;--hv:#161616}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .w{max-width:600px;margin:0 auto;padding:24px 16px 80px}h1{font-size:1.9rem;letter-spacing:-.03em;margin:0 0 14px}h2{margin:0;font-size:1.35rem;letter-spacing:-.02em}h3{margin:0 0 4px}
@@ -207,7 +208,7 @@ function again(){$('fi').hidden=true;cur=null;res=[];$('q').value='';hideList();
 let lu='';function scanner(suite){SCAN.ouvrir({lang,sauf:suite===1?lu:'',ok:async c=>{lu=c;clearTimeout(timer);again();$('q').blur();$('q').value=c;await run(c);if($('q').value!==c||cur)return;
  if(res.length===1)pick(0);else if(!res.length&&cache.has(c)){const m=t('nofi',{n:c});showList('<li class="nt"><span>'+esc(m)+' <a href="app.html#isbn-'+c+'" style="color:inherit;font-weight:700">'+esc(t('hand'))+'</a>.</span></li>');setSt(m+' '+t('hand'))}}})}
 /* ----- démarrage ----- */
-document.documentElement.lang=lang;document.documentElement.dataset.t=S.theme==='noir'||S.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches?'noir':'blanc';
+document.documentElement.lang=lang;document.documentElement.dataset.t=['edito','mini','premium','contemp'].includes(S.theme)?S.theme:S.theme==='noir'||S.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches?'noir':'blanc';
 GB_KEY=S.gbKey||'';$('h').textContent=t('h');$('sc').textContent=t('scan');$('q').placeholder=t('ph');$('q').setAttribute('aria-label',t('h'));ensure();
 $('q').addEventListener('input',()=>{clearTimeout(timer);const q=$('q').value.trim();if(q.length<2){if(ctl)ctl.abort();$('sb').classList.remove('ld');hideList();setSt(q?t('hint'):'');return}timer=setTimeout(()=>run(q),300)});
 $('q').addEventListener('keydown',e=>{if($('lb').hidden||!res.length)return;if(e.key==='ArrowDown'){e.preventDefault();mark((act+1)%res.length)}else if(e.key==='ArrowUp'){e.preventDefault();mark((act-1+res.length)%res.length)}else if(e.key==='Enter'&&act>=0){e.preventDefault();pick(act)}else if(e.key==='Escape')hideList()});

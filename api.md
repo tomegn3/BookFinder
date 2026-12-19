@@ -14,6 +14,8 @@ Les fiches viennent de deux sources gratuites, **interrogées en parallèle** pu
 - Résumé : `GET https://openlibrary.org/works/OL…W.json` (champ `description`, quand il existe).
 - Couvertures : `https://covers.openlibrary.org/b/id/{cover_i}-L.jpg` ou `…/b/isbn/{isbn}-M.jpg?default=false`.
 
+- Les images passent par deux redirections (2 à 5 s) : `sw.js` les garde dans le cache `couvertures-1` (4 000 au plus, relues après 30 jours, absence retenue 7 jours). Par ISBN, 100 demandes au plus en 5 minutes.
+
 ## Secours par ISBN (`FI.secours`, `fiches.js`)
 Seulement si la fiche trouvée par ISBN est absente ou incomplète, et sans jamais remplacer un champ rempli.
 - **BnF** : `GET https://catalogue.bnf.fr/api/SRU?…&recordSchema=dublincore&query=bib.isbn adj "…"`. Donne titre, auteur, éditeur, année (Licence Ouverte). Couverture, en dernier recours : `https://catalogue.bnf.fr/couverture?appName=NE&idArk=ark:/12148/cb…&couverture=1` (erreur 500 = pas d'image). **Bloque vite** : une demande toutes les 1,5 s, 10 minutes de pause au premier refus.

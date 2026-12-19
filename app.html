@@ -124,6 +124,49 @@ details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;fon
 
 .rowc{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}.rc{width:104px;flex:none;display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.2}
 .rc img{width:104px;height:156px;object-fit:cover;border-radius:6px;box-shadow:0 3px 10px #0003}.rc b{margin-top:6px}
+/* ===== Chantier 15 : recherche d'abord, couvertures juste en dessous ===== */
+.rq{position:sticky;top:calc(var(--hh,56px) + var(--bfb,0px));z-index:12;background:var(--bg);margin:-8px -16px 4px;padding:8px 16px 10px}
+.rq input{-webkit-appearance:none;appearance:none;width:100%;padding:16px 18px;border-radius:16px;font-size:18px;background:var(--cd);border:1.5px solid var(--bd)}.rq input:focus{outline:none;border-color:var(--pr)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.ti{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:14px 0 10px}.ti h2{margin:0;font-size:1.2rem}.ti .lk{padding:8px 0}
+.mur .gi .cv,.mur .gi:hover .cv{transform:none;box-shadow:0 3px 10px #0003}.mur .gi b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mur .gi:focus-visible{outline:3px solid var(--pr);outline-offset:3px;border-radius:8px}
+.suite{display:block;margin:18px auto}
+/* ===== Chantier 16 : quatre styles complets (Profil › Apparence) ===== */
+[data-t=edito]{--bg:#fbf6ec;--cd:#fffdf8;--fg:#2b1a17;--mu:#75604f;--pr:#8a2438;--pf:#fff8ee;--bd:#e2d3bf;--ok:#3d6b45;--wn:#a5501c;--sh:#c9a577;--bf:'Avenir Next',Avenir,'Segoe UI',sans-serif;--tt:'Hoefler Text','Iowan Old Style',Palatino,Georgia,serif;--r1:6px;--r2:4px;--r3:4px;--nv:#fbf6ec;--no:#8a2438;--nm:#80695d;--a1:#d79a3c;--a2:#8a2438;--a3:#5a1a2b}
+[data-t=mini]{--bg:#fff;--cd:#fff;--fg:#0a0a0a;--mu:#666;--pr:#1746ff;--pf:#fff;--bd:#e4e4e4;--ok:#16794c;--wn:#a84d08;--sh:#0a0a0a;--bf:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--tt:var(--bf);--r1:12px;--r2:10px;--r3:12px;--nv:#fff;--no:#0a0a0a;--nm:#707070;--a1:#1746ff;--a2:#fff;--a3:#0a0a0a}
+[data-t=premium]{--bg:#101c19;--cd:#1a2b26;--fg:#eef2ec;--mu:#9db0a7;--pr:#d8e6c3;--pf:#12211c;--bd:#30453e;--ok:#8fd19e;--wn:#f0b56b;--sh:#4a6459;--bf:'Helvetica Neue',Helvetica,Arial,sans-serif;--tt:Didot,'Bodoni 72',Georgia,serif;--r1:18px;--r2:30px;--r3:30px;--nv:#0b1512;--no:#d8e6c3;--nm:#8a9c94;--a1:#25443a;--a2:#14241f;--a3:#d8e6c3}
+[data-t=contemp]{--bg:#fff;--cd:#f6f2ff;--fg:#1c1240;--mu:#5f567f;--pr:#b3300f;--pf:#fff;--bd:#ddd4f7;--ok:#126b45;--wn:#a13f00;--sh:#1c1240;--bf:'Avenir Next',Avenir,'Segoe UI',sans-serif;--tt:Futura,'Avenir Next',Avenir,sans-serif;--r1:24px;--r2:16px;--r3:22px;--nv:#1c1240;--no:#ffcf3f;--nm:#b9aee0;--a1:#b7a2ff;--a2:#ff4d2e;--a3:#1c1240}
+[data-sty]{color-scheme:light}[data-sty][data-t=premium]{color-scheme:dark}
+[data-sty] h1,[data-sty] h2,[data-sty] h3,[data-sty] #bfh .br{font-family:var(--tt)}[data-sty][data-t=premium] :is(h1,h2,h3),[data-sty][data-t=premium] #bfh .br{font-weight:400;letter-spacing:0}[data-sty][data-t=edito] :is(h1,h2,h3),[data-sty][data-t=edito] #bfh .br{font-weight:700;letter-spacing:0}
+[data-sty] body{font-family:var(--bf)}[data-sty] .cd{border-radius:var(--r1)}[data-sty] .btn{border-radius:var(--r2)}[data-sty] :is(input,select,textarea){border-radius:min(var(--r3),14px)}[data-sty] .rq input{border-radius:var(--r3)}[data-sty] .chip{border-radius:var(--r2)}[data-sty] .mc{border-radius:max(var(--r1),14px) max(var(--r1),14px) 0 0}
+[data-sty] nav{background:var(--nv)}[data-sty] nav button,[data-sty] nav button:nth-child(3){color:var(--nm)}[data-sty] nav .on,[data-sty] nav button.on:nth-child(3){color:var(--no)}[data-sty][data-t=premium] nav,[data-sty][data-t=contemp] nav{border-top-color:transparent}
+[data-sty] .fcells i.me{outline-color:var(--pr);box-shadow:none}[data-sty] .fcells i.me .ic{color:var(--pr);fill:var(--pr)}[data-sty] .fsh.on{background:color-mix(in srgb,var(--pr) 10%,transparent)}
+[data-sty][data-t=mini] .rq input{background:#f2f2f2;border-color:#f2f2f2}[data-sty][data-t=mini] .rq input:focus{border-color:var(--pr)}
+[data-sty][data-t=contemp] .rq input{background:#f1ecff;border-color:#f1ecff}[data-sty][data-t=contemp] .rq input:focus{border-color:var(--fg)}[data-sty][data-t=contemp] .btn:not(.g),[data-sty][data-t=contemp] nav button:nth-child(3) b{background:#ff4d2e;color:#1c1240}[data-sty][data-t=contemp] nav button:nth-child(3) b{border-radius:16px}[data-sty][data-t=mini] nav button:nth-child(3) b{border-radius:12px}
+[data-sty] ::placeholder{color:var(--mu);opacity:1}
+/* murs de couvertures */
+[data-sty] .mur .gi .cv::after{display:none}[data-sty] .mur .gi b{font-family:var(--tt)}
+[data-sty][data-t=edito] .mur .cv{border-radius:2px;box-shadow:0 5px 12px #3a151040}
+[data-sty][data-t=mini] .mur{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}[data-sty][data-t=mini] .mur .cv{border-radius:3px;box-shadow:none;font-size:10px}
+[data-sty]:is([data-t=mini],[data-t=premium]) .mur .gi>:is(b,.mu){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}[data-sty] .mur .gi{position:relative}
+[data-sty][data-t=premium] .mur{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 0;margin:0 -16px;padding:0 11px}[data-sty][data-t=premium] .mur .gi{padding:0 5px;border-bottom:7px solid var(--sh);box-shadow:0 12px 12px -10px #000}[data-sty][data-t=premium] .mur .cv{border-radius:3px 3px 0 0;box-shadow:0 0 12px #0007;font-size:10px}
+[data-sty][data-t=contemp] .mur{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}[data-sty][data-t=contemp] .mur .gi{border-radius:24px;padding:18px 16px 14px;background:#ffe9a8;color:#1c1240}[data-sty][data-t=contemp] .mur .gi .mu{color:#473c6e}[data-sty][data-t=contemp] .mur .gi:nth-child(4n+2){background:#cfc0ff}[data-sty][data-t=contemp] .mur .gi:nth-child(4n+3){background:#ffd9cf}[data-sty][data-t=contemp] .mur .gi:nth-child(4n){background:#bfeedd}[data-sty][data-t=contemp] .mur .cv{width:76%;margin:0 auto 12px;border-radius:9px;box-shadow:none;transform:rotate(-3deg)}[data-sty][data-t=contemp] .mur .gi:nth-child(2n) .cv{transform:rotate(3deg)}
+@media(min-width:600px){[data-sty][data-t=mini] .mur{grid-template-columns:repeat(8,minmax(0,1fr))}[data-sty][data-t=premium] .mur{grid-template-columns:repeat(6,minmax(0,1fr));margin:0;padding:0}[data-sty][data-t=contemp] .mur{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.une{display:grid;grid-template-columns:minmax(0,132px) minmax(0,1fr);gap:18px;align-items:end;margin:14px 0 22px;cursor:pointer}.une h3{font-size:1.6rem;line-height:1.1;overflow-wrap:anywhere}.une .cv{border-radius:3px;box-shadow:0 8px 18px #3a15104d}.une .btn{margin-top:12px}
+/* choix du style */
+.stys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}@media(min-width:600px){.stys{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sty{display:block;padding:0;border:0;background:none;color:inherit;font:600 14px var(--bf);cursor:pointer;text-align:left}.sty:focus-visible{outline:3px solid var(--pr);outline-offset:4px}
+.ape{display:block;height:168px;border-radius:14px;overflow:hidden;background:var(--bg);color:var(--fg);padding:12px 10px 0;position:relative;box-shadow:0 0 0 1px #8885;margin-bottom:8px}.sty[aria-checked=true] .ape{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--fg)}
+.ape .q{display:block;height:20px;border-radius:min(var(--r3),10px);background:var(--cd);border:1px solid var(--bd);margin:5px 0 9px}.ape .n{font:700 15px/1 var(--tt)}.ape[data-t=premium] .n{font-weight:400}
+.ape .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.ape i{display:block;aspect-ratio:2/3;border-radius:2px;background:#2c4f7c}.ape i:nth-child(2){background:#c8553d}.ape i:nth-child(3){background:#e0b04c}.ape i:nth-child(4){background:#3f7a5a}.ape i:nth-child(5){background:#7b3f61}.ape i:nth-child(n+6){background:#8fa8b8}
+.ape[data-t=edito] i:nth-child(n+4),.ape[data-t=contemp] i:nth-child(n+3){display:none}.ape[data-t=mini] .g{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.ape[data-t=mini] .q{background:#f0f0f0;border-color:#f0f0f0}.ape[data-t=premium] .g{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 0}.ape[data-t=premium] i{border:solid transparent;border-width:0 2px;border-bottom:4px solid var(--sh);background-clip:padding-box}.ape[data-t=contemp] .g{grid-template-columns:repeat(2,minmax(0,1fr))}.ape[data-t=contemp] i{border:solid #ffe29a;border-width:8px 13px;border-radius:12px}.ape[data-t=contemp] i:nth-child(2){border-color:#cfc0ff}
+.ape .m{position:absolute;left:0;right:0;bottom:0;height:20px;background:var(--nv);border-top:1px solid var(--bd)}.ape .m::after{content:"";position:absolute;left:50%;top:3px;width:14px;height:14px;margin-left:-7px;border-radius:min(var(--r2),7px);background:var(--pr)}.ape[data-t=contemp] .m::after{background:#ff4d2e}
+/* profil : image de fond, photo à toucher */
+.pft{position:relative;height:132px;margin:-16px -16px 0;border-radius:15px 15px 0 0;overflow:hidden;background:var(--bd)}[data-sty] .pft{border-radius:calc(var(--r1) - 1px) calc(var(--r1) - 1px) 0 0}.pft img,.pft svg{width:100%;height:100%;object-fit:cover;display:block}
+.pbt{position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--cd);background:var(--pr);color:var(--pf);cursor:pointer;margin:0;padding:0}[data-sty] .pbt,[data-sty] .pph .ph0{border-radius:50%}.pbt .ic{width:20px;height:20px}.pft .pbt{right:10px;top:10px}
+.pph{position:relative;width:96px;height:96px;margin:-48px 0 10px}.pph .ph0{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;border:4px solid var(--cd);background:var(--bd);color:var(--fg);overflow:hidden;cursor:pointer;padding:0;margin:0}.pph .ph0 img{width:100%;height:100%;object-fit:cover}.pph .ph0 .ic{width:46px;height:46px}.pph .pbt{right:-10px;bottom:-4px;pointer-events:none;width:36px;height:36px}
+.pph input,.pft input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.pph:focus-within .ph0,.pft:focus-within .pbt{outline:3px solid var(--pr);outline-offset:2px}
 </style></head>
 <body>
 <main id="app"></main>
@@ -144,6 +187,8 @@ const DEF={theme:'papier',bio:'',favs:[],fu:[],sh:[],it:[],ev:[],wi:[]};
 /* TARIFS=true réaffiche les offres, le parrainage et les thèmes réservés : le paiement n'est pas branché */
 const TARIFS=false;
 /* thème « Automatique » : suit le réglage clair ou sombre de l'appareil */
+/* styles complets : couleurs, lettres, formes et disposition des livres */
+const STY=[['edito','Éditorial'],['mini','Minimaliste'],['premium','Premium sombre'],['contemp','Contemporain']],styl=()=>STY.some(x=>x[0]===S.theme);
 const sombre=matchMedia('(prefers-color-scheme:dark)'),thm=()=>S.theme==='auto'?(sombre.matches?'noir':'blanc'):S.theme;
 let S=BF.load();
 S=Object.assign({},DEF,S||{});
@@ -374,8 +419,8 @@ let amode='in',fxT='';
 const paid=()=>!TARIFS||(S.plan||'free')!=='free';
 const quota=()=>BF.quota(S).max;
 const IC={home:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',col:'<path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/>',add:'<path d="M12 5v14M5 12h14"/>',rg:'<path d="M4 4h16v16H4zM4 12h16M12 4v8"/>',wi:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',pf:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
-const lbl=()=>{TABS.forEach(x=>{x[1]='<svg class="ic" viewBox="0 0 24 24">'+IC[x[0]]+'</svg>';x[2]=tr(x[0])})};
-const renderNav=t=>{$('nav').innerHTML=TABS.map(x=>'<button class="'+(x[0]===t?'on':'')+'" onclick="'+(x[0]==='add'?'edit=null;pre={};':'')+'go(\''+x[0]+'\')"><b>'+x[1]+'</b>'+x[2]+'</button>').join('')};
+const lbl=()=>{TABS.forEach(x=>{const k=x[0]==='wi'?'dec':x[0];x[1]='<svg class="ic" viewBox="0 0 24 24">'+IC[k]+'</svg>';x[2]=tr(k)})};
+let renderNav=t=>{$('nav').innerHTML=TABS.map(x=>'<button class="'+(x[0]===t?'on':'')+'" onclick="'+(x[0]==='add'?'edit=null;pre={};':'')+'go(\''+x[0]+'\')"><b>'+x[1]+'</b>'+x[2]+'</button>').join('')};
 const ref=()=>{if(S.ref)return S.ref;const r=Math.random().toString(36).slice(2,8).toUpperCase();S.ref=r;if(BF.save(S))return r;delete S.ref;return ''};
 
 function hdr(){let h=$('bfh');if(!h){h=document.createElement('header');h.id='bfh';document.body.prepend(h)}
@@ -411,7 +456,7 @@ function vInf(){M('<h1>Aide et informations</h1><div class="cd">'+
  det('legal','Mentions légales','<p>Bookfinder est un site personnel et gratuit, édité par un particulier à titre non professionnel.</p><p>Hébergeur : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p><p><a href="https://github.com/tomegn3/BookFinder/issues" target="_blank" rel="noopener">Écrire à l\'éditeur sur GitHub</a></p><p class="mu">Il faut un compte GitHub. Les messages sont publics : n\'y écrivez aucune information personnelle.</p>')+
  det('cgu','Conditions d\'utilisation','<p>Bookfinder est fourni pour un usage personnel et gratuit. Le service est fourni « en l\'état » ; pensez à exporter vos données.</p>')+
  det('priv','Politique de confidentialité','<p>Lorsque vous scannez un code-barres, l’image de la caméra est lue sur votre appareil : elle n’est ni enregistrée ni envoyée. Seul le numéro du livre est cherché dans des catalogues de livres.</p><p>'+(BFS.on()?'Sans synchronisation, vos livres et votre profil restent dans votre navigateur. Si vous activez la synchronisation, vos livres, meubles, prêts (avec les noms saisis), historique, favoris et wishlist, ainsi que votre adresse e-mail, sont aussi enregistrés chez Firebase, un service de Google.':'Actuellement, vos livres, votre profil et votre compte sont stockés uniquement dans votre navigateur ; aucune donnée n\'est envoyée à nos serveurs.')+'</p><p>Pour compléter une fiche, le titre, l\'auteur ou le numéro du livre est envoyé à Google Books, Open Library, la BnF, Inventaire et Apple Books, qui fournissent aussi des couvertures. « Trouver près de chez moi » ouvre un autre site, qui a ses propres règles. Comme tout site consulté, ces services et l\'hébergeur GitHub voient l\'adresse IP de votre appareil.</p><p>Durée : vos livres restent sur votre appareil jusqu\'à ce que vous les supprimiez, puis 30 jours dans sa corbeille, sauf si vous la videz. Les données synchronisées sont gardées tant que le compte de synchronisation existe.</p><p>Vos droits : vous pouvez consulter et corriger vos données dans l\'appli, les récupérer avec « Exporter » et demander la suppression de votre compte de synchronisation (contact dans les mentions légales). Vous pouvez aussi vous adresser à la CNIL.</p>')+
- det('ck','Cookies','<p>Bookfinder n\'utilise ni cookie publicitaire ni mesure d\'audience. L\'appli garde seulement vos livres et ses propres fichiers dans votre navigateur, pour fonctionner.</p>')+
+ det('ck','Cookies','<p>Bookfinder n\'utilise ni cookie publicitaire ni mesure d\'audience. L\'appli garde seulement vos livres, les couvertures déjà vues et ses propres fichiers dans votre navigateur, pour fonctionner.</p>')+
  '</div>')}
 function ckb(){let b=$('ck');if(b)b.remove();if(S.ck)return;b=document.createElement('div');b.id='ck';b.className='cd';
  b.innerHTML='<b>🍪 Cookies et stockage</b><p class="mu">Bookfinder utilise le stockage de votre navigateur pour fonctionner (nécessaire). Avec votre accord, nous pourrons mesurer l\'usage pour améliorer le service. <a href="#" onclick="info(\'ck\');return false">En savoir plus</a></p><div class="row"><button class="btn g" style="margin:0" onclick="ckSet(0)">Refuser</button><button class="btn" style="margin:0" onclick="ckSet(1)">Accepter</button></div>';document.body.append(b)}
@@ -1221,7 +1266,7 @@ Actuellement, vos livres, votre profil et votre compte sont stockés uniquement 
 Pour compléter une fiche, le titre, l'auteur ou le numéro du livre est envoyé à Google Books, Open Library, la BnF, Inventaire et Apple Books, qui fournissent aussi des couvertures. « Trouver près de chez moi » ouvre un autre site, qui a ses propres règles. Comme tout site consulté, ces services et l'hébergeur GitHub voient l'adresse IP de votre appareil.|To complete a record, the book's title, author or number is sent to Google Books, Open Library, BnF, Inventaire and Apple Books, which also provide covers. “Find near me” opens another site, which has its own rules. Like any site you visit, these services and the host GitHub see your device's IP address.|Para completar una ficha, el título, el autor o el número del libro se envía a Google Books, Open Library, la BnF, Inventaire y Apple Books, que también proporcionan portadas. «Encontrar cerca de mí» abre otro sitio, con sus propias reglas. Como cualquier sitio que visitas, estos servicios y el alojamiento GitHub ven la dirección IP de tu dispositivo.|Um einen Eintrag zu ergänzen, werden Titel, Autor oder Nummer des Buches an Google Books, Open Library, die BnF, Inventaire und Apple Books gesendet, die auch Cover liefern. „In meiner Nähe finden“ öffnet eine andere Website mit eigenen Regeln. Wie jede besuchte Website sehen diese Dienste und der Hoster GitHub die IP-Adresse Ihres Geräts.
 Durée : vos livres restent sur votre appareil jusqu'à ce que vous les supprimiez, puis 30 jours dans sa corbeille, sauf si vous la videz. Les données synchronisées sont gardées tant que le compte de synchronisation existe.|Retention: your books stay on your device until you delete them, then 30 days in its trash unless you empty it. Synced data is kept as long as the sync account exists.|Duración: tus libros permanecen en tu dispositivo hasta que los elimines, y después 30 días en su papelera, salvo que la vacíes. Los datos sincronizados se conservan mientras exista la cuenta de sincronización.|Speicherdauer: Ihre Bücher bleiben auf Ihrem Gerät, bis Sie sie löschen, danach 30 Tage in dessen Papierkorb, sofern Sie ihn nicht leeren. Synchronisierte Daten werden gespeichert, solange das Synchronisierungskonto besteht.
 Vos droits : vous pouvez consulter et corriger vos données dans l'appli, les récupérer avec « Exporter » et demander la suppression de votre compte de synchronisation (contact dans les mentions légales). Vous pouvez aussi vous adresser à la CNIL.|Your rights: you can view and correct your data in the app, retrieve it with “Export”, and ask for your sync account to be deleted (contact in the legal notice). You can also contact the CNIL, the French data protection authority.|Tus derechos: puedes consultar y corregir tus datos en la app, recuperarlos con «Exportar» y pedir la eliminación de tu cuenta de sincronización (contacto en el aviso legal). También puedes dirigirte a la CNIL, la autoridad francesa de protección de datos.|Ihre Rechte: Sie können Ihre Daten in der App einsehen und berichtigen, sie mit „Exportieren“ abrufen und die Löschung Ihres Synchronisierungskontos verlangen (Kontakt im Impressum). Sie können sich auch an die CNIL wenden, die französische Datenschutzbehörde.
-Bookfinder n'utilise ni cookie publicitaire ni mesure d'audience. L'appli garde seulement vos livres et ses propres fichiers dans votre navigateur, pour fonctionner.|Bookfinder uses no advertising cookies and no audience measurement. The app only keeps your books and its own files in your browser, in order to work.|Bookfinder no usa cookies publicitarias ni medición de audiencia. La app solo guarda tus libros y sus propios archivos en tu navegador, para funcionar.|Bookfinder verwendet weder Werbe-Cookies noch Reichweitenmessung. Die App speichert nur Ihre Bücher und ihre eigenen Dateien in Ihrem Browser, um zu funktionieren.`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+Bookfinder n'utilise ni cookie publicitaire ni mesure d'audience. L'appli garde seulement vos livres, les couvertures déjà vues et ses propres fichiers dans votre navigateur, pour fonctionner.|Bookfinder uses no advertising cookies and no audience measurement. The app only keeps your books, the covers you have seen and its own files in your browser, in order to work.|Bookfinder no usa cookies publicitarias ni medición de audiencia. La app solo guarda tus libros, las portadas ya vistas y sus propios archivos en tu navegador, para funcionar.|Bookfinder verwendet weder Werbe-Cookies noch Reichweitenmessung. Die App speichert nur Ihre Bücher, bereits angezeigte Cover und ihre eigenen Dateien in Ihrem Browser, um zu funktionieren.`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
 PT.push([/^(\d+) objets? cochés?$/,['$1 item(s) selected','$1 objeto(s) seleccionado(s)','$1 ausgewählt']],[/^Déplacer (\d+) objets? \?$/,['Move $1 item(s)?','¿Mover $1 objeto(s)?','$1 Gegenstand/Gegenstände verschieben?']],[/^Objets déplacés : (\d+)$/,['Items moved: $1','Objetos movidos: $1','Verschobene Gegenstände: $1']]);
 
 /* ----- Catalogue : BnF et Inventaire complètent une fiche trouvée par ISBN, sans jamais remplacer (voir fiches.js) ----- */
@@ -1468,15 +1513,151 @@ J'ai supprimé un livre par erreur, que faire ?|I deleted a book by mistake, wha
 Ouvrez Profil › Corbeille sur l'appareil où vous l'avez supprimé, puis touchez « Récupérer ». Vous avez 30 jours.|Open Profile › Trash on the device where you deleted it, then tap “Restore”. You have 30 days.|Abre Perfil › Papelera en el dispositivo donde lo eliminaste y toca «Recuperar». Tienes 30 días.|Öffnen Sie Profil › Papierkorb auf dem Gerät, auf dem Sie es gelöscht haben, und tippen Sie auf „Wiederherstellen“. Sie haben 30 Tage Zeit.`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
 PT.push([/^Supprimé le (.+)$/,['Deleted on $1','Eliminado el $1','Gelöscht am $1']],[/^encore (\d+) jours$/,['$1 days left','quedan $1 días','noch $1 Tage']],[/^(\d+) objets? à récupérer si besoin$/,['$1 item(s) you can restore','$1 objeto(s) recuperable(s)','$1 Gegenstand/Gegenstände wiederherstellbar']],[/^Objets mis à la corbeille : (\d+)$/,['Items moved to trash: $1','Objetos enviados a la papelera: $1','In den Papierkorb verschoben: $1']]);
 
+/* ----- Chantier 15 : retrouver un livre tout de suite ----- */
+/* liste affichée par lots : des milliers de livres sans bloquer l'écran */
+const LOT=60;let flO=null,flN=0,flG=0;
+function flot(z,A,f){if(flO){flO.disconnect();flO=null}document.querySelectorAll('.suite').forEach(e=>e.remove());let n=0;
+ const suite=k=>{z.insertAdjacentHTML('beforeend',A.slice(n,n+k).map(f).join(''));n=Math.min(A.length,n+k);flN=n};suite(flG?Math.max(LOT,flN):LOT);if(n>=A.length)return;
+ const b=document.createElement('button');b.className='btn g suite';b.textContent='Afficher la suite';z.after(b);
+ const o=flO=window.IntersectionObserver?new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting))b.onclick()},{rootMargin:'1200px'}):null;
+ b.onclick=()=>{if(!z.isConnected){if(o)o.disconnect();return}suite(LOT);if(n>=A.length){b.remove();if(o)o.disconnect()}else if(o){o.unobserve(b);o.observe(b)}};if(o)o.observe(b)}
+/* refaire l'écran sans perdre l'endroit où l'on était */
+const surPlace=f=>{const y=scrollY,t=tab;flG=1;try{f()}finally{flG=0}if(tab===t)scrollTo(0,y)};
+closeM=function(){$('md').classList.remove('open');surPlace(()=>go(tab))};
+const syV0=syVue;syVue=function(n){flG=1;try{syV0(n)}finally{flG=0}};
+
+/* texte de recherche préparé une fois par livre, refait seulement si la fiche change */
+const IXM=new WeakMap(),ixDe=i=>{const k=[i.title,i.author,i.publisher,i.collection].join('\n')+'\n'+(i.isbn||'');let x=IXM.get(i);
+ if(!x||x.k!==k){x={k,t:fold(i.title),a:fold(i.author),f:fold(k).replace(/\n/g,' '),n:String(i.isbn||'').replace(/[^0-9Xx]/g,'').toLowerCase()};IXM.set(i,x)}return x};
+const mots=s=>s.split(/[^\p{L}\p{N}]+/u).filter(Boolean),debut=(s,q)=>{let p=s.indexOf(q);while(p>0&&/[\p{L}\p{N}]/u.test(s[p-1]))p=s.indexOf(q,p+1);return p>=0};
+/* une lettre fausse, en trop, oubliée ou deux lettres inversées */
+const proche=(a,b)=>{if(a===b)return true;const d=a.length-b.length;if(d>1||d<-1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||(x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2))};
+/* rend les objets du plus au moins probable ; « lieu » : pièce ou meuble ; « flou » : faute de frappe */
+function cherche(v){const q=fold(String(v).trim()).replace(/\s+/g,' ');if(!q)return{r:S.it.slice(),flou:false};
+ const T=q.split(' '),num=q.replace(/[\s-]/g,''),isb=/^\d{4,13}x?$/.test(num)?num:'',L=new Map();
+ S.sh.forEach(s=>{const f=S.fu.find(x=>x.id===s.f);if(f)L.set(s.id,fold((f.room||'')+' '+f.name))});
+ const R=[];S.it.forEach(i=>{const x=ixDe(i);let p=-1;
+  if(x.t===q)p=0;else if(isb&&x.n.includes(isb))p=1;else if(x.t.startsWith(q))p=1;else if(debut(x.t,q))p=2;else if(debut(x.a,q))p=3;else if(x.t.includes(q))p=4;else if(x.f.includes(q))p=5;else if(T.every(m=>x.f.includes(m)))p=6;
+  else{const l=L.get(i.shelf);if(l&&i.status==='in'){if(q.length>2&&(' '+l+' ').includes(' '+q+' '))p=7;else if(T.some(m=>m.length>2&&debut(l,m))&&T.every(m=>debut(l,m)||x.f.includes(m)))p=9}}
+  if(p>=0)R.push([p,x.t,i])});
+ /* « Meuble 3 » : le meuble nommé ainsi, pas tous les livres qui contiennent un 3 */
+ if(R.some(x=>x[0]===7))for(let k=R.length-1;k>=0;k--)if(R[k][0]===9)R.splice(k,1);
+ let flou=false;if(!R.length&&q.length>3&&!isb){const G=T.filter(m=>m.length>3);if(G.length)S.it.forEach(i=>{const x=ixDe(i),W=mots(x.t+' '+x.a);if(T.every(m=>m.length<4||/\d/.test(m)?x.f.includes(m):W.some(w=>w.length>3&&proche(w,m))))R.push([8,x.t,i])});flou=R.length>0}
+ return{r:R.sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:a[1]>b[1]?1:0)).map(x=>x[2]),flou}}
+colRows=function(){const key={title:i=>ixDe(i).t,author:i=>ixDe(i).a||'zzz',genre:i=>fold(i.genre)||'zzz',rating:i=>-(i.rating||0),recent:i=>-i.id}[F.sort];
+ return cherche(F.q).r.filter(i=>(!F.kind||i.kind===F.kind)&&(!F.status||i.status===F.status)).map(i=>[key(i),i]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(x=>x[1])};
+
+/* murs de couvertures : image nette à plat, titre et couleur en attendant */
+const vign=i=>'<div class="gi" role="button" tabindex="0" onclick="openItem('+i.id+')" onkeydown="if(event.key===\'Enter\')openItem('+i.id+')">'+cov(i,'big')+'<b>'+esc(i.title)+'</b><div class="mu">'+esc(i.author||'—')+'</div></div>';
+const clC=colList;colList=function(){if(selOn){if(flO)flO.disconnect();document.querySelectorAll('.suite').forEach(e=>e.remove());return clC()}
+ const r=colRows(),z=$('clist');$('cn').textContent=r.length+' objet'+(r.length>1?'s':'');
+ if(!r.length){flot(z,[],card);z.innerHTML='<div class="cd mu">Rien ici pour l\'instant.</div>';return}
+ if(F.view==='grid'){z.innerHTML='<div class="grid"></div>';flot(z.firstChild,r,i=>'<div class="gi" onclick="openItem('+i.id+')">'+b3(i)+'<b>'+esc(i.title)+'</b><div class="mu">'+esc(i.author||'—')+'</div></div>')}else{z.innerHTML='';flot(z,r,card)}};
+
+/* accueil : la recherche, puis les derniers livres ; le reste est conservé plus bas */
+const MUR=24;
+homeRes=function(){const q=hq.trim(),el=$('hres'),re=$('reco');if(!el)return;if(re)re.style.display=q?'none':'';
+ if(!q){hr0();const n=S.it.length;if(!n)return flot(el,[],card);const h='<section id="mur"><div class="ti"><h2>'+(n>MUR?'Derniers livres ajoutés':'Mes livres')+'</h2><button class="lk" onclick="go(\'col\')">Tout voir ('+n+')</button></div><div class="grid mur"></div></section>',l=$('late');
+  l?l.insertAdjacentHTML('afterend',h):el.insertAdjacentHTML('afterbegin',h);flot(el.querySelector('.mur'),S.it.slice().sort((a,b)=>b.id-a.id).slice(0,MUR),vign);return}
+ const{r,flou}=cherche(q);el.innerHTML='<div id="rs"></div>';
+ if(r.length){if(flou)el.insertAdjacentHTML('afterbegin','<p class="mu">Pas de titre exact. Résultats proches :</p>');let k=0;const m=new Set(r.slice(0,3).filter(i=>i.status==='in').map(i=>i.id));flot($('rs'),r,i=>card(i)+(m.has(i.id)?drawFu(i):''))}
+ else{flot($('rs'),[],card);$('rs').innerHTML='<div class="cd mu">Aucun résultat pour « '+esc(hq)+' ».</div>';if(q.length>2)el.insertAdjacentHTML('beforeend','<div>'+ouB({title:q})+'</div>')}
+ if(q.length>=3){el.insertAdjacentHTML('beforeend','<div id="cat"></div>');catSearch(q)}};
+const vhQ=vHome;vHome=function(){vhQ();const a=$('app'),i=$('hq');if(!i)return;
+ i.type='search';i.setAttribute('enterkeyhint','search');i.setAttribute('aria-label','Rechercher dans ma bibliothèque');i.placeholder='Titre, auteur, ISBN, meuble…';i.autocomplete='off';i.spellcheck=false;i.onkeydown=e=>{if(e.key==='Enter')i.blur()};
+ const d=document.createElement('div');d.className='rq';i.replaceWith(d);d.append(i);
+ if(!S.it.length)return;
+ /* bibliothèque déjà remplie : plus de page de présentation au-dessus de la recherche ; « Comment ça marche » est dans Profil */
+ const h=a.querySelector('.hero'),t=a.querySelector('h1'),s=a.querySelector('.steps');if(h)h.remove();
+ if(t){const p=t.nextElementSibling;if(p&&p.matches('p.mu'))p.remove();t.className='vh';t.textContent='Où est mon livre ?'}
+ if(s){const x=s.nextElementSibling,y=s.previousElementSibling;if(x&&x.matches('.cd'))x.remove();if(y&&y.matches('h2'))y.remove();s.remove()}a.prepend(d)};
+const vpH=vPf;vPf=function(){vpH();const c=$('app').querySelector('.cd');const A=[...$('app').querySelectorAll('.cd')],s=A.find(e=>{const h=e.querySelector('h3');return h&&h.textContent==='Sauvegarde'})||c;
+ if(s)s.insertAdjacentHTML('afterend','<div class="cd" id="ccm"><h3>'+tr('how')+'</h3><p class="mu">Trois étapes pour ranger et retrouver vos livres.</p><button class="btn g" onclick="info(\'how\')">Ouvrir</button></div>')};
+const mesH=()=>{const h=$('bfh');if(h)document.documentElement.style.setProperty('--hh',Math.round(h.getBoundingClientRect().height)+'px')};addEventListener('resize',mesH);
+
+/* couvertures d'Open Library pas encore gardées : chargées doucement, une à la fois, pour la prochaine ouverture.
+   Par ISBN, le catalogue n'accepte que 100 demandes en 5 minutes : une toutes les 5 s. */
+let preT=0;async function precharge(){const sw=navigator.serviceWorker,co=navigator.connection;if(preT||!window.caches||!sw||!sw.controller||(co&&co.saveData))return;preT=1;
+ try{const c=await caches.open('couvertures-1'),vu=new Set((await c.keys()).map(r=>r.url)),L=[...new Set(S.it.map(cvU))].filter(u=>u.startsWith('https://covers.openlibrary.org/')&&!vu.has(u)).slice(0,300);
+  for(const u of L){if(document.hidden||navigator.onLine===false)break;await FI.voir(u);await new Promise(r=>setTimeout(r,u.includes('/isbn/')?5000:400))}}catch(e){}finally{preT=0}}
+setTimeout(precharge,6000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(precharge,3000)});
+`Afficher la suite|Show more|Mostrar más|Mehr anzeigen
+Derniers livres ajoutés|Recently added|Añadidos recientemente|Zuletzt hinzugefügt
+Mes livres|My books|Mis libros|Meine Bücher
+Titre, auteur, ISBN, meuble…|Title, author, ISBN, furniture…|Título, autor, ISBN, mueble…|Titel, Autor, ISBN, Möbel…
+Rechercher dans ma bibliothèque|Search my library|Buscar en mi biblioteca|Meine Bibliothek durchsuchen
+Pas de titre exact. Résultats proches :|No exact match. Close results:|Sin coincidencia exacta. Resultados similares:|Kein genauer Treffer. Ähnliche Ergebnisse:
+Trois étapes pour ranger et retrouver vos livres.|Three steps to store and find your books.|Tres pasos para guardar y encontrar tus libros.|Drei Schritte, um Ihre Bücher einzuräumen und zu finden.
+Où est mon livre ?|Where is my book?|¿Dónde está mi libro?|Wo ist mein Buch?`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+PT.push([/^Tout voir \((\d+)\)$/,['See all ($1)','Ver todo ($1)','Alle ansehen ($1)']]);
+
+/* ----- Chantier 16 : styles, rubriques, profil ----- */
+/* la bibliothèque d'abord ; « Tout voir » ouvre la collection et ses tris ; Découvrir réunit envies et suggestions */
+TABS.splice(0,TABS.length,['home','',''],['wi','',''],['add','',''],['rg','',''],['pf','','']);
+Object.assign(L.fr,{home:'Bibliothèque',dec:'Découvrir'});Object.assign(L.en,{home:'Library',dec:'Discover'});Object.assign(L.es,{home:'Biblioteca',dec:'Descubrir'});Object.assign(L.de,{home:'Bibliothek',dec:'Entdecken'});
+IC.home=IC.col;IC.dec='<path d="m12 3 2.6 5.8 6.400.7-4.800 4.200 1.400 6.300L12 16.800 6.400 20l1.400-6.300L3 9.500l6.400-.7z"/>';IC.photo='<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/>';
+const renT=renderNav;renderNav=t=>{renT({col:'home',cor:'pf',inf:'pf',ser:'add'}[t]||t);$('nav').querySelectorAll('button').forEach(b=>{if(b.classList.contains('on'))b.setAttribute('aria-current','page')})};
+const vwD=vWi;vWi=function(){vwD();const h=$('app').querySelector('h1');h.textContent=tr('dec');const w=$('wl'),t=w&&w.previousElementSibling;if(t)t.insertAdjacentHTML('beforebegin','<div id="reco"></div>');recoInto()};
+const vhR=vHome;vHome=function(){vhR();const r=$('reco');if(r)r.remove()};
+
+const colS=colList;colList=function(){if(selOn||!styl()||F.view!=='grid')return colS();const r=colRows(),z=$('clist');if(!r.length)return colS();$('cn').textContent=r.length+' objet'+(r.length>1?'s':'');z.innerHTML='<div class="grid mur"></div>';flot(z.firstChild,r,vign)};
+/* Rangements : les meubles d'abord, le formulaire ensuite */
+const vrM=vRg;vRg=function(){vrM();const c=$('app').querySelector('.cd'),h=c&&c.querySelector('h3');if(!S.fu.length||!h||h.textContent!=='Ajouter un meuble')return;c.id='nvm';$('app').append(c);$('app').querySelector('h1').insertAdjacentHTML('afterend','<button class="btn g" onclick="$(\'nvm\').scrollIntoView({block:\'center\'});$(\'nvm\').querySelector(\'input\').focus()">Ajouter un meuble</button>')};
+/* Éditorial : un livre à la une, celui en cours de lecture sinon le dernier ajouté */
+const hrU=homeRes;homeRes=function(){hrU();const m=$('mur');if(!m||S.theme!=='edito'||hq.trim())return;const L=S.it.slice().sort((a,b)=>b.id-a.id),c=L.find(i=>i.status==='reading'),i=c||L[0];
+ m.insertAdjacentHTML('beforebegin','<div class="une" id="une" onclick="openItem('+i.id+')">'+cov(i,'big')+'<div><div class="mu">'+(c?'En lecture':'Dernier ajout')+'</div><h3>'+esc(i.title)+'</h3><div class="mu">'+esc(i.author)+'</div><button class="btn">Voir la fiche</button></div></div>');const g=[...m.querySelectorAll('.gi')].find(e=>(e.getAttribute('onclick')||'').includes('openItem('+i.id+')'));if(g)g.remove()};
+
+/* Apparence : aperçu des quatre styles, puis les couleurs déjà proposées */
+const sty=k=>{S.theme=k;save();const y=scrollY;go('pf');scrollTo(0,y);const b=$('sty_'+k);if(b)b.focus({preventScroll:true})};
+const FOND=()=>'<svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="132" style="fill:var(--a1,var(--sh))"/><path d="M0 132V84q100-44 200-8t200-22v78z" style="fill:var(--a2,var(--pr));opacity:.85"/><path d="M0 132v-24q110-28 220-4t180-12v40z" style="fill:var(--a3,var(--fg))"/></svg>';
+const icS=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';
+const vpZ=vPf;vPf=function(){vpZ();const A=[...$('app').querySelectorAll('.cd')],T=n=>A.find(e=>{const h=e.querySelector('h3');return h&&h.textContent===n}),a=T('Apparence'),b=$('p_b');
+ if(a){a.id='appa';a.querySelector('h3').insertAdjacentHTML('afterend','<p class="mu">Choisissez un style. Vos livres ne changent pas.</p><div class="stys" role="radiogroup" aria-label="Style de l\'application">'+STY.map(x=>'<button class="sty" id="sty_'+x[0]+'" role="radio" aria-checked="'+(S.theme===x[0])+'" onclick="sty(\''+x[0]+'\')"><span class="ape" data-t="'+x[0]+'" aria-hidden="true"><span class="n">Aa</span><span class="q"></span><span class="g">'+'<i></i>'.repeat(8)+'</span><span class="m"></span></span>'+x[1]+'</button>').join('')+'</div><p class="mu">Ou gardez la présentation classique et changez ses couleurs :</p>')}
+ const c=b&&b.closest('.cd');if(!c)return;const l=[...c.querySelectorAll('label')].find(e=>e.textContent==='Photo de profil');if(l){const i=l.nextElementSibling;if(i&&i.type==='file')i.remove();l.remove()}
+ const e=c.querySelector('.row');if(!e)return;const u=S.user,f='accept="image/*" onchange=';
+ e.outerHTML='<div class="pft" id="pfond">'+(S.fond?'<img src="'+esc(S.fond)+'" alt="">':FOND())+(S.fond?'<button class="pbt" aria-label="Changer l\'image de fond" onclick="imgM(\'fond\')">'+icS('photo')+'</button>':'<input type="file" id="i_fond" aria-label="Choisir une image de fond" '+f+'"imgP(\'fond\',this)"><label for="i_fond" class="btn pbt">'+icS('photo')+'</label>')+'</div>'+
+ '<div class="pph">'+(S.photo?'<button class="ph0" aria-label="Changer la photo de profil" onclick="imgM(\'photo\')"><img src="'+esc(S.photo)+'" alt=""></button>':'<input type="file" id="i_photo" aria-label="Choisir une photo de profil" '+f+'"imgP(\'photo\',this)"><label for="i_photo" class="btn ph0">'+icS('pf')+'</label>')+'<span class="pbt">'+icS('photo')+'</span></div>'+
+ '<b style="font-size:1.15rem">'+esc(u?u.name:'Lecteur invité')+'</b><div class="mu">'+esc(u?u.email:'')+'</div>'};
+/* photo : on touche, on choisit ; une seconde fois : changer ou supprimer */
+const IMG={photo:[200,200,'Photo de profil','Supprimer la photo'],fond:[960,320,'Image de fond','Supprimer l\'image']};
+function imgM(k){const o=dg('<h3>'+IMG[k][2]+'</h3><input type="file" id="i_n" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none" onchange="dgx();imgP(\''+k+'\',this)"><label for="i_n" class="btn" style="display:flex">Choisir une autre image</label><button class="btn g" style="width:100%" id="i_s">'+IMG[k][3]+'</button><button class="btn g" style="width:100%" onclick="dgx()">Annuler</button>');
+ o.querySelector('#i_s').onclick=()=>{dgx();imgSet(k,'')}}
+function imgSet(k,v){const bio=$('p_b'),nm=$('p_n'),B=bio&&bio.value,N=nm&&nm.value;BF.sync(S);const old=S[k];S[k]=v;try{save()}catch(e){if(S[k]===v)S[k]=old;throw e}hdr();if(tab!=='pf')return;const y=scrollY;vPf();ftr();if(B!=null&&$('p_b'))$('p_b').value=B;if(N!=null&&$('p_n'))$('p_n').value=N;scrollTo(0,y)}
+function imgP(k,inp){const f=inp.files[0];inp.value='';if(!f)return;const[w,h]=IMG[k],bad=()=>toast('Impossible de lire cette image.'),u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);bad()};
+ im.onload=()=>{try{const r=Math.max(w/im.width,h/im.height),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,(w-im.width*r)/2,(h-im.height*r)/2,im.width*r,im.height*r);const d=c.toDataURL('image/jpeg',.8);if(d.length<200)return bad();imgSet(k,d)}finally{URL.revokeObjectURL(u)}};im.src=u}
+
+/* signature de chaque style dans l'en-tête */
+const LOGO={edito:'<rect width="64" height="64" rx="10" fill="#8a2438"/><path d="M32 18c-6-5-13-6-20-5v33c7-1 14 0 20 5 6-5 13-6 20-5V13c-7-1-14 0-20 5z" fill="#fbf6ec"/><path d="M32 18v33" stroke="#8a2438" stroke-width="2"/><path d="M40 11v19l4-4 4 4V12z" fill="#d79a3c"/>',mini:'<path d="M8 10h12v44H8zM26 10h12v44H26z" fill="#0a0a0a"/><path d="M44 10h12v44H44z" fill="#1746ff"/>',premium:'<circle cx="32" cy="32" r="31" fill="#1a2b26" stroke="#d8e6c3" stroke-width="1.500"/><path d="M20 46V18M28 46V18M36 46V18" stroke="#d8e6c3" stroke-width="3.500"/><path d="m42 46 6-26" stroke="#fff" stroke-width="3.500"/>',contemp:'<path d="M8 8h30a14 14 0 0 1 9 24 14 14 0 0 1-9 24H8z" fill="#ff4d2e"/><circle cx="33" cy="21" r="6" fill="#fff"/><circle cx="33" cy="43" r="6" fill="#1c1240"/><path d="M8 8h9v48H8z" fill="#1c1240"/>'};
+const hdL=hdr;hdr=function(){hdL();const s=styl()&&document.querySelector('#bfh .br svg');if(s){s.setAttribute('viewBox','0 0 64 64');s.innerHTML=LOGO[S.theme]}};
+`Choisissez un style. Vos livres ne changent pas.|Choose a style. Your books do not change.|Elige un estilo. Tus libros no cambian.|Wählen Sie einen Stil. Ihre Bücher ändern sich nicht.
+Ou gardez la présentation classique et changez ses couleurs :|Or keep the classic layout and change its colours:|O conserva la presentación clásica y cambia sus colores:|Oder behalten Sie die klassische Darstellung und ändern Sie die Farben:
+Style de l'application|App style|Estilo de la aplicación|Stil der App
+Éditorial|Editorial|Editorial|Editorial
+Minimaliste|Minimalist|Minimalista|Minimalistisch
+Premium sombre|Premium dark|Premium oscuro|Premium dunkel
+Contemporain|Contemporary|Contemporáneo|Modern
+En lecture|Reading now|Leyendo|Wird gelesen
+Dernier ajout|Latest addition|Último añadido|Zuletzt hinzugefügt
+Voir la fiche|View details|Ver ficha|Details ansehen
+Image de fond|Background image|Imagen de fondo|Hintergrundbild
+Choisir une autre image|Choose another image|Elegir otra imagen|Anderes Bild wählen
+Choisir une image de fond|Choose a background image|Elegir una imagen de fondo|Hintergrundbild wählen
+Choisir une photo de profil|Choose a profile photo|Elegir una foto de perfil|Profilbild wählen
+Changer l'image de fond|Change the background image|Cambiar la imagen de fondo|Hintergrundbild ändern
+Changer la photo de profil|Change the profile photo|Cambiar la foto de perfil|Profilbild ändern
+Supprimer la photo|Delete photo|Eliminar la foto|Foto löschen
+Supprimer l'image|Delete image|Eliminar la imagen|Bild löschen
+Impossible de lire cette image.|This image cannot be read.|No se puede leer esta imagen.|Dieses Bild kann nicht gelesen werden.`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
+
 /* ----- Routage et démarrage ----- */
 const EX={au:vAu,pr:vPr,inf:vInf,ser:vSer,cor:vCor};
 const g0=go;
 /* données illisibles : pas de bibliothèque vide trompeuse, seul Profil (import) reste ouvert */
 const vBad=()=>M('<h1>'+esc(BF.t(24,S))+'</h1><div class="cd"><p>'+esc(BF.t(25,S))+'</p><button class="btn" onclick="go(\'pf\')">'+esc(BF.t(23,S))+'</button></div>');
-go=function(t){if(t==='pr'&&!TARIFS)t='pf';if(t!=='col')selFin();tab=t;lbl();document.documentElement.dataset.t=thm();
+go=function(t){if(t==='pr'&&!TARIFS)t='pf';if(t!=='col')selFin();tab=t;lbl();document.documentElement.dataset.t=thm();document.documentElement.toggleAttribute('data-sty',styl());
  if(t==='au'){location.href='index.html#login';return}if(t==='pr'){location.href='index.html#pricing';return}if(EX[t]){renderNav(t);EX[t]();window.scrollTo(0,0)}else if(BF.unreadable()&&t!=='pf'){renderNav(t);vBad();window.scrollTo(0,0)}else g0(t);
- hdr();ftr();if(fxT!==S.theme){fxT=S.theme;fxr()}};
-if(!TH.some(t=>t[0]===S.theme))S.theme='auto';
+ renderNav(t);hdr();mesH();ftr();if(fxT!==S.theme){fxT=S.theme;fxr()}};
+if(!TH.some(t=>t[0]===S.theme)&&!styl())S.theme='auto';
 S.bonus=S.bonus||0;
 {const m=/[?&]ref=(\w+)/.exec(location.search);if(m&&!S.refBy){S.refBy=m[1]}}
 /* corbeille : les entrées de plus de 30 jours s'effacent à l'ouverture */

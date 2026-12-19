@@ -29,5 +29,9 @@
 
 Chaque couche **redéfinit** des fonctions de la précédente : en ajouter une nouvelle doit se faire avant la section « Routage et démarrage ».
 
+`cherche(texte)` est la recherche unique (accueil et collection) ; `flot(zone, liste, rendu)` affiche une liste par lots.
+
+Styles complets (`STY` : edito, mini, premium, contemp) : `S.theme` porte leur nom, `<html>` reçoit `data-t` (couleurs) et `data-sty` (formes et disposition). Les anciens thèmes n'ont pas `data-sty`. `S.photo` et `S.fond` sont des images réduites, propres à l'appareil.
+
 ## Pages et données partagées
 `index.html` écrit `user`, `plan`, `lang` ; `recherche.html` ajoute des livres ; `app.html` lit et écrit tout. Toujours relire `bf3` avant d'écrire.

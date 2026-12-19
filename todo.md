@@ -14,6 +14,7 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 - Fiche complétée automatiquement (auteur, éditeur, genre, couverture, **résumé court**) avec Google Books + Open Library, diagnostic dans le profil
 - `recherche.html` : suggestions en direct et fiche prête à ranger
 - Espace de pilotage : coûts, rentabilité, roadmap
+- Couvertures gardées sur l'appareil, accueil centré sur la recherche, listes par lots
 - Scan du code-barres, scan en série sur une même étagère
 - Déplacement de plusieurs objets à la fois
 - Menu à 4 onglets avec bouton « + » central, thème sombre automatique
@@ -46,3 +47,5 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 11. 5 interviews de lecteurs ; tester trois applis proches avec 100 à 200 livres
 12. Connexion Apple (compte développeur payant)
 13. Chatbot intelligent, bibliothèque 3D générée depuis une photo, appli mobile native
+14. Synchroniser le style, la photo, l'image de fond et la biographie
+15. Simplifier le formulaire Ajouter
