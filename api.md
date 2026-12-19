@@ -21,7 +21,13 @@ Seulement si la fiche trouvée par ISBN est absente ou incomplète, et sans jama
   Sans ISBN, la BnF est aussi interrogée par titre. Elle propose seulement : rien n'est rempli sans votre « Oui ».
   Format Unimarc : il donne aussi le résumé et dit si une couverture existe. Après un refus, pause de 10 minutes, puis reprise des fiches restées incomplètes.
 - **Inventaire** : `GET https://inventaire.io/api/entities?action=by-uris&uris=isbn:…`. Donne la couverture.
-- Apple Books non retenu : ses images sont réservées à la promotion de sa boutique.
+
+## Apple Books (`FI.apple`)
+- `GET https://itunes.apple.com/search?media=ebook&entity=ebook&country=fr&term=…`, sans clé. Une demande toutes les 3,2 s, 10 minutes de pause au premier refus.
+- Sert seulement à reconnaître le titre et l'auteur. **Images et textes jamais repris** : ils sont réservés à la promotion de sa boutique. Un lien « Voir sur Apple Books » est proposé quand il n'y a pas de résumé.
+
+## Éditions étrangères (`FI.etr`, `FI.fran`)
+En français, un ISBN qui ne commence pas par 978-2 ou 979-10 est une édition étrangère : elle est retirée des propositions si une édition française du même livre est connue, sinon signalée.
 
 ## Trouver un livre (`FI.ou`)
 Simples liens, ouverts au toucher : Les Libraires (ISBN exact), Leboncoin, Vinted. Aucun appel automatique.

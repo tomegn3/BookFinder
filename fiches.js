@@ -64,7 +64,7 @@ let next=0,first=0;/* low : recherche de couverture, qui laisse passer ce que l�
 async function turn(alive,low){if(!low)first++;try{for(;;){if(alive&&!alive())return false;const n=Date.now();if(n>=next&&!(low&&first)){next=n+FI.pas;return true}await new Promise(r=>setTimeout(r,Math.max(next-n,low&&first?60:0)))}}finally{if(!low)first--}}
 /* ----- secours par ISBN : BnF (auteur, éditeur) et Inventaire (couverture). Jamais d'erreur : null si rien ou si injoignable.
    La BnF bloque les demandes trop rapprochées : une toutes les 1,5 s, et 10 minutes de pause au premier refus. ----- */
-const SEC={b:null,i:null},memB=new Map(),memI=new Map();let fileB=Promise.resolve(),pauseB=0,pauseI=0;
+const SEC={b:null,i:null,a:null},memB=new Map(),memI=new Map();let fileB=Promise.resolve(),pauseB=0,pauseI=0;
 /* pause de la BnF : gardée d'une page à l'autre, pour ne pas la relancer trop tôt */
 try{const t=+localStorage.getItem('bf3bnf');if(t>Date.now()&&t<Date.now()+6e5)pauseB=t}catch(e){}
 const repos=()=>{pauseB=Date.now()+6e5;try{localStorage.setItem('bf3bnf',pauseB)}catch(e){}},enPause=()=>Math.max(0,pauseB-Date.now());
@@ -126,7 +126,19 @@ async function resume(i,ok,autres){const v=isbn(i.isbn).v,n=v?await bnf(v):null;
 /* ----- où trouver un livre : liens ouverts seulement quand on les touche ----- */
 function ou(o){const z=isbn(o.isbn),e=encodeURIComponent,t=[o.title,o.author].map(s=>String(s||'').trim()).filter(Boolean).join(' '),liv=!o.kind||o.kind==='book';
  return(liv?[{n:'Les Libraires',k:'lib',u:'https://www.leslibraires.fr/recherche/?q='+e(z.ok?z.v:t)}]:[]).concat({n:'Leboncoin',k:'occ',u:'https://www.leboncoin.fr/recherche?'+(liv?'category=27&':'')+'text='+e(t)},{n:'Vinted',k:'occ',u:'https://www.vinted.fr/catalog?search_text='+e(t)})}
+/* ----- éditions : en français, une édition étrangère passe après, et disparaît si une édition française du même livre est connue ----- */
+const etr=b=>{const v=isbn(b.isbn).v;return v?!/^(9782|97910)/.test(v):!!b.lang&&!/^fr/.test(b.lang)};
+const fran=L=>L.filter(b=>!etr(b)||!L.some(c=>!etr(c)&&title(b.title,c.title)>=2&&author([].concat(names(b))[0]||'',names(c))>0));
+/* ----- Apple Books : reconnaît le livre et son auteur, rien d'autre. Ses images et ses textes sont réservés à sa boutique : jamais repris ici.
+   Une demande toutes les 3,2 s, et 10 minutes de pause au premier refus. null : pas de réponse ----- */
+const memA=new Map(),GUI=/\bfiches?\b|fichesde|\blecture\b|petit ?litteraire|encyclop|universalis|\banalyses?\b|\banonym|\bcollectif\b/;let fileA=Promise.resolve(),pauseA=0;
+function apple(i,pays,alive){const q=[i.title,i.author].map(s=>String(s||'').trim()).filter(Boolean).join(' ').slice(0,200);if(!mots(i.title).length)return Promise.resolve([]);const c=(pays||'fr')+'|'+norm(q);
+ const rend=L=>L&&L.map(b=>[title(i.title,b.title),b]).filter(x=>x[0]>=2).sort((x,y)=>y[0]-x[0]).map(x=>Object.assign({niv:x[0]},x[1]));if(memA.has(c))return Promise.resolve(rend(memA.get(c)));
+ let fait=0;const p=fileA.then(async()=>{if(memA.has(c))return memA.get(c);if(Date.now()<pauseA||(alive&&!alive()))return null;fait=1;const r=await va('https://itunes.apple.com/search?media=ebook&entity=ebook&limit=12&country='+(pays||'fr')+'&term='+encodeURIComponent(q),6000);
+  SEC.a={ok:r.ok,status:r.status};if(!r.ok){pauseA=Date.now()+6e5;return null}let L=[];try{L=(JSON.parse(r.t).results||[]).filter(x=>x&&x.trackName&&x.artistName&&!GUI.test(norm(x.artistName))&&!ADU.test(norm([x.trackName].concat(x.genres||[]).join(' ')))).map(x=>{const l=String(x.artistName).split(/,|&/).map(s=>s.trim()).filter(Boolean);
+   return{title:String(x.trackName),sub:'',alt:'',author:l[0]||'',list:l,authors:l.join(', '),publisher:'',genre:'',gAll:'',isbn:'',isbns:[],year:'',cover:'',own:true,desc:'',lang:'',key:'',src:'a',url:/^https:\/\/books\.apple\.com\//.test(x.trackViewUrl)?x.trackViewUrl:''}})}catch(e){}memA.set(c,L);return L});
+ fileA=p.catch(()=>{}).then(()=>fait?new Promise(r=>setTimeout(r,FI.pasA)):0);return p.then(rend).catch(()=>null)}
 /* livre pour adultes d'après le catalogue : écarté des propositions, jamais d'une recherche précise ni de vos livres */
 const ADU=/\b(porno\w*|eroti\w*|bdsm|hentai|sadomaso\w*|sex stories)\b/,adulte=b=>!!b&&(b.adu===1||ADU.test(norm([b.title,b.sub,b.authors,b.author,b.genre,b.gAll].join(' '))));
-window.FI={resume,bnfT,couv,mots,adulte,pasB:2000,SEC,bnf,inv,secours,ou,voir,enPause,reprend:()=>{pauseB=pauseI=0;memB.delete('9782070360024');memI.delete('9782070360024')},pas:1100,turn,lang,goodSum,norm,isbn,title,author,level,choose,fits,has,mapOL,OLF,img};
+window.FI={etr,fran,apple,pasA:3200,resume,bnfT,couv,mots,adulte,pasB:2000,SEC,bnf,inv,secours,ou,voir,enPause,reprend:()=>{pauseB=pauseI=pauseA=0;memB.delete('9782070360024');memI.delete('9782070360024')},pas:1100,turn,lang,goodSum,norm,isbn,title,author,level,choose,fits,has,mapOL,OLF,img};
 })();

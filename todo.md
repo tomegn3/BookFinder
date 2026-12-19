@@ -21,6 +21,7 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 - Étiquettes QR sur les meubles
 - Catalogues de secours par ISBN : BnF et Inventaire ; photo de couverture proposée dans la fiche
 - « Trouver près de chez moi » : Les Libraires, Leboncoin, Vinted
+- Éditions françaises d'abord, Apple Books pour reconnaître l'auteur, fiches douteuses signalées
 - Couverture posée toute seule, lien vers le résumé sur Les Libraires
 - Résumés de la BnF, « Mauvais résumé ? », « Changer la couverture », reprise après une pause de la BnF
 - Livres sans ISBN : recherche par titre à la BnF, « Aucun n'est le bon » et « Chercher autrement »

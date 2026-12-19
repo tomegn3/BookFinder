@@ -144,6 +144,9 @@ async function search(q){if(cache.has(q))return cache.get(q);if(ctl)ctl.abort();
  /* aucun titre ne correspond : la BnF, par le titre */
  if(FI.mots(q).length>1&&!L.some(b=>FI.title(q,b.title)>=2)){const T=await FI.bnfT({title:q},()=>!sig.aborted);if(sig.aborted)throw Object.assign(new Error('abort'),{name:'AbortError'});
   if(T&&T.near.length){er=null;if(!L.length)fb=false;L=T.near.slice(0,4).map(b=>({src:'b',title:b.title,authors:b.list,publisher:b.publisher,year:b.year,isbn:b.isbn,isbns:b.isbns,genre:'',pages:0,desc:'',cover:''})).concat(L)}}
+ /* en français : l'édition étrangère laisse la place à l'édition française du même livre */
+ if(lang==='fr'&&L.length){const x=FI.fran(L)[0];if(FI.etr(x)){const T=await FI.bnfT({title:x.title,author:x.authors[0]||''},()=>!sig.aborted);if(sig.aborted)throw Object.assign(new Error('abort'),{name:'AbortError'});
+   if(T&&x.authors[0])L=T.tous.filter(b=>!FI.etr(b)&&FI.isbn(b.isbn).ok&&FI.title(x.title,b.title)>=2&&FI.author(x.authors[0],b.list)>0).slice(0,2).map(b=>({src:'b',title:b.title,authors:b.list,publisher:b.publisher,year:b.year,isbn:b.isbn,isbns:b.isbns,genre:x.genre,pages:0,desc:'',cover:''})).concat(L)}L=FI.fran(L)}
  if(er)throw er;
  const out={L:L.slice(0,8),fb};cache.set(q,out);return out}
 const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalWidth>1?u:'');im.onerror=()=>r('');im.src=u});
