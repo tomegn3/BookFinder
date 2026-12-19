@@ -172,7 +172,7 @@ details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;fon
 <main id="app"></main>
 <div id="md" class="md" onclick="if(event.target===this)closeM()"></div>
 <nav id="nav"></nav>
-<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script><script src="qr.js"></script>
+<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script><script src="qr.js"></script><script src="partage.js"></script>
 <script>
 const K={
 book:{l:'Livres',cr:'Auteur',pu:'Éditeur',co:'Collection',ic:'📖',g:['Roman','Policier','Science-fiction','Fantasy','Biographie','Histoire','Essai','BD et manga','Jeunesse','Poésie','Cuisine','Sciences','Art','Voyage','Autre']},
@@ -455,7 +455,7 @@ function vInf(){M('<h1>Aide et informations</h1><div class="cd">'+
  det('about','À propos','<p>Bookfinder aide à retrouver ses livres (et DVD, disques, jeux) chez soi, puis à partager ses découvertes.</p>')+
  det('legal','Mentions légales','<p>Bookfinder est un site personnel et gratuit, édité par un particulier à titre non professionnel.</p><p>Hébergeur : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p><p><a href="https://github.com/tomegn3/BookFinder/issues" target="_blank" rel="noopener">Écrire à l\'éditeur sur GitHub</a></p><p class="mu">Il faut un compte GitHub. Les messages sont publics : n\'y écrivez aucune information personnelle.</p>')+
  det('cgu','Conditions d\'utilisation','<p>Bookfinder est fourni pour un usage personnel et gratuit. Le service est fourni « en l\'état » ; pensez à exporter vos données.</p>')+
- det('priv','Politique de confidentialité','<p>Lorsque vous scannez un code-barres, l’image de la caméra est lue sur votre appareil : elle n’est ni enregistrée ni envoyée. Seul le numéro du livre est cherché dans des catalogues de livres.</p><p>'+(BFS.on()?'Sans synchronisation, vos livres et votre profil restent dans votre navigateur. Si vous activez la synchronisation, vos livres, meubles, prêts (avec les noms saisis), historique, favoris et wishlist, ainsi que votre adresse e-mail, sont aussi enregistrés chez Firebase, un service de Google.':'Actuellement, vos livres, votre profil et votre compte sont stockés uniquement dans votre navigateur ; aucune donnée n\'est envoyée à nos serveurs.')+'</p><p>Pour compléter une fiche, le titre, l\'auteur ou le numéro du livre est envoyé à Google Books, Open Library, la BnF, Inventaire et Apple Books, qui fournissent aussi des couvertures. « Trouver près de chez moi » ouvre un autre site, qui a ses propres règles. Comme tout site consulté, ces services et l\'hébergeur GitHub voient l\'adresse IP de votre appareil.</p><p>Durée : vos livres restent sur votre appareil jusqu\'à ce que vous les supprimiez, puis 30 jours dans sa corbeille, sauf si vous la videz. Les données synchronisées sont gardées tant que le compte de synchronisation existe.</p><p>Vos droits : vous pouvez consulter et corriger vos données dans l\'appli, les récupérer avec « Exporter » et demander la suppression de votre compte de synchronisation (contact dans les mentions légales). Vous pouvez aussi vous adresser à la CNIL.</p>')+
+ det('priv','Politique de confidentialité','<p>Lorsque vous scannez un code-barres, l’image de la caméra est lue sur votre appareil : elle n’est ni enregistrée ni envoyée. Seul le numéro du livre est cherché dans des catalogues de livres.</p><p>'+(BFS.on()?'Sans synchronisation, vos livres et votre profil restent dans votre navigateur. Si vous activez la synchronisation, vos livres, meubles, prêts (avec les noms saisis), historique, favoris et wishlist, ainsi que votre adresse e-mail, sont aussi enregistrés chez Firebase, un service de Google.':'Actuellement, vos livres, votre profil et votre compte sont stockés uniquement dans votre navigateur ; aucune donnée n\'est envoyée à nos serveurs.')+'</p><p>Pour compléter une fiche, le titre, l\'auteur ou le numéro du livre est envoyé à Google Books, Open Library, la BnF, Inventaire et Apple Books, qui fournissent aussi des couvertures. « Trouver près de chez moi » ouvre un autre site, qui a ses propres règles. Comme tout site consulté, ces services et l\'hébergeur GitHub voient l\'adresse IP de votre appareil.</p><p>Durée : vos livres restent sur votre appareil jusqu\'à ce que vous les supprimiez, puis 30 jours dans sa corbeille, sauf si vous la videz. Les données synchronisées sont gardées tant que le compte de synchronisation existe.</p><p>Quand vous partagez une liste, son contenu est écrit dans le lien : Bookfinder n\'en garde aucune copie. Toute personne qui a le lien peut lire la liste.</p><p>Vos droits : vous pouvez consulter et corriger vos données dans l\'appli, les récupérer avec « Exporter » et demander la suppression de votre compte de synchronisation (contact dans les mentions légales). Vous pouvez aussi vous adresser à la CNIL.</p>')+
  det('ck','Cookies','<p>Bookfinder n\'utilise ni cookie publicitaire ni mesure d\'audience. L\'appli garde seulement vos livres, les couvertures déjà vues et ses propres fichiers dans votre navigateur, pour fonctionner.</p>')+
  '</div>')}
 function ckb(){let b=$('ck');if(b)b.remove();if(S.ck)return;b=document.createElement('div');b.id='ck';b.className='cd';
@@ -1650,6 +1650,46 @@ Supprimer l'image|Delete image|Eliminar la imagen|Bild löschen
 Impossible de lire cette image.|This image cannot be read.|No se puede leer esta imagen.|Dieses Bild kann nicht gelesen werden.`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
 
 [['Tarifs',['Pricing','Precios','Preise']],['Contact',['Contact','Contacto','Kontakt']]].forEach(x=>{if(!TD[x[0]])TD[x[0]]=x[1]});
+
+/* ----- Partager une liste par lien (partage.js) ----- */
+const PD="Partager des livres";let parMot='';
+const parL=()=>S.it.filter(i=>sel.has(i.id));
+const clP=colList;colList=function(){if(selOn!=='p')return clP();const r=colRows();$('cn').textContent=r.length+' objet'+(r.length>1?'s':'');
+ $('clist').innerHTML=r.map(i=>{const on=sel.has(i.id);return'<div class="cd it sl'+(on?' on':'')+'" role="checkbox" tabindex="0" aria-checked="'+on+'" onclick="parT('+i.id+')" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();parT('+i.id+')}" data-s="'+i.id+'"><span class="ck">'+(on?'✓':'')+'</span>'+cov(i)+'<div class="ib"><b>'+esc(i.title)+'</b><div class="mu sm">'+esc(i.author)+'</div></div></div>'}).join('')+
+ '<div class="cd sel"><b id="s_n" role="status"></b><div class="row w"><button class="btn" id="p_v" onclick="parVoir()">Voir la liste</button><button class="btn g" onclick="selFin();vCol()">Annuler</button></div></div>';parN()};
+const parN=()=>{const n=parL().length;$('s_n').textContent=n?n+(n>1?' objets cochés':' objet coché'):'Cochez les livres à partager';$('p_v').disabled=!n};
+function parT(id){if(!sel.has(id)&&parL().length>=BP.MAX){toast('30 livres au maximum par liste.');return}const on=!sel.has(id);on?sel.add(id):sel.delete(id);
+ const e=document.querySelector('[data-s="'+id+'"]');if(e){e.classList.toggle('on',on);e.setAttribute('aria-checked',on);e.querySelector('.ck').textContent=on?'✓':''}parN()}
+const parU=()=>BP.lien(parL(),parMot,new URL('liste.html',location.href).href.split(/[?#]/)[0]);
+function parVoir(){BF.sync(S);if(!parL().length){parN();return}const u=parU(),v=u?BP.lit(u.slice(u.indexOf('#'))):null;
+ if(!v){toast('Liste trop longue pour un lien : retirez quelques livres.');return}
+ const o=dg('<h3>Votre proche verra cette liste</h3><div class="parl">'+v.it.map(i=>'<div class="it" style="cursor:default;padding:6px 0">'+cov({title:i.title,genre:'',cover:i.cover,isbn:i.isbn,noC:1})+'<div class="ib"><b>'+esc(i.title)+'</b><div class="mu sm">'+esc(i.author)+'</div></div></div>').join('')+'</div>'+
+ '<label for="p_m">Un mot pour accompagner la liste (facultatif)</label><textarea id="p_m" rows="2" maxlength="'+BP.MOT+'">'+esc(parMot)+'</textarea>'+
+ '<p class="mu">Le lien contient les titres, les auteurs, les numéros ISBN, les couvertures des catalogues et votre mot. Il ne contient ni vos rangements, ni vos prêts, ni vos notes, ni vos photos, ni votre nom.</p><p class="mu">Un lien envoyé ne peut pas être repris, et la personne peut le transmettre.</p>'+
+ '<div class="row w">'+(navigator.share?'<button class="btn" id="p_e">Envoyer le lien</button>':'')+'<button class="btn'+(navigator.share?' g':'')+'" id="p_c">Copier le lien</button><button class="btn g" onclick="dgx()">Retour</button></div><input id="p_u" readonly hidden aria-label="Lien de la liste">');
+ o.querySelector('#p_m').oninput=e=>{parMot=e.target.value};
+ const url=()=>{const u=parU();if(!u)toast('Liste trop longue pour un lien : retirez quelques livres.');return u};
+ const fini=m=>{dgx();selFin();parMot='';vCol();if(m)toast(m)};
+ const copie=async()=>{const u=url();if(!u)return;try{await navigator.clipboard.writeText(u);fini('Lien copié.')}catch(e){const x=$('p_u');x.hidden=false;x.value=u;x.focus();x.select();toast('Copiez le lien affiché.')}};
+ $('p_c').onclick=copie;if($('p_e'))$('p_e').onclick=()=>{const u=url();if(!u)return;navigator.share({url:u}).then(()=>fini(),e=>{if(!e||e.name!=='AbortError')copie()})}}
+const vcP=vCol;vCol=function(){vcP();const b=$('selB');if(b)b.insertAdjacentHTML('afterend','<button class="btn g" id="parB" onclick="selOn=\'p\';vCol()">'+PD+'</button>')};
+document.head.insertAdjacentHTML('beforeend','<style>.parl{max-height:34vh;overflow:auto;margin:10px 0;border-block:1px solid var(--bd)}</style>');
+`Partager des livres|Share books|Compartir libros|Bücher teilen
+Cochez les livres à partager|Tick the books to share|Marca los libros que quieres compartir|Haken Sie die Bücher an, die Sie teilen möchten
+Voir la liste|View the list|Ver la lista|Liste ansehen
+30 livres au maximum par liste.|30 books at most per list.|30 libros como máximo por lista.|Höchstens 30 Bücher pro Liste.
+Liste trop longue pour un lien : retirez quelques livres.|This list is too long for a link: remove a few books.|La lista es demasiado larga para un enlace: quita algunos libros.|Die Liste ist zu lang für einen Link: Entfernen Sie einige Bücher.
+Votre proche verra cette liste|The person you send it to will see this list|La persona que la reciba verá esta lista|Diese Liste wird die andere Person sehen
+Un mot pour accompagner la liste (facultatif)|A note to go with the list (optional)|Unas palabras para acompañar la lista (opcional)|Ein paar Worte zur Liste (freiwillig)
+Le lien contient les titres, les auteurs, les numéros ISBN, les couvertures des catalogues et votre mot. Il ne contient ni vos rangements, ni vos prêts, ni vos notes, ni vos photos, ni votre nom.|The link contains titles, authors, ISBN numbers, catalogue covers and your note. It does not contain your shelves, loans, ratings, photos or name.|El enlace contiene los títulos, los autores, los números ISBN, las portadas de los catálogos y tu mensaje. No contiene tus estantes, préstamos, valoraciones, fotos ni tu nombre.|Der Link enthält Titel, Autoren, ISBN-Nummern, Cover aus Katalogen und Ihre Nachricht. Er enthält weder Ihre Regale noch Verleihungen, Bewertungen, Fotos oder Ihren Namen.
+Un lien envoyé ne peut pas être repris, et la personne peut le transmettre.|A link cannot be taken back once sent, and the person can pass it on.|Un enlace enviado no se puede retirar, y la persona puede reenviarlo.|Ein gesendeter Link lässt sich nicht zurückholen, und die Person kann ihn weitergeben.
+Envoyer le lien|Send the link|Enviar el enlace|Link senden
+Copier le lien|Copy the link|Copiar el enlace|Link kopieren
+Lien copié.|Link copied.|Enlace copiado.|Link kopiert.
+Copiez le lien affiché.|Copy the link shown.|Copia el enlace mostrado.|Kopieren Sie den angezeigten Link.
+Lien de la liste|Link to the list|Enlace de la lista|Link zur Liste
+Retour|Back|Volver|Zurück
+Quand vous partagez une liste, son contenu est écrit dans le lien : Bookfinder n'en garde aucune copie. Toute personne qui a le lien peut lire la liste.|When you share a list, its contents are written in the link: Bookfinder keeps no copy. Anyone who has the link can read the list.|Cuando compartes una lista, su contenido va escrito en el enlace: Bookfinder no guarda ninguna copia. Cualquiera que tenga el enlace puede leer la lista.|Wenn Sie eine Liste teilen, steht ihr Inhalt im Link: Bookfinder speichert keine Kopie. Jeder, der den Link hat, kann die Liste lesen.`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
 
 /* ----- Routage et démarrage ----- */
 const EX={au:vAu,pr:vPr,inf:vInf,ser:vSer,cor:vCor};

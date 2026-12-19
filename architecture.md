@@ -47,3 +47,10 @@ Styles complets (`STY` : edito, mini, premium, contemp) : `S.theme` porte leur n
 - Copies de sécurité de plus de 400 000 caractères : IndexedDB `bookfinder`, magasin `copies` (`BF.grand`). Clés `avant-import`, `avant-synchro`, `commun-…` (dernier état synchronisé, désigné par `bi` dans `bf3_synchro`). Repères dans `localStorage` : `bf3_avant_import_grand`, `bf3_avant_synchro_grand`. En dessous, tout reste comme avant.
 - Synchronisation : jusqu'à 1 Mo, un seul document (format 1, inchangé). Au-delà, format 2 : le document devient un sommaire et les fiches vont dans `photos/lot-{empreinte}`, sous les mêmes règles d'accès. Sommaire, nouveaux lots et suppressions partent dans une seule écriture.
 - Une version antérieure à la 18 refuse le format 2 avec un message et n'écrit rien.
+
+## Liste partagée par lien (chantier 19)
+- `partage.js` (`BP.lien`, `BP.lit`) : objets → `liste.html#l=…`, et retour. Contenu : JSON `[1, mot, [[titre, auteur, type, isbn, couverture], …]]` en base64 pour adresses. 30 titres et 8 000 caractères au maximum.
+- La partie après `#` n'est pas envoyée au serveur. Rien n'est enregistré ailleurs.
+- Ne jamais ajouter au lien : place, prêts, note, résumé, photo, nom.
+- Les couvertures sont limitées aux catalogues de la liste `CO`, à l'envoi comme à la lecture. Un lien reçu est une donnée inconnue : tout est revérifié et échappé.
+- `liste.html` n'écrit dans `bf3` que si l'on touche « Ajouter à ma wishlist ».

@@ -3,7 +3,8 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## ✅ Terminé
-- Chantier 18 : grandes bibliothèques, environ 6 000 livres, synchronisation par lots (à valider, non publié)
+- Chantier 19 : partager jusqu'à 30 titres par lien, sans compte (à valider, non publié)
+- Chantier 18 : grandes bibliothèques, environ 6 000 livres, synchronisation par lots
 - Chantier 17 : site refait (étagère à essayer, quatre styles), page Tarifs lue dans `offres.json`, page Aide et contact
 - Concept, première version en ligne (GitHub Pages)
 - Appli : meubles, étagères, places, 4 types d'objets, prêts, historique, wishlist, sauvegarde
