@@ -21,6 +21,7 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 - Étiquettes QR sur les meubles
 - Catalogues de secours par ISBN : BnF et Inventaire ; photo de couverture proposée dans la fiche
 - « Trouver près de chez moi » : Les Libraires, Leboncoin, Vinted
+- Livres sans ISBN : recherche par titre à la BnF, « Aucun n'est le bon » et « Chercher autrement »
 - Suggestions : livres pour adultes écartés quand le catalogue les signale
 - Corbeille : récupérer un objet supprimé pendant 30 jours
 - Traduction de l'aide et des textes légaux ; tarifs, parrainage et boutons non fonctionnels masqués

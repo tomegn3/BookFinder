@@ -1,6 +1,6 @@
 /* Bookfinder hors connexion. Toujours Internet d'abord : la copie locale ne sert que sans réseau.
    Ne lit et n'écrit aucune donnée de la bibliothèque. Le numéro doit suivre version.json. */
-const V='bookfinder-2026-12-18-11';
+const V='bookfinder-2026-12-19-12';
 const F=['./','index.html','app.html','recherche.html','storage.js','fiches.js','synchro.js','scan.js','qr.js','auto-refresh.js','manifest.webmanifest','icone-180.png','icone-192.png','icone-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('bookfinder-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

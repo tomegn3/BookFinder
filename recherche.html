@@ -140,7 +140,11 @@ async function search(q){if(cache.has(q))return cache.get(q);if(ctl)ctl.abort();
   const out={L:L.slice(0,8),fb:false};cache.set(q,out);return out}
  const r=await Promise.allSettled([gbFetch('intitle:"'+q+'"',sig),gbFetch('inauthor:"'+q+'"',sig)]);if(sig.aborted)throw Object.assign(new Error('abort'),{name:'AbortError'});
  L=merge(...r.map(x=>x.status==='fulfilled'?x.value:[]));
- if(!L.length){L=await olSearch(q,sig);fb=r.every(x=>x.status==='rejected')}
+ let er=null;if(!L.length){try{L=await olSearch(q,sig)}catch(e){if(e.name==='AbortError')throw e;er=e}fb=r.every(x=>x.status==='rejected')}
+ /* aucun titre ne correspond : la BnF, par le titre */
+ if(FI.mots(q).length>1&&!L.some(b=>FI.title(q,b.title)>=2)){const T=await FI.bnfT({title:q},()=>!sig.aborted);if(sig.aborted)throw Object.assign(new Error('abort'),{name:'AbortError'});
+  if(T&&T.near.length){er=null;if(!L.length)fb=false;L=T.near.slice(0,4).map(b=>({src:'b',title:b.title,authors:b.list,publisher:b.publisher,year:b.year,isbn:b.isbn,isbns:b.isbns,genre:'',pages:0,desc:'',cover:''})).concat(L)}}
+ if(er)throw er;
  const out={L:L.slice(0,8),fb};cache.set(q,out);return out}
 const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalWidth>1?u:'');im.onerror=()=>r('');im.src=u});
 async function fillCover(x){const q0=$('q').value;if(x.isbn){const u=await probe('https://covers.openlibrary.org/b/isbn/'+x.isbn+'-M.jpg?default=false');if(u)return u}
