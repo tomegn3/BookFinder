@@ -65,23 +65,27 @@ async function turn(alive,low){if(!low)first++;try{for(;;){if(alive&&!alive())re
 /* ----- secours par ISBN : BnF (auteur, éditeur) et Inventaire (couverture). Jamais d'erreur : null si rien ou si injoignable.
    La BnF bloque les demandes trop rapprochées : une toutes les 1,5 s, et 10 minutes de pause au premier refus. ----- */
 const SEC={b:null,i:null},memB=new Map(),memI=new Map();let fileB=Promise.resolve(),pauseB=0,pauseI=0;
+/* pause de la BnF : gardée d'une page à l'autre, pour ne pas la relancer trop tôt */
+try{const t=+localStorage.getItem('bf3bnf');if(t>Date.now()&&t<Date.now()+6e5)pauseB=t}catch(e){}
+const repos=()=>{pauseB=Date.now()+6e5;try{localStorage.setItem('bf3bnf',pauseB)}catch(e){}},enPause=()=>Math.max(0,pauseB-Date.now());
 async function va(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});return{ok:r.ok,status:r.status,t:r.ok?await r.text():''}}catch(e){return{ok:false,status:'réseau',t:''}}finally{clearTimeout(t)}}
 const isbn10=v=>{if(!/^978/.test(v))return'';const d=v.slice(3,12),s=(11-[...d].reduce((a,c,k)=>a+c*(10-k),0)%11)%11;return d+(s===10?'X':s)};
-const DC='http://purl.org/dc/elements/1.1/',noms=s=>{const m=s.split(/\s*\(|\.\s/)[0].replace(/\.$/,'').split(', ');return m.length===2?m[1]+' '+m[0]:m[0]};
-const recs=x=>[...new DOMParser().parseFromString(x,'text/xml').getElementsByTagNameNS('*','record')];
-/* une notice de la BnF ; v : l'ISBN demandé, sinon celui de la notice */
-function recB(r,v){const g=n=>[...r.getElementsByTagNameNS(DC,n)].map(e=>e.textContent.trim()).filter(Boolean),ids=g('identifier').map(s=>isbn(s.replace(/\(.*$/,'')).v).filter(Boolean);
- const brut=g('title')[0]||'',[T,...S]=brut.split(' / ')[0].replace(/\s*\[[^\]]*\]/g,'').replace(/\s*\((?:nouv|[ée]d|\d+e)[^)]*\).*$/i,'').split(' : ');if(!T.trim()||/@/.test(T))return null;
- const L=[...new Set(g('creator').map(noms).filter(Boolean))];
- return{title:T.trim(),sub:S.join(' : ').trim(),alt:'',author:L[0]||'',list:L,authors:L.join(', '),publisher:(g('publisher')[0]||'').replace(/\s*\(.*$/,''),genre:'',gAll:'',isbn:v||ids[0]||'',isbns:v?[v]:ids,year:((g('date')[0]||'').match(/\d{4}/)||[''])[0],cover:'',own:true,desc:'',lang:g('language')[0]||'',key:'',src:'b',ark:(g('identifier').join(' ').match(/ark:\/12148\/cb\w+/)||[''])[0],dit:(brut.split(' / ')[1]||'').split(/ ; |,/)[0].trim()}}
-function lisB(x,v){for(const r of recs(x)){const b=recB(r,v);if(b&&[...r.getElementsByTagNameNS(DC,'identifier')].some(e=>isbn(e.textContent.replace(/\(.*$/,'').trim()).v===v))return b}return null}
+const recs=x=>[...new DOMParser().parseFromString(x,'text/xml').getElementsByTagNameNS('info:lc/xmlns/marcxchange-v2','record')];
+/* texte d'une notice : sans signes invisibles, accents recollés */
+const net=s=>String(s||'').replace(/[\u0080-\u009f]/g,'').replace(/([A-Za-z])([`´¨¸^])/g,(_,a,b)=>a+{'`':'\u0300','´':'\u0301','¨':'\u0308','¸':'\u0327','^':'\u0302'}[b]).normalize('NFC').replace(/\s+/g,' ').trim();
+/* une notice de la BnF (Unimarc) ; v : l'ISBN demandé, sinon celui de la notice. couv : la BnF dit avoir la couverture */
+function recB(r,v){const Z=[...r.children].filter(e=>e.localName==='datafield'),z=t=>Z.filter(e=>t.includes(e.getAttribute('tag'))),c=(e,k)=>e?[...e.children].filter(x=>x.getAttribute('code')===k).map(x=>net(x.textContent)).filter(Boolean):[],un=(t,k)=>c(z([t])[0],k)[0]||'';
+ const ids=z(['010']).flatMap(e=>c(e,'a')).map(x=>isbn(x).v).filter(Boolean),T=un('200','a').replace(/\s*\[[^\]]*\]/g,'');if(!T||/@/.test(T))return null;
+ const P=z(['700','701','702']),au=P.filter(e=>c(e,'4').includes('070')),L=[...new Set((au.length?au:P.filter(e=>e.getAttribute('tag')!=='702'||!c(e,'4').length)).map(e=>[c(e,'b')[0],c(e,'a')[0]].filter(Boolean).join(' ')).filter(Boolean))],ed=z(['210','214'])[0];
+ return{title:T,sub:c(z(['200'])[0],'e').join(' : '),alt:'',author:L[0]||'',list:L,authors:L.join(', '),publisher:(c(ed,'c')[0]||'').replace(/\s*\(.*$/,''),genre:'',gAll:'',isbn:v||ids[0]||'',isbns:v?[v]:ids,year:((c(ed,'d')[0]||'').match(/\d{4}/)||[''])[0],cover:'',own:true,desc:z(['330']).flatMap(e=>c(e,'a')).join(' '),lang:un('101','a'),key:'',src:'b',ids,ark:((r.getAttribute('id')||'').match(/^ark:\/12148\/cb\w+$/)||[''])[0],couv:z(['856']).some(e=>c(e,'b').some(x=>/couverture/i.test(x))),dit:un('200','f').split(/ ; |,/)[0].trim()}}
+function lisB(x,v){for(const r of recs(x)){const b=recB(r,v);if(b&&b.ids.includes(v))return nomme(b)}return null}
 /* le nom imprimé sur le livre plutôt que la forme savante : Khalil Gibran, et non Jibran Khalil Jibran */
 function nomme(b){let n=b.dit;const d=/^(?:sous la dir(?:ection|\.)|préface|présenté) (?:de |d['’]|par )(.+)$/i.exec(n);if(!b.list.length&&d)n=d[1];else if(!b.list.length||/^(par|de|d['’]|sous|trad|préf|texte|ill)/i.test(n))return b;
  const k=toks(n).length;if(k>1&&k<5&&!/[\d\[\]:]/.test(n)&&(!b.list.length||one(toks(n),toks(b.author))))b.author=n,b.list=[n,...b.list.slice(1)],b.authors=b.list.join(', ');return b}
 function bnf(v){if(memB.has(v))return Promise.resolve(memB.get(v));
  const p=fileB.then(async()=>{if(memB.has(v))return memB.get(v);if(Date.now()<pauseB)return null;
-  const t=isbn10(v),q='bib.isbn adj "'+v+'"'+(t?' or bib.isbn adj "'+t+'"':''),r=await va('https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=dublincore&maximumRecords=5&query='+encodeURIComponent(q),7000);
-  SEC.b={ok:r.ok,status:r.status};if(!r.ok){pauseB=Date.now()+6e5;return null}let b=null;try{b=lisB(r.t,v)}catch(e){}memB.set(v,b);return b});
+  const t=isbn10(v),q='bib.isbn adj "'+v+'"'+(t?' or bib.isbn adj "'+t+'"':''),r=await va('https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcXchange&maximumRecords=5&query='+encodeURIComponent(q),7000);
+  SEC.b={ok:r.ok,status:r.status};if(!r.ok){repos();return null}let b=null;try{b=lisB(r.t,v)}catch(e){}memB.set(v,b);return b});
  fileB=p.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,Date.now()<pauseB?0:FI.pasB)));return p.catch(()=>null)}
 /* ----- BnF par titre : sert seulement à proposer, jamais à remplir d'office ----- */
 const VID=new Set('les des une est dans qui que pour avec sur son ses aux ere eme the and par nos vos mes tes'.split(' ')),memT=new Map(),mots=s=>{const w=norm(s).split(' ').filter(Boolean),f=w.filter(x=>x.length>2&&!VID.has(x));return f.length?f:w};
@@ -90,16 +94,17 @@ function commun(a,b){const A=[...new Set(mots(a))],B=[...new Set(mots(b))],n=A.f
 function tri(i,L){const N=[],O=[];L.forEach((c,k)=>{const plein=[c.title,c.sub].filter(Boolean).join(' : '),t=Math.max(title(i.title,c.title),title(i.title,plein)),[p,q]=commun(i.title,plein);
   if(t<2&&!(p>=.99&&q>=.5)&&!(p>=.75&&q>=.6))return;const a=toks(i.author).length?author(i.author,names(c)):-1;(a===0?O:N).push([t*2+q+(a>0?3:0)+(c.author?.2:0)+(c.isbn?.3:0)+(norm(c.title)===norm(i.title)?.1:0)-k/1e3,c])});
  /* une édition de chaque livre d'abord, puis les autres */
- const rang=l=>{const vu={};return l.sort((x,y)=>y[0]-x[0]).map(x=>{const c=x[1],k=norm(main(c.title)+' '+key(c));vu[k]=(vu[k]||0)+1;return[vu[k],c]}).sort((x,y)=>x[0]-y[0]).filter(x=>x[0]<4).map(x=>x[1])};return{near:rang(N),other:rang(O)}}
+ const rang=l=>{const vu={};return l.sort((x,y)=>y[0]-x[0]).map(x=>{const c=x[1],k=norm(main(c.title)+' '+key(c));vu[k]=(vu[k]||0)+1;return[vu[k],c]}).sort((x,y)=>x[0]-y[0]).filter(x=>x[0]<4).map(x=>x[1])};const tous=N.map(x=>x[1]);return{near:rang(N),other:rang(O),tous}}
 /* null : la BnF n'a pas répondu ; alive() faux : demande abandonnée */
-function bnfT(i,alive){const m=mots(i.title).slice(0,8);if(!m.length)return Promise.resolve({near:[],other:[]});
+function bnfT(i,alive){const m=mots(i.title).slice(0,8);if(!m.length)return Promise.resolve({near:[],other:[],tous:[]});
  const a=m.length<2?toks(i.author).sort((x,y)=>y.length-x.length)[0]||'':'',c=m.join(' ')+'|'+a,rend=L=>L&&tri(i,L);if(memT.has(c))return Promise.resolve(rend(memT.get(c)));
  let fait=0;const p=fileB.then(async()=>{if(memT.has(c))return memT.get(c);if(Date.now()<pauseB||(alive&&!alive()))return null;fait=1;
-  const r=await va('https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=dublincore&maximumRecords=20&query='+encodeURIComponent('bib.title all "'+m.join(' ')+'"'+(a?' and bib.author all "'+a+'"':'')+' and bib.doctype any "a"'),8000);
-  SEC.b={ok:r.ok,status:r.status};if(!r.ok){pauseB=Date.now()+6e5;return null}const L=recs(r.t).map(x=>recB(x)).filter(Boolean).map(nomme);memT.set(c,L);return L});
+  const r=await va('https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcXchange&maximumRecords=20&query='+encodeURIComponent('bib.title all "'+m.join(' ')+'"'+(a?' and bib.author all "'+a+'"':'')+' and bib.doctype any "a"'),8000);
+  SEC.b={ok:r.ok,status:r.status};if(!r.ok){repos();return null}const L=recs(r.t).map(x=>recB(x)).filter(Boolean).map(nomme);memT.set(c,L);return L});
  fileB=p.catch(()=>{}).then(()=>fait&&Date.now()>=pauseB?new Promise(r=>setTimeout(r,FI.pasB)):0);return p.then(rend).catch(()=>null)}
-/* couverture d'une édition précise : Open Library, Inventaire, puis BnF */
-async function couv(b){const v=isbn(b.isbn).v;if(v){const u='https://covers.openlibrary.org/b/isbn/'+v+'-L.jpg?default=false';if(await FI.voir(u))return u;const c=await inv(v);if(c&&(!c.title||title(b.title,c.title)>=1))return c.cover}return imgB(b.ark)}
+/* couverture d'une édition précise : BnF, Inventaire, puis Open Library. sur=1 : seulement si le titre a pu être vérifié */
+async function couv(b,sur){const v=isbn(b.isbn).v,n=b.src==='b'?b:v?await bnf(v):null;if(n&&(n===b||title(b.title,n.title)>=1)){const u=await imgB(n);if(u)return u}if(!v)return'';
+ const c=await inv(v);if(c&&c.cover&&(c.title?title(b.title,c.title)>=1:!sur))return c.cover;if(sur)return'';const u='https://covers.openlibrary.org/b/isbn/'+v+'-L.jpg?default=false';return await FI.voir(u)?u:''}
 async function inv(v){if(memI.has(v))return memI.get(v);if(Date.now()<pauseI)return null;
  const r=await va('https://inventaire.io/api/entities?action=by-uris&uris=isbn:'+v,7000);SEC.i={ok:r.ok,status:r.status};if(!r.ok){pauseI=Date.now()+6e5;return null}
  let b=null;try{const e=Object.values(JSON.parse(r.t).entities||{}).find(e=>((e.claims||{})['wdt:P212']||[]).some(s=>isbn(s).v===v)),m=e&&/^\/img\/entities\/([0-9a-f]{20,})$/.exec((e.image||{}).url||'');
@@ -107,18 +112,21 @@ async function inv(v){if(memI.has(v))return memI.get(v);if(Date.now()<pauseI)ret
  memI.set(v,b);return b}
 /* image de la BnF : même file d'attente ; une erreur veut dire « pas de couverture » */
 const voir=u=>new Promise(r=>{const im=new Image(),t=setTimeout(()=>r(false),6000);im.onload=()=>{clearTimeout(t);r(im.naturalWidth>1)};im.onerror=()=>{clearTimeout(t);r(false)};im.src=u});
-function imgB(a){if(!a)return Promise.resolve('');const u='https://catalogue.bnf.fr/couverture?appName=NE&idArk='+a+'&couverture=1',p=fileB.then(async()=>Date.now()<pauseB?'':await FI.voir(u)?u:'');fileB=p.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,FI.pasB)));return p.catch(()=>'')}
+function imgB(n){const a=n&&n.couv&&n.ark;if(!a)return Promise.resolve('');const u='https://catalogue.bnf.fr/couverture?appName=NE&idArk='+a+'&couverture=1',p=fileB.then(async()=>Date.now()<pauseB?'':await FI.voir(u)?u:'');fileB=p.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,FI.pasB)));return p.catch(()=>'')}
 /* complète b (fiche par ISBN, ou null) sans rien remplacer ; au-delà de 9 s, on rend ce qu'on a */
 function secours(b,v){return Promise.race([secours2(b,v),new Promise(r=>setTimeout(()=>r(b),9000))])}
 async function secours2(b,v){const[n,c]=await Promise.all([!b||!b.author||!b.publisher?bnf(v):null,!b||!b.cover?inv(v):null]);
  if(!b)b=n?Object.assign({},n):c&&c.title?{title:c.title,sub:'',alt:'',author:'',list:[],authors:'',publisher:'',genre:'',gAll:'',isbn:v,isbns:[v],year:'',cover:'',own:true,desc:'',lang:'',key:'',src:'i'}:null;
  else if(n&&fits(b,n)){if(!b.author){b.author=n.author;b.authors=n.authors;b.list=n.list}['publisher','year'].forEach(k=>{if(!b[k])b[k]=n[k]})}
  if(b&&c&&!b.cover&&(!c.title||title(b.title,c.title)>=2))b.cover=c.cover;
- if(b&&!b.cover){const r=n||await bnf(v);if(r&&fits(b,r))b.cover=await imgB(r.ark)}return b}
+ if(b&&!b.cover){const r=n||await bnf(v);if(r&&fits(b,r))b.cover=await imgB(r)}return b}
+/* résumé de la BnF : par ISBN ; avec autres=1, une autre édition du même livre (même titre et même auteur). ok : filtre de langue et de longueur */
+async function resume(i,ok,autres){const v=isbn(i.isbn).v,n=v?await bnf(v):null;if(n&&title(i.title,n.title)&&(!toks(i.author).length||author(i.author,names(n))!==0)){const x=ok(n.desc);if(x)return x}
+ if(!autres||!toks(i.author).length)return'';const T=await bnfT(i);for(const c of T?T.tous:[])if(title(i.title,c.title)>=2&&author(i.author,names(c))>0){const x=ok(c.desc);if(x)return x}return''}
 /* ----- où trouver un livre : liens ouverts seulement quand on les touche ----- */
 function ou(o){const z=isbn(o.isbn),e=encodeURIComponent,t=[o.title,o.author].map(s=>String(s||'').trim()).filter(Boolean).join(' '),liv=!o.kind||o.kind==='book';
  return(liv?[{n:'Les Libraires',k:'lib',u:'https://www.leslibraires.fr/recherche/?q='+e(z.ok?z.v:t)}]:[]).concat({n:'Leboncoin',k:'occ',u:'https://www.leboncoin.fr/recherche?'+(liv?'category=27&':'')+'text='+e(t)},{n:'Vinted',k:'occ',u:'https://www.vinted.fr/catalog?search_text='+e(t)})}
 /* livre pour adultes d'après le catalogue : écarté des propositions, jamais d'une recherche précise ni de vos livres */
 const ADU=/\b(porno\w*|eroti\w*|bdsm|hentai|sadomaso\w*|sex stories)\b/,adulte=b=>!!b&&(b.adu===1||ADU.test(norm([b.title,b.sub,b.authors,b.author,b.genre,b.gAll].join(' '))));
-window.FI={bnfT,couv,mots,adulte,pasB:1500,SEC,bnf,inv,secours,ou,voir,reprend:()=>{pauseB=pauseI=0;memB.delete('9782070360024');memI.delete('9782070360024')},pas:1100,turn,lang,goodSum,norm,isbn,title,author,level,choose,fits,has,mapOL,OLF,img};
+window.FI={resume,bnfT,couv,mots,adulte,pasB:2000,SEC,bnf,inv,secours,ou,voir,enPause,reprend:()=>{pauseB=pauseI=0;memB.delete('9782070360024');memI.delete('9782070360024')},pas:1100,turn,lang,goodSum,norm,isbn,title,author,level,choose,fits,has,mapOL,OLF,img};
 })();

@@ -19,6 +19,7 @@ Seulement si la fiche trouvée par ISBN est absente ou incomplète, et sans jama
 - **BnF** : `GET https://catalogue.bnf.fr/api/SRU?…&recordSchema=dublincore&query=bib.isbn adj "…"`. Donne titre, auteur, éditeur, année (Licence Ouverte). Couverture, en dernier recours : `https://catalogue.bnf.fr/couverture?appName=NE&idArk=ark:/12148/cb…&couverture=1` (erreur 500 = pas d'image). **Bloque vite** : une demande toutes les 1,5 s, 10 minutes de pause au premier refus.
   La BnF tranche aussi quand un ISBN a servi à deux livres et que l'autre catalogue donne le mauvais.
   Sans ISBN, la BnF est aussi interrogée par titre. Elle propose seulement : rien n'est rempli sans votre « Oui ».
+  Format Unimarc : il donne aussi le résumé et dit si une couverture existe. Après un refus, pause de 10 minutes, puis reprise des fiches restées incomplètes.
 - **Inventaire** : `GET https://inventaire.io/api/entities?action=by-uris&uris=isbn:…`. Donne la couverture.
 - Apple Books non retenu : ses images sont réservées à la promotion de sa boutique.
 

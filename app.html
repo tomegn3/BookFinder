@@ -109,7 +109,7 @@ details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;fon
 .lg{position:relative}.lgm{display:none;position:absolute;right:0;top:calc(100% + 6px);background:var(--cd);border:1px solid var(--bd);border-radius:14px;box-shadow:0 12px 36px #0003;padding:6px;min-width:160px;z-index:40}.lg.open .lgm{display:block}
 #bfh .lgm button{display:flex;gap:10px;width:100%;border:0;background:none;color:var(--fg);padding:10px 12px;border-radius:10px;font:inherit;font-size:15px;cursor:pointer;text-align:left;margin:0}#bfh .lgm button:hover,#bfh .lgm .on{background:var(--bd)}
 #bfh .lgb{display:flex;align-items:center;gap:6px}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:90;font-weight:600;font-size:14px}.btn.ou{width:100%;flex-direction:column;gap:2px;text-decoration:none}.toast.ann{display:flex;gap:14px;align-items:center;white-space:nowrap}.toast.ann button{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;padding:8px 4px;min-height:44px;margin:-10px 0;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:90;font-weight:600;font-size:14px}.btn.ou{width:100%;flex-direction:column;gap:2px;text-decoration:none}.toast.ann{display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;border-radius:20px}.toast.ann button{white-space:nowrap;flex:none;background:none;border:0;color:inherit;font:inherit;text-decoration:underline;padding:8px 4px;min-height:44px;margin:-10px 0;cursor:pointer}
 
 .fu3{margin:-2px 0 14px;padding:12px 14px;border:1px solid var(--bd);border-radius:16px;background:var(--cd)}
 .fcab{margin-top:8px;border:6px solid var(--sh);border-radius:8px;padding:6px;display:grid;gap:4px;background:var(--bg)}
@@ -946,13 +946,13 @@ async function findBook(i){const z=FI.isbn(i.isbn);if(z.ok){const b=await byIsbn
  let r=FI.choose(i,await gb('intitle:"'+t+'"'+(a?' inauthor:"'+a+'"':''),10));
  if(a&&!r.show.length)r=FI.choose(i,await gb('intitle:"'+t+'"',10));return r}
 const genreOf=b=>{const s=b.gAll||b.genre||'',g=gmap(s);if(/^(Histoire|Essai|Biographie|Art)$/.test(g)&&/\bpoe(try|ms?|sie)\b|po[ée]sie|po[èe]mes/i.test(s))return'Poésie';return/^(Histoire|Essai|Sciences|Art|Voyage|Cuisine|Biographie)$/.test(g)&&/(^|[^n-])\b(fiction|novels?|romans?)\b/i.test(s.replace(/non-?\s?fiction/ig,''))?'Roman':g};
-async function descOf(b){const ok=s=>{const x=shortSum(s);return FI.goodSum(x,S.lang||'fr')?x:''};if(ok(b.desc)||!b.key)return ok(b.desc);const r=await gget('https://openlibrary.org'+b.key+'.json');if(!r.ok||!r.j)return'';const x=r.j.description;return ok(typeof x==='string'?x:(x&&x.value)||'')}
+async function descOf(b,autres){const ok=s=>{const x=shortSum(s);return FI.goodSum(x,S.lang||'fr')?x:''};if((S.lang||'fr')==='fr'){const x=(b.src==='b'&&ok(b.desc))||await Promise.race([FI.resume(b,ok,autres).catch(()=>''),new Promise(r=>setTimeout(()=>r(''),7000))]);return x||(b.src!=='b'&&!b.key&&FI.isbn(b.isbn).ok?ok(b.desc):'')}if(ok(b.desc)||!b.key)return ok(b.desc);const r=await gget('https://openlibrary.org'+b.key+'.json');if(!r.ok||!r.j)return'';const x=r.j.description;return ok(typeof x==='string'?x:(x&&x.value)||'')}
 function refreshModal(id){const md=$('md');if(md&&md.classList.contains('open')&&+md.dataset.cur===id)openItem(id)}
 const PR={},bkKey=i=>[i.title,i.author,i.isbn].join('|'),isPh=u=>/^data:/.test(u||'');
-const lacks=i=>(!cvU(i)&&!i.noC)||!i.author||!i.publisher||!i.genre||!i.isbn||(!i.summary&&!i.noR);
+const lacks=i=>(!i.cover&&!i.noC)||!i.author||!i.publisher||!i.genre||!i.isbn||(!i.summary&&!i.noR);
 /* remplissage automatique : seulement des champs vides, seulement si la fiche est sûre */
 async function enrichItem(i,quiet){if(i.kind!=='book'||ES[i.id]==='load')return;const id=i.id,k0=bkKey(i);ES[id]='load';refreshModal(id);
- try{const r=await findBook(i),b=r.fill,d=b&&!i.summary&&!i.noR?await descOf(b):'';BF.sync(S);
+ try{const r=await findBook(i),b=r.fill,d=b&&!i.summary&&!i.noR?await descOf(b,!quiet):'';BF.sync(S);
   const j=S.it.find(x=>x.id===id);if(!j||bkKey(j)!==k0){delete ES[id];return}
   let ch=0;const set=(k,v)=>{if(v&&!j[k]){j[k]=v;ch=1}};
   if(b){set('author',b.author);set('genre',genreOf(b));if(!j.noR)set('summary',d);
@@ -961,7 +961,7 @@ async function enrichItem(i,quiet){if(i.kind!=='book'||ES[i.id]==='load')return;
   const ask=!r.exact&&r.show.length&&lacks(j);if(ask)PR[id]={L:r.show.slice(0,4),conflict:r.conflict};
   ES[id]=ask?'ask':ch?'ok':'none';j.enr2=1;delete j.nv;if(ask)j.av=j.av||1;else if(j.av===1)delete j.av;save()}
  catch(e){ES[id]='err'}
- refreshModal(id);if(!quiet&&tab!=='add'&&!document.querySelector('#md.open'))go(tab)}
+ attend(id);refreshModal(id);if(!quiet&&tab!=='add'&&!document.querySelector('#md.open'))go(tab)}
 /* au démarrage : seulement les livres ajoutés depuis la recherche. Les fiches déjà enregistrées ne changent que sur demande. */
 fixCovers=async function(force){const L=S.it.filter(i=>i.kind==='book'&&ES[i.id]!=='load'&&(force===true?lacks(i):i.nv&&ES[i.id]!=='err'));let n=0,m=0,err=0;
  for(const i of L){const f=()=>{const j=S.it.find(x=>x.id===i.id)||{};return JSON.stringify([j.cover,j.author,j.publisher,j.genre,j.summary])},b=f();await enrichItem(i,true);if(ES[i.id]==='err'){err=1;break}if(f()!==b)n++;if(ES[i.id]==='ask')m++;await new Promise(r=>setTimeout(r,400))}
@@ -978,10 +978,12 @@ async function verify(id){const i=S.it.find(x=>x.id===id);if(!i||ES[id]==='load'
  catch(e){ES[id]='err'}
  refreshModal(id)}
 async function takeBook(id,n,btn){const p=PR[id],b=p&&p.L[n];if(!b)return;const rp=new Set([...document.querySelectorAll('#md .rpl:checked')].map(x=>x.value));if(btn)btn.disabled=true;
- let j=S.it.find(x=>x.id===id);const d=j&&((!j.summary&&!j.noR)||rp.has('summary'))?await descOf(b):'';BF.sync(S);j=S.it.find(x=>x.id===id);if(!j){closeM();return toast(BF.t(20,S))}
- const v={cover:b.cover,summary:d,author:b.author,publisher:b.publisher,genre:genreOf(b),isbn:b.isbn},lock={cover:j.noC,summary:j.noR};let ch=0;
+ let j=S.it.find(x=>x.id===id);const d=j&&((!j.summary&&!j.noR)||rp.has('summary'))?await descOf(b,1):'';BF.sync(S);j=S.it.find(x=>x.id===id);if(!j){closeM();return toast(BF.t(20,S))}
+ const v={cover:b.cover,summary:d,author:b.author,publisher:b.publisher,genre:genreOf(b),isbn:b.isbn},lock={cover:j.noC,summary:j.noR},av0=JSON.parse(JSON.stringify(j)),ote=[];let ch=0;
+ /* la fiche parlait d'un autre livre, ou n'avait ni auteur ni ISBN : ce qui est coché et sans remplaçant est retiré, jamais votre photo */
+ if(autreLivre(j,b))['cover','summary'].forEach(k=>{if(rp.has(k)&&j[k]&&!v[k]&&!(k==='cover'&&isPh(j.cover))){j[k]='';ch=1;ote.push(k)}});
  RF.forEach(([k])=>{if(v[k]&&v[k]!==j[k]&&(rp.has(k)||(!j[k]&&!lock[k]))){j[k]=v[k];ch=1;if(k==='cover')j.noC='';if(k==='summary')j.noR=''}});
- if(ch)ev(id,'edit');delete j.av;delete j.nv;j.enr2=1;delete PR[id];ES[id]='ok';save();openItem(id);
+ if(ch)ev(id,'edit');delete j.av;delete j.nv;j.enr2=1;delete PR[id];ES[id]='ok';save();attend(id);openItem(id);if(ote.length)return toastA(ote.length>1?'Fiche mise à jour. Couverture et résumé d’un autre livre retirés.':ote[0]==='cover'?'Fiche mise à jour. Couverture d’un autre livre retirée.':'Fiche mise à jour. Résumé d’un autre livre retiré.','Annuler',()=>rendFiche(id,av0));
  toast(rp.has('summary')&&!d?'Aucun résumé trouvé : l’ancien est gardé.':'Fiche mise à jour.')}
 function keepBook(id){const j=S.it.find(x=>x.id===id);if(j){delete j.av;delete j.nv;j.enr2=1;save()}delete PR[id];ES[id]='';openItem(id)}
 const toCheck=()=>S.it.filter(i=>i.kind==='book'&&i.av);
@@ -1005,8 +1007,8 @@ openItem=function(id){oi3(id);const i=S.it.find(x=>x.id===id),md=$('md');if(!i||
  else if(st==='err')h='<p class="sm" style="color:var(--wn)">'+catMsg()+'</p><button class="lk" onclick="retryEnr('+id+')">Réessayer</button>';
  else if(st==='nores'||(st==='none'&&!i.summary&&!i.author))h='<p class="mu sm">Aucune fiche trouvée pour ce titre : complétez à la main.</p>';
  const p=st==='ask'&&PR[id];
- if(p){const rs=p.full?RF.filter(([k])=>i[k]||(k==='cover'&&(i.noC||cvU(i)))||(k==='summary'&&i.noR)):[];
-  h='<div class="cd" id="ask" style="margin:8px 0"><h3 style="margin:0 0 4px">Est-ce bien ce livre ?</h3>'+(p.conflict?'<p class="sm" style="color:var(--wn)">Cet ISBN correspond à un autre titre ou auteur.</p>':'')+(p.full?'<p class="mu sm">Les champs vides seront remplis. Le reste ne change que si vous le cochez.</p>':'')+
+ if(p){const dt=!p.full&&!i.author&&!i.isbn&&(i.summary||(i.cover&&!isPh(i.cover))),rs=p.full||dt?RF.filter(([k])=>i[k]||(k==='cover'&&(i.noC||cvU(i)))||(k==='summary'&&i.noR)).filter(([k])=>p.full||(k==='summary'&&i.summary)||(k==='cover'&&i.cover&&!isPh(i.cover))):[];
+  h='<div class="cd" id="ask" style="margin:8px 0"><h3 style="margin:0 0 4px">Est-ce bien ce livre ?</h3>'+(p.conflict?'<p class="sm" style="color:var(--wn)">Cet ISBN correspond à un autre titre ou auteur.</p>':'')+(p.full||dt?'<p class="mu sm">Les champs vides seront remplis. Le reste ne change que si vous le cochez.</p>':'')+
    (rs.length?'<div class="sm" style="display:flex;flex-wrap:wrap;gap:4px 14px"><b>Remplacer aussi</b>'+rs.map(([k,l])=>'<label style="display:inline-flex;gap:6px;align-items:center;margin:0"><input type="checkbox" class="rpl" style="width:auto;margin:0" value="'+k+'"'+(i.av===2&&(k==='summary'||(k==='cover'&&!isPh(i.cover)&&!i.noC))?' checked':'')+'><span>'+(k==='cover'&&isPh(i.cover)?'Couverture (votre photo)':l)+'</span></label>').join('')+'</div>':'')+
    p.L.map((b,n)=>'<div class="rw sg" style="cursor:default">'+bkImg(b)+bkTxt(b)+'<button class="btn g" style="width:auto;margin:0;flex:none" onclick="takeBook('+id+','+n+',this)">Oui</button></div>').join('')+
    '<button class="lk" onclick="keepBook('+id+')">Aucun : garder ma fiche</button></div>'}
@@ -1235,7 +1237,7 @@ const fb2=findBook;findBook=async function(i){let r=null,er=null;try{r=await fb2
  return Object.assign({},r,{show:r.conflict?mele(r.show,[]).concat(mele(T.near,[])):mele(T.near,r.show),other:r.other.concat(T.other)})};
 /* proposition choisie : on cherche le reste (couverture, genre, résumé) avec son ISBN avant de remplir */
 async function complB(b){if(b.plus)return;b.plus=1;const v=FI.isbn(b.isbn).v;let x=null;if(v)try{x=await byIsbn(v)}catch(e){}
- if(x&&FI.title(b.title,x.title)>=1)['cover','genre','gAll','desc','key','publisher','author'].forEach(k=>{if(!b[k]&&x[k])b[k]=x[k]});if(!b.cover)b.cover=await FI.couv(b)}
+ if(x&&FI.title(b.title,x.title)>=1)(FI.author(b.author,x.list&&x.list.length?x.list:x.author)===0?[]:['cover','genre','gAll','desc','key','publisher','author']).forEach(k=>{if(!b[k]&&x[k])b[k]=x[k]});if(!b.cover)b.cover=await FI.couv(b)}
 const tb1=takeBook;takeBook=async function(id,n,btn){const p=PR[id],b=p&&p.L[n];if(!b)return;if(b.src==='b'){const C=[...document.querySelectorAll('#ask button')];C.forEach(x=>x.disabled=true);if(btn)btn.textContent='…';await Promise.race([complB(b),new Promise(r=>setTimeout(r,12000))]);if(PR[id]!==p||!$('ask')||+$('md').dataset.cur!==id)return;C.forEach(x=>x.disabled=false)}return tb1(id,n,btn)};
 /* couvertures des propositions, une par une, sans toucher aux cases déjà cochées */
 async function couvs(id){const p=PR[id];if(!p||p.cv)return;p.cv=1;for(const b of p.L.slice(0,6)){if(PR[id]!==p||!$('ask')||+$('md').dataset.cur!==id){p.cv=0;return}if(b.cover||b.src!=='b'||b.vu)continue;b.vu=1;const u=await FI.couv(b);if(!u)continue;b.cover=b.cover||u;
@@ -1252,7 +1254,9 @@ const oiA=openItem;openItem=function(id){oiA(id);const i=S.it.find(x=>x.id===id)
  const lien=document.createElement('button');lien.className=k?'btn g':'lk';lien.id='aut';lien.style.marginRight='12px';lien.textContent=k?'Aucun n’est le bon':'Chercher autrement';lien.onclick=()=>autre(id);
  if(k){const g=[...k.querySelectorAll('button')].pop();g.before(lien);g.textContent='Garder ma fiche';const p=PR[id];
   /* fiche d'un autre livre : ce qui va être remplacé est coché d'avance, sauf votre photo */
-  if(p&&p.autre)k.querySelectorAll('.rpl').forEach(c=>{c.checked=!(c.value==='cover'&&(isPh(i.cover)||i.noC))&&!(c.value==='summary'&&i.noR)});couvs(id)}
+  if(p&&p.autre)k.querySelectorAll('.rpl').forEach(c=>{c.checked=!(c.value==='cover'&&(isPh(i.cover)||i.noC))&&!(c.value==='summary'&&i.noR)});
+  else if(p&&!i.author&&!i.isbn){let n=0;k.querySelectorAll('.rpl').forEach(c=>{if((c.value==='cover'&&i.cover&&!isPh(i.cover))||(c.value==='summary'&&i.summary)){c.checked=true;n++}});
+   if(n){const t=k.querySelector('.mu.sm');if(t)t.textContent='La couverture ou le résumé actuels viennent peut-être d’un autre livre. Ce qui est coché sera remplacé, ou retiré si rien n’est trouvé.'}}couvs(id)}
  else{const v=[...md.querySelectorAll('button')].find(b=>/^(verify|retryEnr)\(/.test(b.getAttribute('onclick')||''));if(v)v.after(' ',lien)}};
 `Aucun n’est le bon|None of these|Ninguno es correcto|Keines davon
 Chercher autrement|Search another way|Buscar de otra forma|Anders suchen
@@ -1260,6 +1264,86 @@ Auteur (si vous le connaissez)|Author (if you know it)|Autor (si lo conoces)|Aut
 ISBN (au dos du livre, sous le code-barres)|ISBN (on the back, by the barcode)|ISBN (en la contraportada, junto al código)|ISBN (hinten, beim Strichcode)
 ISBN incorrect : vérifiez les chiffres au dos du livre.|Incorrect ISBN: check the digits on the back of the book.|ISBN incorrecto: comprueba las cifras de la contraportada.|Falsche ISBN: Bitte Ziffern auf der Rückseite prüfen.
 Chercher|Search|Buscar|Suchen`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+/* ----- fiche d'un autre livre, couvertures et résumés à changer ----- */
+function autreLivre(i,b){return(!i.author&&!i.isbn)||!!(i.author&&b.author&&FI.author(i.author,b.list&&b.list.length?b.list:b.author)===0)}
+function rendFiche(id,av){BF.sync(S);const j=S.it.find(x=>x.id===id);if(!j)return;['cover','summary','author','publisher','genre','isbn','noC','noR','av'].forEach(k=>{if(av[k]===undefined)delete j[k];else j[k]=av[k]});ev(id,'edit');save();if($('md').classList.contains('open')&&+$('md').dataset.cur===id)openItem(id);toast('Fiche remise comme avant.')}
+/* la BnF refuse les demandes trop nombreuses : les fiches concernées sont reprises toutes seules après sa pause */
+const ATT={l:()=>{try{const a=JSON.parse(localStorage.getItem('bf3att'));return Array.isArray(a)?a:[]}catch(e){return[]}},s:a=>{try{localStorage.setItem('bf3att',JSON.stringify(a.slice(-200)))}catch(e){}}};let attT=0,attR=0;
+function attend(id){const i=S.it.find(x=>x.id===id),a=ATT.l().filter(x=>x!==id);if(i&&i.kind==='book'&&FI.isbn(i.isbn).ok&&FI.enPause()&&((!i.cover&&!i.noC)||(!i.summary&&!i.noR)))a.push(id);ATT.s(a);if(a.length&&!attT&&!attR)attT=setTimeout(reprise,FI.enPause()+2000)}
+async function reprise(){attT=0;if(attR)return;attR=1;let n=0;try{for(const id of ATT.l()){if(FI.enPause())break;const i=S.it.find(x=>x.id===id);if(!i||ES[id]==='load'){ATT.s(ATT.l().filter(x=>x!==id));continue}const f=()=>{const j=S.it.find(x=>x.id===id)||{};return JSON.stringify([j.cover,j.summary])},b=f();await enrichItem(i,true);if(f()!==b)n++;if(!FI.enPause())ATT.s(ATT.l().filter(x=>x!==id));await new Promise(r=>setTimeout(r,400))}}finally{attR=0}
+ if(ATT.l().length)attT=setTimeout(reprise,FI.enPause()+2000);if(n){toast('Fiches complétées : '+n);if(tab!=='add'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!document.querySelector('#md.open,#dg.open'))go(tab)}}
+setTimeout(()=>{if(ATT.l().length&&!attT)attT=setTimeout(reprise,FI.enPause()+1500)},2500);
+/* ----- la couverture arrive toute seule ----- */
+const AUT={},clef=s=>FI.norm(s).replace(/\b(editions?|ed|le|la|les)\b/g,' ').replace(/\s+/g,' ').trim();
+/* votre édition d'abord ; sinon une autre édition française du même titre et du même auteur, le même éditeur en premier */
+async function couvAuto(i,vif){const v=FI.isbn(i.isbn).v;if(v){const u=await FI.couv({title:i.title,isbn:v},1);if(u||!vif())return u;
+  /* Open Library par numéro : refusé si ce numéro y désigne un autre livre */
+  const o=((await olQ('q='+v,3,'',true))||[]).find(c=>FI.has(c,v)),w='https://covers.openlibrary.org/b/isbn/'+v+'-L.jpg?default=false';if(o&&FI.fits(i,{...o,alt:''})&&await FI.voir(w))return w}
+ if(!FI.norm(i.author)||!vif())return'';const T=await FI.bnfT(i),pub=clef(i.publisher),qui=b=>b.list&&b.list.length?b.list:b.author,niv=b=>FI.title(i.title,b.title)>=2?FI.author(i.author,qui(b)):0;
+ const ol=async()=>(await olQ('title='+encodeURIComponent(qs(i.title))+'&author='+encodeURIComponent(qs(i.author)),10,'fre',true))||[];
+ let C=(T?T.tous:[]).filter(b=>niv(b)>0),L=null;
+ /* nom incomplet (« Hugo ») : un seul auteur doit être possible, sinon on ne choisit pas à la place de la personne */
+ if(FI.norm(i.author).split(' ').filter(w=>w.length>1).length<2){if(!vif())return'';L=await ol()}
+ const X=C.concat((L||[]).filter(b=>niv(b)>0),((PR[i.id]||{}).L||[]).filter(b=>niv(b)>0));if(X.some((a,k)=>X.slice(k+1).some(b=>FI.author(String(a.author||''),qui(b))===0)))return'';
+ const E=C.map((b,k)=>[(pub&&clef(b.publisher)&&(clef(b.publisher).includes(pub)||pub.includes(clef(b.publisher)))?4:0)+(b.couv?2:0)-k/100,b]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).filter(b=>b.couv||FI.isbn(b.isbn).ok).slice(0,5);
+ for(const b of E){if(!vif())return'';const u=await FI.couv(b,1);if(u)return u}
+ if(!vif())return'';if(!L)L=await ol();const o=L.find(b=>b.cover&&b.own&&niv(b)>0);return o?o.cover:''}
+/* titre seul : la fiche n'est remplie sans question que si un seul livre porte exactement ce titre (au moins trois mots importants) */
+async function certain(i){if(FI.norm(i.author)||FI.isbn(i.isbn).ok||i.cover||i.summary||FI.mots(i.title).length<3)return null;const T=await FI.bnfT(i);if(!T)return null;
+ const X=T.tous.filter(b=>Math.max(FI.title(i.title,b.title),FI.title(i.title,[b.title,b.sub].filter(Boolean).join(' : ')))===3);if(!X.length||X.some(b=>!b.author)||X.some(b=>FI.author(X[0].author,b.list)<=0))return null;
+ const p=PR[i.id];if(p&&p.L.some(b=>b.src!=='b'&&FI.title(i.title,b.title)===3&&FI.author(X[0].author,b.list&&b.list.length?b.list:b.author)===0))return null;return{b:X[0],une:T.tous.length===1&&FI.isbn(X[0].isbn).ok}}
+const enA=enrichItem;enrichItem=async function(i,quiet){await enA(i,quiet);const id=i.id,lit=()=>S.it.find(x=>x.id===id);let j=lit();if(!j||j.kind!=='book'||AUT[id])return;AUT[id]=1;let ch=0;
+ try{if(ES[id]==='ask'&&!(PR[id]&&PR[id].full)){const k=bkKey(j),c=await certain(j);BF.sync(S);j=lit();if(!j)return;
+   if(c&&bkKey(j)===k&&ES[id]==='ask'&&!(PR[id]&&PR[id].full)){j.author=c.b.author;if(c.une){if(!j.publisher)j.publisher=c.b.publisher;j.isbn=c.b.isbn}delete j.av;delete PR[id];ES[id]='ok';ev(id,'edit');save();ch=1;refreshModal(id)}}
+  if(!j.cover&&!j.noC&&!['err','load'].includes(ES[id])&&(ES[id]!=='ask'||(FI.norm(j.author)&&!(PR[id]&&(PR[id].conflict||PR[id].full))))){const k=bkKey(j);let stop=0;AUT[id]=2;refreshModal(id);const u=await Promise.race([couvAuto(j,()=>!stop).catch(()=>''),new Promise(r=>setTimeout(()=>r(''),20000))]);stop=1;BF.sync(S);j=lit();if(!j)return;
+   if(u&&!j.cover&&!j.noC&&bkKey(j)===k){j.cover=u;if(ES[id]==='ask'&&!lacks(j)){delete PR[id];if(j.av===1)delete j.av;ES[id]='ok'}save();ch=1}}
+  if(ch&&aNum(j)&&!j.summary&&!j.noR){const d=await descOf(j,!quiet),z=lit();if(d&&z&&!z.summary&&!z.noR&&bkKey(z)===bkKey(j)){z.summary=d;save()}}
+ }finally{delete AUT[id];attend(id);if(lit()){refreshModal(id);if(ch&&!quiet&&tab!=='add'&&!document.querySelector('#md.open,#dg.open'))go(tab)}}};
+const aNum=j=>FI.isbn(j.isbn).ok;
+/* livres déjà rangés sans couverture : cherchés une fois en arrière-plan, puis de nouveau après 30 jours ou si la fiche change */
+const VU={l:()=>{try{const o=JSON.parse(localStorage.getItem('bf3vu'));return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}},s:o=>{try{localStorage.setItem('bf3vu',JSON.stringify(o))}catch(e){}}};
+async function fond(){if(attR)return;const v=VU.l(),n={},L=[];S.it.forEach(i=>{if(i.kind!=='book'||i.cover||i.noC)return;const k=bkKey(i),o=v[i.id];if(o&&o[0]===k&&Date.now()-o[1]<2592e6)n[i.id]=o;else L.push(i.id)});VU.s(n);if(!L.length||FI.enPause())return;attR=1;let c=0;
+ try{for(const id of L){if(FI.enPause()||document.hidden)break;const i=S.it.find(x=>x.id===id);if(!i||i.cover||i.noC||ES[id]==='load'||AUT[id])continue;await enrichItem(i,true);const j=S.it.find(x=>x.id===id);if(!j)continue;if(j.cover)c++;if(!FI.enPause()&&ES[id]!=='err'){const o=VU.l();o[id]=[bkKey(j),Date.now()];VU.s(o)}await new Promise(r=>setTimeout(r,FI.pasB))}}finally{attR=0}
+ if(c){toast('Couvertures trouvées : '+c);if(tab!=='add'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!document.querySelector('#md.open,#dg.open'))go(tab)}}
+setTimeout(()=>fond(),8000);
+const fcP=fixCovers;fixCovers=async function(f){await fcP(f);if(f===true&&FI.enPause())toastA('La BnF est en pause : l’appli réessaiera toute seule dans une dizaine de minutes.','OK',()=>{})};
+/* « Mauvais résumé ? » : retiré, puis remplacé seulement par un résumé sûr */
+async function mauvais(id,btn){let i=S.it.find(x=>x.id===id);if(!i||!i.summary)return;const av=JSON.parse(JSON.stringify(i)),ok=s=>{const x=shortSum(s);return FI.goodSum(x,'fr')&&x!==av.summary?x:''};if(btn){btn.disabled=true;btn.textContent='Recherche…'}
+ const d=(S.lang||'fr')==='fr'?await Promise.race([FI.resume(i,ok,1).catch(()=>''),new Promise(r=>setTimeout(()=>r(''),15000))]):'';BF.sync(S);i=S.it.find(x=>x.id===id);if(!i||i.summary!==av.summary)return;
+ i.summary=d;i.noR=d?'':'1';ev(id,'edit');save();if($('md').classList.contains('open')&&+$('md').dataset.cur===id)openItem(id);toastA(d?'Résumé remplacé.':'Résumé retiré : aucun autre résumé sûr.','Annuler',()=>rendFiche(id,av))}
+/* couvertures du même titre, toutes éditions confondues : vous choisissez */
+let cvA=[];
+function poseC(id,u){BF.sync(S);const i=S.it.find(x=>x.id===id);if(!i)return;const av=JSON.parse(JSON.stringify(i));i.cover=u;i.noC=u?'':'1';ev(id,'edit');save();dgx();openItem(id);toastA(u?'Couverture changée.':'Couverture retirée.','Annuler',()=>rendFiche(id,av))}
+async function couvA(id){const i=S.it.find(x=>x.id===id);if(!i)return;cvA=[];const o=dg('<h3>'+(i.cover?'Changer la couverture':'Chercher une couverture')+'</h3><p class="mu">Toutes les éditions de ce titre. Touchez celle qui ressemble à la vôtre.</p><div class="rowc" id="cva"></div><p class="mu sm" id="cvm">Recherche…</p><label class="btn g" id="cvp">Photographier la couverture<input type="file" accept="image/*" hidden onchange="dgx();photoDe('+id+',this)"></label>'+(i.cover?'<button class="btn g" onclick="poseC('+id+',\'\')">Retirer la couverture</button>':'')+'<button class="btn" style="width:100%" onclick="dgx()">Fermer</button>'),z=$('cva'),vif=()=>z.isConnected&&o.classList.contains('open');
+ const met=(u,b)=>{if(!u||u===i.cover||!vif()||cvA.length>11||cvA.includes(u))return;const n=cvA.push(u)-1;z.insertAdjacentHTML('beforeend','<div class="rc"><img src="'+esc(u)+'" alt="" style="cursor:pointer" onclick="poseC('+id+',cvA['+n+'])" onerror="this.parentNode.remove()"><span class="mu sm">'+esc([b.author||(b.list||[])[0],b.publisher,b.year].filter(Boolean).join(' · '))+'</span></div>')};
+ const bon=b=>FI.title(i.title,b.title)>=2&&(!FI.norm(i.author)||FI.author(i.author,b.list&&b.list.length?b.list:b.author)!==0),A=async()=>{try{if(FI.isbn(i.isbn).ok)met(await FI.couv({title:i.title,isbn:i.isbn}),i);const T=await FI.bnfT(i);for(const b of(T?T.near:[]).filter(b=>FI.norm(i.author)?FI.author(i.author,b.list)!==0:1).slice(0,8)){if(!vif())return;met(await FI.couv(b),b)}}catch(e){}},
+ B=async()=>{try{(await olQ('title='+encodeURIComponent(qs(i.title))+(i.author?'&author='+encodeURIComponent(qs(i.author)):''),10)||[]).filter(b=>b.cover&&bon(b)).forEach(b=>met(b.cover,b))}catch(e){}try{(await gbQ('intitle:"'+qs(i.title)+'"'+(i.author?' inauthor:"'+qs(i.author)+'"':''),10)||[]).filter(b=>b.cover&&bon(b)).forEach(b=>met(b.cover,b))}catch(e){}};
+ await Promise.race([Promise.all([A(),B()]),new Promise(r=>setTimeout(r,30000))]);if(vif())$('cvm').textContent=FI.enPause()?'La BnF est en pause : réessayez dans une dizaine de minutes.':cvA.length?'Recherche terminée.':'Aucune couverture trouvée : prenez le livre en photo.'}
+const oiB=openItem;openItem=function(id){oiB(id);const i=S.it.find(x=>x.id===id),md=$('md'),s3=md&&md.querySelector('.sc3');if(!i||i.kind!=='book'||!s3||ES[id]==='load')return;const l=(t,f,k)=>{const b=document.createElement('button');b.className='lk';b.id=k;b.textContent=t;b.onclick=()=>f(id,b);return b};
+ s3.after(l(i.cover?'Changer la couverture':'Chercher une couverture',couvA,'chc'));
+ if(i.summary){const h=[...md.querySelectorAll('h3')].find(x=>/^(Résumé|Summary|Resumen|Zusammenfassung)$/.test(x.textContent.trim())),p=h&&h.nextElementSibling;if(p)p.after(l('Mauvais résumé ?',mauvais,'mvr'))}
+ if(AUT[id]===2&&!i.cover)s3.insertAdjacentHTML('afterend','<p class="mu sm" id="cvq">Recherche de la couverture…</p>');
+ if(!i.summary&&(S.lang||'fr')==='fr'&&!$('ask')&&!AUT[id]){const a=document.createElement('a');a.className='lk';a.id='lrs';a.href=FI.ou({title:i.title,author:i.author,isbn:i.isbn})[0].u;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Lire le résumé sur Les Libraires ↗';a.style.cssText='display:inline-block;padding:10px 0';const b=$('aut')||$('chc');if(b)b.parentNode.insertBefore(a,b.nextSibling)}
+ if(FI.enPause()&&ATT.l().includes(id))s3.insertAdjacentHTML('afterend','<p class="mu sm" id="bnp">La BnF est en pause : l’appli réessaiera toute seule dans une dizaine de minutes.</p>')};
+`Recherche de la couverture…|Looking for the cover…|Buscando la portada…|Cover wird gesucht…
+La BnF est en pause : l’appli réessaiera toute seule dans une dizaine de minutes.|The BnF is paused: the app will try again by itself in about ten minutes.|La BnF está en pausa: la app volverá a intentarlo sola en unos diez minutos.|Die BnF macht Pause: Die App versucht es in etwa zehn Minuten von selbst erneut.
+La BnF est en pause : réessayez dans une dizaine de minutes.|The BnF is paused: try again in about ten minutes.|La BnF está en pausa: inténtalo de nuevo en unos diez minutos.|Die BnF macht Pause: Bitte in etwa zehn Minuten erneut versuchen.
+La couverture ou le résumé actuels viennent peut-être d’un autre livre. Ce qui est coché sera remplacé, ou retiré si rien n’est trouvé.|The current cover or summary may belong to another book. Ticked items will be replaced, or removed if nothing is found.|La portada o el resumen actuales pueden ser de otro libro. Lo marcado se reemplazará, o se quitará si no se encuentra nada.|Cover oder Zusammenfassung gehören vielleicht zu einem anderen Buch. Angekreuztes wird ersetzt oder entfernt, wenn nichts gefunden wird.
+Fiche mise à jour. Couverture et résumé d’un autre livre retirés.|Record updated. Another book's cover and summary removed.|Ficha actualizada. Portada y resumen de otro libro retirados.|Eintrag aktualisiert. Cover und Zusammenfassung eines anderen Buches entfernt.
+Fiche mise à jour. Couverture d’un autre livre retirée.|Record updated. Another book's cover removed.|Ficha actualizada. Portada de otro libro retirada.|Eintrag aktualisiert. Cover eines anderen Buches entfernt.
+Fiche mise à jour. Résumé d’un autre livre retiré.|Record updated. Another book's summary removed.|Ficha actualizada. Resumen de otro libro retirado.|Eintrag aktualisiert. Zusammenfassung eines anderen Buches entfernt.
+Fiche remise comme avant.|Record restored.|Ficha restaurada.|Eintrag wiederhergestellt.
+Mauvais résumé ?|Wrong summary?|¿Resumen incorrecto?|Falsche Zusammenfassung?
+Résumé remplacé.|Summary replaced.|Resumen reemplazado.|Zusammenfassung ersetzt.
+Résumé retiré : aucun autre résumé sûr.|Summary removed: no other reliable one.|Resumen retirado: no hay otro fiable.|Zusammenfassung entfernt: keine andere verlässliche.
+Changer la couverture|Change the cover|Cambiar la portada|Cover ändern
+Chercher une couverture|Find a cover|Buscar una portada|Cover suchen
+Toutes les éditions de ce titre. Touchez celle qui ressemble à la vôtre.|All editions of this title. Tap the one that looks like yours.|Todas las ediciones de este título. Toca la que se parezca a la tuya.|Alle Ausgaben dieses Titels. Tippen Sie auf die, die Ihrer gleicht.
+Recherche terminée.|Search complete.|Búsqueda terminada.|Suche beendet.
+Aucune couverture trouvée : prenez le livre en photo.|No cover found: take a photo of the book.|No se encontró portada: fotografía el libro.|Kein Cover gefunden: Fotografieren Sie das Buch.
+Couverture changée.|Cover changed.|Portada cambiada.|Cover geändert.
+Couverture retirée.|Cover removed.|Portada retirada.|Cover entfernt.
+Retirer la couverture|Remove the cover|Quitar la portada|Cover entfernen`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
 const dg1=diagApi;diagApi=async function(){await dg1();const o=$('dgn');if(!o)return;FI.reprend();await Promise.all([FI.bnf('9782070360024'),FI.inv('9782070360024')]);
  if(o.isConnected)o.insertAdjacentHTML('beforeend',[['BnF',FI.SEC.b],['Inventaire',FI.SEC.i]].map(([n,r])=>'<p class="sm">'+(r&&r.ok?'✅ ':'⚠️ ')+n+' : '+(r&&r.ok?'OK':r&&typeof r.status==='number'?'HTTP '+r.status:'pas de réponse (connexion ?)')+'</p>').join(''))};
 /* ----- pas de couverture : la photo est proposée dans la fiche ----- */
