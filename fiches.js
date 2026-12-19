@@ -62,5 +62,42 @@ const goodSum=(s,l)=>String(s||"").length>=60&&lang(s)===l;
 /* Open Library accepte une requête par seconde et bloque au-delà : on attend son tour. alive() faux = demande abandonnée. */
 let next=0,first=0;/* low : recherche de couverture, qui laisse passer ce que l’utilisateur vient de demander */
 async function turn(alive,low){if(!low)first++;try{for(;;){if(alive&&!alive())return false;const n=Date.now();if(n>=next&&!(low&&first)){next=n+FI.pas;return true}await new Promise(r=>setTimeout(r,Math.max(next-n,low&&first?60:0)))}}finally{if(!low)first--}}
-window.FI={pas:1100,turn,lang,goodSum,norm,isbn,title,author,level,choose,fits,has,mapOL,OLF,img};
+/* ----- secours par ISBN : BnF (auteur, éditeur) et Inventaire (couverture). Jamais d'erreur : null si rien ou si injoignable.
+   La BnF bloque les demandes trop rapprochées : une toutes les 1,5 s, et 10 minutes de pause au premier refus. ----- */
+const SEC={b:null,i:null},memB=new Map(),memI=new Map();let fileB=Promise.resolve(),pauseB=0,pauseI=0;
+async function va(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});return{ok:r.ok,status:r.status,t:r.ok?await r.text():''}}catch(e){return{ok:false,status:'réseau',t:''}}finally{clearTimeout(t)}}
+const isbn10=v=>{if(!/^978/.test(v))return'';const d=v.slice(3,12),s=(11-[...d].reduce((a,c,k)=>a+c*(10-k),0)%11)%11;return d+(s===10?'X':s)};
+function lisB(x,v){const d=new DOMParser().parseFromString(x,'text/xml');
+ for(const r of d.getElementsByTagNameNS('*','record')){const g=n=>[...r.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/',n)].map(e=>e.textContent.trim()).filter(Boolean);
+  if(!g('identifier').some(s=>isbn(s.replace(/\(.*$/,'')).v===v))continue;
+  const[T,...S]=(g('title')[0]||'').split(' / ')[0].replace(/\s*\[[^\]]*\]/g,'').split(' : ');if(!T.trim())continue;
+  const nom=s=>{const m=s.split(/\s*\(|\.\s/)[0].replace(/\.$/,'').split(', ');return m.length===2?m[1]+' '+m[0]:m[0]},L=[...new Set(g('creator').map(nom).filter(Boolean))];
+  return{title:T.trim(),sub:S.join(' : ').trim(),alt:'',author:L[0]||'',list:L,authors:L.join(', '),publisher:(g('publisher')[0]||'').replace(/\s*\([^)]*\)\s*$/,''),genre:'',gAll:'',isbn:v,isbns:[v],year:((g('date')[0]||'').match(/\d{4}/)||[''])[0],cover:'',own:true,desc:'',lang:g('language')[0]||'',key:'',src:'b',ark:(g('identifier').join(' ').match(/ark:\/12148\/cb\w+/)||[''])[0]}}
+ return null}
+function bnf(v){if(memB.has(v))return Promise.resolve(memB.get(v));
+ const p=fileB.then(async()=>{if(memB.has(v))return memB.get(v);if(Date.now()<pauseB)return null;
+  const t=isbn10(v),q='bib.isbn adj "'+v+'"'+(t?' or bib.isbn adj "'+t+'"':''),r=await va('https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=dublincore&maximumRecords=5&query='+encodeURIComponent(q),7000);
+  SEC.b={ok:r.ok,status:r.status};if(!r.ok){pauseB=Date.now()+6e5;return null}let b=null;try{b=lisB(r.t,v)}catch(e){}memB.set(v,b);return b});
+ fileB=p.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,Date.now()<pauseB?0:FI.pasB)));return p.catch(()=>null)}
+async function inv(v){if(memI.has(v))return memI.get(v);if(Date.now()<pauseI)return null;
+ const r=await va('https://inventaire.io/api/entities?action=by-uris&uris=isbn:'+v,7000);SEC.i={ok:r.ok,status:r.status};if(!r.ok){pauseI=Date.now()+6e5;return null}
+ let b=null;try{const e=Object.values(JSON.parse(r.t).entities||{}).find(e=>((e.claims||{})['wdt:P212']||[]).some(s=>isbn(s).v===v)),m=e&&/^\/img\/entities\/([0-9a-f]{20,})$/.exec((e.image||{}).url||'');
+  if(m)b={title:String((e.claims['wdt:P1476']||[])[0]||(e.labels||{}).fromclaims||''),cover:'https://inventaire.io/img/entities/'+m[1]}}catch(x){}
+ memI.set(v,b);return b}
+/* image de la BnF : même file d'attente ; une erreur veut dire « pas de couverture » */
+const voir=u=>new Promise(r=>{const im=new Image(),t=setTimeout(()=>r(false),6000);im.onload=()=>{clearTimeout(t);r(im.naturalWidth>1)};im.onerror=()=>{clearTimeout(t);r(false)};im.src=u});
+function imgB(a){if(!a)return Promise.resolve('');const u='https://catalogue.bnf.fr/couverture?appName=NE&idArk='+a+'&couverture=1',p=fileB.then(async()=>Date.now()<pauseB?'':await FI.voir(u)?u:'');fileB=p.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,FI.pasB)));return p.catch(()=>'')}
+/* complète b (fiche par ISBN, ou null) sans rien remplacer ; au-delà de 9 s, on rend ce qu'on a */
+function secours(b,v){return Promise.race([secours2(b,v),new Promise(r=>setTimeout(()=>r(b),9000))])}
+async function secours2(b,v){const[n,c]=await Promise.all([!b||!b.author||!b.publisher?bnf(v):null,!b||!b.cover?inv(v):null]);
+ if(!b)b=n?Object.assign({},n):c&&c.title?{title:c.title,sub:'',alt:'',author:'',list:[],authors:'',publisher:'',genre:'',gAll:'',isbn:v,isbns:[v],year:'',cover:'',own:true,desc:'',lang:'',key:'',src:'i'}:null;
+ else if(n&&fits(b,n)){if(!b.author){b.author=n.author;b.authors=n.authors;b.list=n.list}['publisher','year'].forEach(k=>{if(!b[k])b[k]=n[k]})}
+ if(b&&c&&!b.cover&&(!c.title||title(b.title,c.title)>=2))b.cover=c.cover;
+ if(b&&!b.cover){const r=n||await bnf(v);if(r&&fits(b,r))b.cover=await imgB(r.ark)}return b}
+/* ----- où trouver un livre : liens ouverts seulement quand on les touche ----- */
+function ou(o){const z=isbn(o.isbn),e=encodeURIComponent,t=[o.title,o.author].map(s=>String(s||'').trim()).filter(Boolean).join(' '),liv=!o.kind||o.kind==='book';
+ return(liv?[{n:'Les Libraires',k:'lib',u:'https://www.leslibraires.fr/recherche/?q='+e(z.ok?z.v:t)}]:[]).concat({n:'Leboncoin',k:'occ',u:'https://www.leboncoin.fr/recherche?'+(liv?'category=27&':'')+'text='+e(t)},{n:'Vinted',k:'occ',u:'https://www.vinted.fr/catalog?search_text='+e(t)})}
+/* livre pour adultes d'après le catalogue : écarté des propositions, jamais d'une recherche précise ni de vos livres */
+const ADU=/\b(porno\w*|eroti\w*|bdsm|hentai|sadomaso\w*|sex stories)\b/,adulte=b=>!!b&&(b.adu===1||ADU.test(norm([b.title,b.sub,b.authors,b.author,b.genre,b.gAll].join(' '))));
+window.FI={adulte,pasB:1500,SEC,bnf,inv,secours,ou,voir,reprend:()=>{pauseB=pauseI=0;memB.delete('9782070360024');memI.delete('9782070360024')},pas:1100,turn,lang,goodSum,norm,isbn,title,author,level,choose,fits,has,mapOL,OLF,img};
 })();

@@ -59,6 +59,8 @@ err|Recherche indisponible (connexion ?).|Search unavailable (connection?).|Bús
 olnote|Google Books ne répond pas : résultats Open Library.|Google Books is not responding: Open Library results.|Google Books no responde: resultados de Open Library.|Google Books antwortet nicht: Ergebnisse von Open Library.
 found|{n} résultats|{n} results|{n} resultados|{n} Ergebnisse
 unk|Auteur inconnu|Unknown author|Autor desconocido|Autor unbekannt
+near|Trouver près de chez moi|Find near me|Encontrar cerca de mí|In meiner Nähe finden
+nearT|Indiquez votre ville sur le site ouvert. Seul le titre, l'auteur ou le numéro du livre lui est transmis.|Enter your town on the site that opens. Only the book's title, author or number is sent to it.|Indica tu ciudad en el sitio que se abre. Solo se le envía el título, el autor o el número del libro.|Geben Sie Ihren Ort auf der geöffneten Website ein. Nur Titel, Autor oder Nummer des Buches werden übermittelt.
 back|Retour aux résultats|Back to results|Volver a los resultados|Zurück zu den Ergebnissen
 pub|Éditeur|Publisher|Editorial|Verlag
 yr|Année|Year|Año|Jahr
@@ -133,15 +135,17 @@ const cache=new Map();
 async function search(q){if(cache.has(q))return cache.get(q);if(ctl)ctl.abort();ctl=new AbortController();const sig=ctl.signal;let L=[],fb=false;
  const z=FI.isbn(q);
  /* ISBN : seulement l'édition qui porte ce numéro */
- if(z.ok){const r=await Promise.allSettled([olSearch(z.v,sig),gbFetch('isbn:'+z.v,sig)]);if(sig.aborted)throw Object.assign(new Error('abort'),{name:'AbortError'});if(r.every(x=>x.status==='rejected'))throw new Error('catalog');
-  L=merge(...r.map(x=>x.status==='fulfilled'?x.value.filter(b=>FI.has(b,z.v)).map(b=>Object.assign(b,{isbn:z.v})):[]));const out={L:L.slice(0,8),fb:false};cache.set(q,out);return out}
+ if(z.ok){const r=await Promise.allSettled([olSearch(z.v,sig),gbFetch('isbn:'+z.v,sig)]);if(sig.aborted)throw Object.assign(new Error('abort'),{name:'AbortError'});const ko=r.every(x=>x.status==='rejected');
+  L=merge(...r.map(x=>x.status==='fulfilled'?x.value.filter(b=>FI.has(b,z.v)).map(b=>Object.assign(b,{isbn:z.v})):[]));if(!L.length){const b=await FI.secours(null,z.v);if(sig.aborted)throw Object.assign(new Error('abort'),{name:'AbortError'});if(b)L=[{src:b.src,title:b.title,authors:b.list,publisher:b.publisher,year:b.year,isbn:z.v,isbns:[z.v],genre:'',pages:0,desc:'',cover:b.cover}];else if(ko)throw new Error('catalog')}
+  const out={L:L.slice(0,8),fb:false};cache.set(q,out);return out}
  const r=await Promise.allSettled([gbFetch('intitle:"'+q+'"',sig),gbFetch('inauthor:"'+q+'"',sig)]);if(sig.aborted)throw Object.assign(new Error('abort'),{name:'AbortError'});
  L=merge(...r.map(x=>x.status==='fulfilled'?x.value:[]));
  if(!L.length){L=await olSearch(q,sig);fb=r.every(x=>x.status==='rejected')}
  const out={L:L.slice(0,8),fb};cache.set(q,out);return out}
 const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalWidth>1?u:'');im.onerror=()=>r('');im.src=u});
 async function fillCover(x){const q0=$('q').value;if(x.isbn){const u=await probe('https://covers.openlibrary.org/b/isbn/'+x.isbn+'-M.jpg?default=false');if(u)return u}
- try{if(!await FI.turn(()=>(res.includes(x)&&$('q').value===q0)||cur===x,true))return'';const r=await fetch('https://openlibrary.org/search.json?limit=3&fields=title,author_name,cover_i&title='+encodeURIComponent(x.title)+(x.authors[0]?'&author='+encodeURIComponent(x.authors[0]):''));const d=await r.json(),b=(d.docs||[]).find(z=>z.cover_i&&x.authors[0]&&FI.level({title:x.title,author:x.authors[0]},{title:z.title,list:z.author_name||[]})==='sure');if(b)return'https://covers.openlibrary.org/b/id/'+b.cover_i+'-M.jpg'}catch(e){}return''}
+ try{if(!await FI.turn(()=>(res.includes(x)&&$('q').value===q0)||cur===x,true))return'';const r=await fetch('https://openlibrary.org/search.json?limit=3&fields=title,author_name,cover_i&title='+encodeURIComponent(x.title)+(x.authors[0]?'&author='+encodeURIComponent(x.authors[0]):''));const d=await r.json(),b=(d.docs||[]).find(z=>z.cover_i&&x.authors[0]&&FI.level({title:x.title,author:x.authors[0]},{title:z.title,list:z.author_name||[]})==='sure');if(b)return'https://covers.openlibrary.org/b/id/'+b.cover_i+'-M.jpg'}catch(e){}
+ if(cur===x&&FI.isbn(x.isbn).ok){return(await FI.secours({title:x.title,list:x.authors,author:x.authors[0]||'',publisher:x.publisher||'',year:x.year,cover:''},FI.isbn(x.isbn).v)).cover||''}return''}
 /* ----- liste de suggestions ----- */
 const ini=s=>String(s||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const cvHtml=(x,n)=>x.cover?'<img class="cvr" id="c'+n+'" data-n="'+n+'" src="'+esc(x.cover)+'" alt="" loading="lazy" onerror="cvErr(this)">':'<span class="cvr" id="c'+n+'">'+esc(ini(x.title))+'</span>';
@@ -163,7 +167,7 @@ function pick(n){cur=res[n];if(!cur)return;ensure();hideList();$('q').blur();con
  $('fi').innerHTML='<button class="lk" onclick="back()">← '+esc(t('back'))+'</button><div class="fh">'+(x.cover?'<img class="cvr" id="big" src="'+esc(x.cover)+'" alt="" onerror="this.replaceWith(phEl(cur,\'x\'))">':'<span class="cvr" id="big">'+esc(ini(x.title))+'</span>')+'<div style="min-width:0"><h2>'+esc(x.title)+'</h2><p class="mu" style="margin:4px 0">'+esc(x.authors.join(', ')||t('unk'))+'</p><dl>'+
  [[t('pub'),x.publisher],[t('yr'),x.year],[t('isbn'),x.isbn],[t('gen'),g],[' ',x.pages?t('pg',{n:x.pages}):'']].filter(r=>r[1]).map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl></div></div>'+
  (x.desc?'<p class="desc">'+esc(x.desc.length>380?x.desc.slice(0,380)+'…':x.desc)+'</p>':'')+(dup?'<p class="err">'+esc(t('dup'))+'</p>':'')+
- '<div class="loc"><h3>'+esc(t('locT'))+'</h3><div id="loc"></div></div><div class="row"><button class="btn" id="sv" onclick="ranger()">'+esc(t('save'))+'</button><button class="btn g" onclick="wish()">'+esc(t('wish'))+'</button></div><p id="msg" class="mu sm" role="status"></p>';
+ '<div class="loc"><h3>'+esc(t('locT'))+'</h3><div id="loc"></div></div><div class="row"><button class="btn" id="sv" onclick="ranger()">'+esc(t('save'))+'</button><button class="btn g" onclick="wish()">'+esc(t('wish'))+'</button><button class="btn g" onclick="proche()">'+esc(t('near'))+'</button></div><div id="ou" class="row"></div><p id="msg" class="mu sm" role="status"></p>';
  $('fi').hidden=false;initLoc();drawLoc();if(!x.cover)fillCover(x).then(u=>{if(u&&cur===x){x.cover=u;const b=$('big');if(b){const im=document.createElement('img');im.className='cvr';im.id='big';im.alt='';im.src=u;b.replaceWith(im)}}})}
 function back(){$('fi').hidden=true;cur=null;$('q').focus();if(res.length)renderList(false)}
 function initLoc(){let best=null;okR='';for(const ok of [free,hard]){if(best)break;for(const f of S.fu){const sh=shelvesOf(f.id).find(s=>ok(s)>0);if(sh){best={f,sh};break}}}
@@ -190,6 +194,7 @@ function ranger(){const s=shelfById(loc.sh),f=S.fu.find(x=>x.id===loc.f),x=cur;i
  mut(c=>{const it={id:uid(),kind:'book',title:x.title,author:x.authors[0]||'',publisher:x.publisher,collection:'',genre:gmap(x.genre),isbn:x.isbn,cover:x.cover,rating:0,status:'in',shelf:loc.sh,slot:loc.slot,who:'',since:'',nv:1};c.it.unshift(it);c.ev.push({id:uid(),item:it.id,k:'add',who:'',pl:plFr,d:new Date().toISOString()})});
  $('fi').innerHTML='<div class="ok">✓ '+esc(t('saved'))+' '+esc(pl)+'</div><p class="row"><a class="btn" href="app.html">'+esc(t('openApp'))+'</a><button class="btn g" onclick="scanner(1)">'+esc(t('scan2'))+'</button><button class="btn g" onclick="again()">'+esc(t('again'))+'</button></p>'}
 function wish(){const x=cur;if(!x)return;mut(c=>{if(!c.wi.some(w=>norm(w.title)===norm(x.title)))c.wi.unshift({id:uid(),title:x.title,author:x.authors[0]||'',kind:'book',cover:x.cover,isbn:x.isbn})});$('msg').textContent=t('wishOk')}
+function proche(){const x=cur;if(!x)return;$('ou').innerHTML='<p class="mu sm" style="width:100%;margin:10px 0 0">'+esc(t('nearT'))+'</p>'+FI.ou({title:x.title,author:x.authors[0],isbn:x.isbn}).map(o=>'<a class="btn g" href="'+esc(o.u)+'" target="_blank" rel="noopener noreferrer">'+o.n+'</a>').join('')}
 function again(){$('fi').hidden=true;cur=null;res=[];$('q').value='';hideList();setSt('');$('q').focus()}
 /* ----- code-barres : lu sur l'appareil (scan.js), puis même recherche que l'ISBN tapé ----- */
 let lu='';function scanner(suite){SCAN.ouvrir({lang,sauf:suite===1?lu:'',ok:async c=>{lu=c;clearTimeout(timer);again();$('q').blur();$('q').value=c;await run(c);if($('q').value!==c||cur)return;

@@ -19,6 +19,9 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 - Menu à 4 onglets avec bouton « + » central, thème sombre automatique
 - Appli installable sur l'iPhone, consultable hors connexion
 - Étiquettes QR sur les meubles
+- Catalogues de secours par ISBN : BnF et Inventaire ; photo de couverture proposée dans la fiche
+- « Trouver près de chez moi » : Les Libraires, Leboncoin, Vinted
+- Suggestions : livres pour adultes écartés quand le catalogue les signale
 - Corbeille : récupérer un objet supprimé pendant 30 jours
 - Traduction de l'aide et des textes légaux ; tarifs, parrainage et boutons non fonctionnels masqués
 

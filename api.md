@@ -14,6 +14,16 @@ Les fiches viennent de deux sources gratuites, **interrogées en parallèle** pu
 - Résumé : `GET https://openlibrary.org/works/OL…W.json` (champ `description`, quand il existe).
 - Couvertures : `https://covers.openlibrary.org/b/id/{cover_i}-L.jpg` ou `…/b/isbn/{isbn}-M.jpg?default=false`.
 
+## Secours par ISBN (`FI.secours`, `fiches.js`)
+Seulement si la fiche trouvée par ISBN est absente ou incomplète, et sans jamais remplacer un champ rempli.
+- **BnF** : `GET https://catalogue.bnf.fr/api/SRU?…&recordSchema=dublincore&query=bib.isbn adj "…"`. Donne titre, auteur, éditeur, année (Licence Ouverte). Couverture, en dernier recours : `https://catalogue.bnf.fr/couverture?appName=NE&idArk=ark:/12148/cb…&couverture=1` (erreur 500 = pas d'image). **Bloque vite** : une demande toutes les 1,5 s, 10 minutes de pause au premier refus.
+  La BnF tranche aussi quand un ISBN a servi à deux livres et que l'autre catalogue donne le mauvais.
+- **Inventaire** : `GET https://inventaire.io/api/entities?action=by-uris&uris=isbn:…`. Donne la couverture.
+- Apple Books non retenu : ses images sont réservées à la promotion de sa boutique.
+
+## Trouver un livre (`FI.ou`)
+Simples liens, ouverts au toucher : Les Libraires (ISBN exact), Leboncoin, Vinted. Aucun appel automatique.
+
 ## Comportement de l'appli
 1. Titre saisi → les deux sources sont interrogées ; Google en pause 60 s après un 429.
 2. La meilleure fiche est choisie : titre le plus proche, auteur, présence d'une couverture, langue de l'interface.
