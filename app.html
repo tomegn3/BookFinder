@@ -773,7 +773,7 @@ act=function(id,k){const i=S.it.find(x=>x.id===id);
  else{askd({lent:'À qui le prêtez-vous ?',given:'À qui le donnez-vous ?',sold:"À qui l'avez-vous vendu ?"}[k],[{id:'w',l:'Nom (facultatif)'}],v=>{const d=k==='lent'?dueRd(''):'';if(d===null)return false;fin(v.w,d)});if(k==='lent')$('d_w').insertAdjacentHTML('afterend',dueUI(''))}};
 imp=function(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{const text=e.target.result,d=BF.check(text);if(!d)return toast(BF.t(8,S));
  const q=BF.quota(d),over=q.n>q.max?'</p><p class="mu" id="d_over">⚠️ '+BF.t(26,S).replace('{a}',q.n).replace('{b}',q.max):'';
- sured(BF.t(21,S),BF.t(9,S).replace('{a}',S.it.length).replace('{b}',d.it.length)+over,()=>{if(BF.replace(text)){Object.assign(S,d);location.reload()}},'Remplacer')};r.readAsText(f);inp.value=''};
+ sured(BF.t(21,S),BF.t(9,S).replace('{a}',S.it.length).replace('{b}',d.it.length)+over,async()=>{if(await BF.replace(text)){Object.assign(S,d);location.reload()}},'Remplacer')};r.readAsText(f);inp.value=''};
 function askUndo(){sured(BF.t(10,S),BF.t(11,S),()=>BF.undo(),BF.t(13,S))}
 let dupOk=0;const si1=saveItem;
 saveItem=function(){const t=($('f_t')||{value:''}).value.trim();
@@ -1114,7 +1114,7 @@ async function syIn(){const m=$('sy_e').value.trim(),p=$('sy_m').value,r=$('sy_r
  b.disabled=true;r.textContent='';try{await BFS.connecte(m,p);if(document.activeElement)document.activeElement.blur();$('sy_m').value='';BFS.lance()}catch(x){r.textContent=syE[x.c]||syE.panne}finally{b.disabled=false}}
 async function syOubli(){const m=$('sy_e').value.trim(),r=$('sy_r');if(!m){r.textContent='Tapez d\'abord votre adresse e-mail.';return}try{await BFS.oubli(m);r.textContent='Si ce compte existe, un e-mail vient d\'être envoyé.'}catch(x){r.textContent=syE[x.c]||syE.panne}}
 const syOut=()=>sured('Se déconnecter ?','Vos livres restent sur cet appareil et sur votre compte.',()=>{BFS.sortir();syDraw()},'Se déconnecter');
-const syAvant=()=>sured('Revenir à cette copie ?','Cet appareil sera déconnecté et reprendra ses livres d\'avant. Votre compte ne change pas.',()=>{if(!BFS.avant())toast(BF.t(14,S))},'Revenir');
+const syAvant=()=>sured('Revenir à cette copie ?','Cet appareil sera déconnecté et reprendra ses livres d\'avant. Votre compte ne change pas.',async()=>{if(!await BFS.avant())toast(BF.t(14,S))},'Revenir');
 function syAsk(){const c=BFS.etat().choix;if(!c)return;const P=a=>a.map(x=>'<p class="mu" style="margin:4px 0">'+x+'</p>').join(''),q={
  envoyer:['Envoyer vos livres sur votre compte ?',['Objets sur cet appareil : '+c.n,'Votre compte est vide.'],'Envoyer'],
  prendre:['Afficher ici les livres de votre compte ?',['Objets sur votre compte : '+c.r,'Cet appareil n\'en a aucun.'],'Afficher'],

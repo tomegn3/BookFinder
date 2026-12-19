@@ -41,3 +41,9 @@ Styles complets (`STY` : edito, mini, premium, contemp) : `S.theme` porte leur n
 - Les liens portent un numéro (`site.css?v=17`) : l'augmenter dans les trois pages dès que `site.css` ou `site.js` change.
 - `offres.json` : seul endroit où changer les prix et le contenu des offres. Aucun paiement n'est branché. Le champ `places` est un texte affiché : la limite réelle de l'application est dans `storage.js`.
 - Le style essayé sur le site est gardé le temps de la visite (`sessionStorage`, `bf-site-style`), jamais dans la bibliothèque. Seule la langue y est écrite.
+
+## Grandes bibliothèques (chantier 18)
+- La bibliothèque reste dans `localStorage['bf3']`, même JSON. Les caractères hors latin-1 sont écrits `\uXXXX` (`BF.court`) : Safari compte deux octets par caractère dès qu'il y en a un seul.
+- Copies de sécurité de plus de 400 000 caractères : IndexedDB `bookfinder`, magasin `copies` (`BF.grand`). Clés `avant-import`, `avant-synchro`, `commun-…` (dernier état synchronisé, désigné par `bi` dans `bf3_synchro`). Repères dans `localStorage` : `bf3_avant_import_grand`, `bf3_avant_synchro_grand`. En dessous, tout reste comme avant.
+- Synchronisation : jusqu'à 1 Mo, un seul document (format 1, inchangé). Au-delà, format 2 : le document devient un sommaire et les fiches vont dans `photos/lot-{empreinte}`, sous les mêmes règles d'accès. Sommaire, nouveaux lots et suppressions partent dans une seule écriture.
+- Une version antérieure à la 18 refuse le format 2 avec un message et n'écrit rien.

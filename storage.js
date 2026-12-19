@@ -8,6 +8,19 @@ de:['Speichern nicht möglich: Speicher voll. Exportieren Sie den angezeigten St
 let base=null,blocked=false,bad=null;
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const set=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+/* Safari compte deux octets par caractère dès qu'un seul sort du latin-1 (’ › œ €). Ces caractères sont donc écrits \uXXXX :
+   même JSON, relu par toutes les versions, deux fois moins de place. Pas pour les textes surtout non latins, où ce serait plus long.
+   Safari regarde la forme interne du texte, pas son contenu : atob(btoa()) rend exactement le même texte, mais en un octet par caractère. */
+const court=s=>{const m=s.match(/[\u0100-\uffff]/g);if(m){if(m.length*5>=s.length)return s;s=s.replace(/[\u0100-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))}
+ if(s.length>100000)try{const r=atob(btoa(s));if(r.length===s.length)return r}catch(e){}return s};
+/* Grande mémoire de l'appareil (IndexedDB), réservée aux copies de sécurité volumineuses. La bibliothèque elle-même reste dans bf3. */
+const GROS=400000,PREVI='bf3_avant_import_grand';
+const dep=(mode,f)=>new Promise((ok,non)=>{let q;try{q=indexedDB.open('bookfinder',1)}catch(e){return non(e)}const tm=setTimeout(()=>non(new Error('lent')),8000);
+ q.onupgradeneeded=()=>q.result.createObjectStore('copies');q.onerror=()=>{clearTimeout(tm);non(q.error)};
+ q.onsuccess=()=>{const b=q.result;b.onversionchange=()=>b.close();let r;try{const x=b.transaction('copies',mode);r=f(x.objectStore('copies'));
+  x.oncomplete=()=>{clearTimeout(tm);b.close();ok(r&&r.result)};x.onabort=x.onerror=()=>{clearTimeout(tm);b.close();non(x.error)}}catch(e){clearTimeout(tm);b.close();non(e)}}});
+const grand={lit:k=>dep('readonly',o=>o.get(k)),met:(k,v)=>dep('readwrite',o=>o.put(v,k)),ote:k=>dep('readwrite',o=>o.delete(k)),cles:()=>dep('readonly',o=>o.getAllKeys())};
+const del=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 const parse=r=>{if(r===null)return{};try{const d=JSON.parse(r);return obj(d)&&['fu','sh','it','ev','wi','favs'].every(k=>d[k]==null||Array.isArray(d[k]))?d:null}catch(e){return null}};
 let cur={};
@@ -41,7 +54,8 @@ function value(o,m,th){
 function merge(o,m,th){const r={};new Set([...Object.keys(m),...Object.keys(th)]).forEach(k=>{const v=value(o[k],m[k],th[k]);if(v!==undefined)r[k]=v});return r}
 /* un livre supprimé d’un côté mais modifié de l’autre (fiche, favori ou historique) est conservé, avec historique et favori */
 function merge3(o,m,th){const r=merge(o,m,th);if(!byId(r.it))return r;const list=(d,k)=>Array.isArray(d[k])?d[k]:[];let kept=0;
- list(o,'it').forEach(x=>{const id=x.id,inM=list(m,'it').find(y=>y.id===id),inT=list(th,'it').find(y=>y.id===id);if(!!inM===!!inT)return;
+ const IM=new Map(list(m,'it').map(y=>[y.id,y])),IT=new Map(list(th,'it').map(y=>[y.id,y]));
+ list(o,'it').forEach(x=>{const id=x.id,inM=IM.get(id),inT=IT.get(id);if(!!inM===!!inT)return;
   const K=inM?m:th,item=inM||inT,evs=d=>list(d,'ev').filter(e=>e.item===id),fav=d=>list(d,'favs').includes(id);
   if(same(item,x)&&fav(K)===fav(o)&&same(evs(K),evs(o)))return;kept++;
   if(!r.it.some(y=>y.id===id))r.it.push(item);
@@ -54,10 +68,10 @@ function restore(S,raw){const d=parse(raw);if(!d)return;if(raw!==null)Object.key
 /* données illisibles : rien n’est écrit, et la mémoire revient au dernier état enregistré connu */
 function save(S){if(blocked){if(base!==null)restore(S,base);warn();return false}const raw=get(K);
  if(raw!==base){const th=parse(raw);if(!th){if(base!==null)restore(S,base);corrupt(raw);return false}apply(S,merge3(parse(base)||{},S,th))}
- const s=JSON.stringify(S);cur=S;if(!set(K,s)){if(raw!==null){base=raw;restore(S,raw)}banner(t(14),[[t(6),()=>exportNow(S)],[t(22),()=>{}]]);return false}base=s;return true}
+ const s=court(JSON.stringify(S));cur=S;if(!set(K,s)){if(raw!==null){base=raw;restore(S,raw)}banner(t(14),[[t(6),()=>exportNow(S)],[t(22),()=>{}]]);return false}base=s;return true}
 function sync(S){const raw=get(K);if(blocked||raw===base)return false;const th=parse(raw);if(!th){corrupt(raw);return false}apply(S,merge3(parse(base)||{},S,th));base=raw;cur=S;return true}
 function exportNow(S){const d=new Date().toISOString();download(JSON.stringify(S),'ma-bibliotheque-'+d.slice(0,10)+'-'+(S.it||[]).length+'.json');set(LAST,d)}
-function status(S){cur=S;const d=get(LAST);return '<p class="mu">'+t(3)+' : '+(d?new Date(d).toLocaleDateString(S.lang||'fr'):t(4))+'</p>'+(get(PREV)!==null?'<button class="btn g" onclick="askUndo()">'+t(10)+'</button>':'')}
+function status(S){cur=S;const d=get(LAST);return '<p class="mu">'+t(3)+' : '+(d?new Date(d).toLocaleDateString(S.lang||'fr'):t(4))+'</p>'+(get(PREV)!==null||get(PREVI)!==null?'<button class="btn g" onclick="askUndo()">'+t(10)+'</button>':'')}
 function remind(S){cur=S;const d=get(LAST);if(!blocked&&(S.it||[]).length&&(!d||Date.now()-Date.parse(d)>14*864e5))banner(t(5),[[t(6),()=>exportNow(S)],[t(7),()=>{}]])}
 const num=Number.isFinite,str=v=>v===undefined||v===null||typeof v==='string';
 const list=(a,ok)=>Array.isArray(a)&&a.every(x=>obj(x)&&num(x.id)&&ok(x))&&new Set(a.map(x=>x.id)).size===a.length;
@@ -67,12 +81,23 @@ function check(text){const d=parse(String(text));if(!d||!Array.isArray(d.it)||!A
   list(d.it,i=>typeof i.title==='string'&&['author','publisher','collection','genre','isbn','cover','status','kind','who','since'].every(k=>str(i[k]))&&(!i.shelf||num(i.shelf))&&(i.slot===undefined||num(i.slot)))&&
   (d.ev||[]).every(obj)&&(d.wi||[]).every(obj)&&(d.favs||[]).every(num)&&(d.user===undefined||d.user===null||obj(d.user))&&(d.lang===undefined||!!T[d.lang]);
  return ok?d:null}
-function replace(text){const d=check(text);if(!d)return false;const old=get(K),next=JSON.stringify(d);if(old!==null&&!set(PREV,old)){alert(t(12));return false}if(!set(K,next)){alert(t(14));return false}blocked=false;base=next;return true}
-function undo(){const p=get(PREV);if(p===null)return false;if(!set(K,p)){alert(t(14));return false}base=p;try{localStorage.removeItem(PREV)}catch(e){}location.reload();return true}
+function replace(text){const d=check(text);if(!d)return false;const old=get(K),next=court(JSON.stringify(d));
+ if(old!==null&&(old.length>GROS||!set(PREV,old)))return grandRemplace(next);
+ if(!set(K,next)){alert(t(14));return false}if(get(PREVI)!==null){del(PREVI);grand.ote('avant-import').catch(()=>{})}blocked=false;base=next;return true}
+/* la copie d'avant est d'abord écrite et relue dans la grande mémoire ; sans elle, rien n'est remplacé */
+async function grandRemplace(next){for(let k=0;k<5;k++){const old=get(K);
+  try{if(old!==null){await grand.met('avant-import',old);if(await grand.lit('avant-import')!==old)throw 0}}catch(e){alert(t(12));return false}
+  if(get(K)!==old)continue;
+  const p=get(PREV);del(PREV);if(old!==null&&!set(PREVI,new Date().toISOString())){if(p!==null)set(PREV,p);alert(t(12));return false}
+  if(!set(K,next)){if(p!==null){del(PREVI);set(PREV,p)}alert(t(14));return false}blocked=false;base=next;return true}
+ alert(t(12));return false}
+async function grandAnnule(){let p=null;try{p=await grand.lit('avant-import')}catch(e){}if(typeof p!=='string'||!parse(p)||!set(K,p)){alert(t(14));return false}
+ base=p;del(PREVI);await grand.ote('avant-import').catch(()=>{});location.reload();return true}
+function undo(){const p=get(PREV);if(p===null)return get(PREVI)===null?false:grandAnnule();if(!set(K,p)){alert(t(14));return false}base=p;try{localStorage.removeItem(PREV)}catch(e){}location.reload();return true}
 /* connecté à la synchronisation (comptes créés par le propriétaire) : pas de limite */
 const relie=()=>{try{return!!JSON.parse(get('bf3_synchro')).rt}catch(e){return false}};
 /* forfait : seuls les objets possédés occupent un emplacement (ni donnés, ni vendus) */
 const MAX={free:30,dec:250,conf:500,prem:9999},gone=i=>i.status==='given'||i.status==='sold';
 function quota(S){const n=(S.it||[]).filter(i=>!gone(i)).length,max=Math.max(relie()?MAX.prem:0,(MAX[S.plan]||MAX.free)+(+S.bonus||0));return{n,max,full:n>=max}}
-window.BF={quota,gone,unreadable:()=>blocked&&base===null,stored:()=>get(K)!==null,load,save,sync,exportNow,status,remind,check,replace,undo,t:(i,S)=>{if(S)cur=S;return t(i)},go:S=>{cur=S;return t(13)}};
+window.BF={court,grand,GROS,quota,gone,unreadable:()=>blocked&&base===null,stored:()=>get(K)!==null,load,save,sync,exportNow,status,remind,check,replace,undo,t:(i,S)=>{if(S)cur=S;return t(i)},go:S=>{cur=S;return t(13)}};
 })();

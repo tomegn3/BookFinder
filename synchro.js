@@ -1,12 +1,23 @@
 /* Synchronisation facultative entre appareils (Firebase, appels directs, sans bibliothèque externe).
    Sans réglage (CFG vide) ou sans connexion, ce fichier ne fait rien : Bookfinder reste comme avant.
-   Compte : biblio/{uid} = toute la bibliothèque en un document ; biblio/{uid}/photos/{id} = photos prises par l’utilisateur. */
+   Compte : biblio/{uid} = toute la bibliothèque en un document ; biblio/{uid}/photos/{id} = photos prises par l’utilisateur.
+   Au-delà de 1 Mo, le document devient un sommaire {f:2,b,lots,favs} et les fiches vont dans photos/lot-{empreinte} (mêmes droits d’accès, donc mêmes règles).
+   Sommaire, lots nouveaux et lots périmés sont écrits en une seule opération : tout passe ou rien ne passe. */
 (function(){
 const CFG=Object.assign({key:'',project:'',auth:'https://identitytoolkit.googleapis.com/v1',tok:'https://securetoken.googleapis.com/v1',fs:'https://firestore.googleapis.com/v1'},{key:'AIzaSyD-S3rX6bV8V13TFS_JLgtv1fxTLxlLYOg',project:'bookfinder-synchro'});
-const K='bf3',ST='bf3_synchro',AV='bf3_avant_synchro',PARTS=['fu','sh','it','ev','wi'],FMT=1,MAXO=1000000;
+const K='bf3',ST='bf3_synchro',AV='bf3_avant_synchro',AVI='bf3_avant_synchro_grand',PARTS=['fu','sh','it','ev','wi'],FMT=2,MAXO=1000000,PETIT=700000,MAXE=9500000;
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const pj=r=>{try{const d=JSON.parse(r);return d&&typeof d==='object'&&!Array.isArray(d)?d:null}catch(e){return null}};
-const etat=()=>pj(get(ST))||{},garde=e=>{if(!set(ST,JSON.stringify(e)))throw err('plein')};
+/* dernier état commun : avec les réglages s'il est petit, sinon dans la grande mémoire sous le nom e.bi (copie de travail : mem) */
+let mem={};
+const etat=()=>{const e=pj(get(ST))||{};if(e.bi&&mem.bi===e.bi)e.base=mem.base;return e},garde=e=>{const o=Object.assign({},e);if(o.bi)delete o.base;if(!set(ST,window.BF.court(JSON.stringify(o))))throw err('plein')};
+const grand=window.BF.grand;
+async function charge(){const e=etat();if(!e.bi||e.base)return;let b=null;try{b=pj(await grand.lit(e.bi))}catch(x){throw err('panne')}const f=etat();if(f.bi!==e.bi)return;if(b)mem={bi:e.bi,base:part(b)};else{delete f.bi;garde(f)}}
+/* le nouvel état est écrit sous un nouveau nom avant que les réglages le désignent : une coupure laisse l'ancien, jamais un mélange */
+async function gardeB(id,base,plus){let bi='',d=base||null;const e0=etat();
+ if(d){if(e0.bi&&e0.base&&(e0.base===d||pareil(e0.base,d))){bi=e0.bi;d=e0.base}else{const s=JSON.stringify(part(d));if(s.length>window.BF.GROS){bi='commun-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{await grand.met(bi,s)}catch(x){bi=''}}}}
+ const f=etat();if(f.uid!==id)return false;const vieux=f.bi;delete f.base;delete f.bi;Object.assign(f,plus);if(bi){mem={bi,base:d};f.bi=bi}else if(d)f.base=d;garde(f);
+ if(vieux&&vieux!==bi)grand.ote(vieux).catch(()=>{});return true}
 const err=(c,m)=>Object.assign(new Error(m||c),{c});
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(y=>[y,x[y]])):x);
 const same=(a,b)=>canon(a)===canon(b);
@@ -17,8 +28,9 @@ const copie=x=>JSON.parse(JSON.stringify(x));
 
 /* ----- photos : remplacées par une référence courte, envoyées à part ----- */
 const refs=new Map(),phs=new Map();
-function empr(s){let r=refs.get(s);if(r)return r;let a=0xdeadbeef,b=0x41c6ce57,c=0x9e3779b9;for(let i=0;i<s.length;i++){const x=s.charCodeAt(i);a=Math.imul(a^x,2654435761);b=Math.imul(b^x,1597334677);c=Math.imul(c^x,3266489909)}
- const h=x=>((x^x>>>15)>>>0).toString(36);r='ph:'+s.length.toString(36)+'x'+h(a)+'x'+h(b)+'x'+h(c);refs.set(s,r);phs.set(r,s);return r}
+function h96(s){let a=0xdeadbeef,b=0x41c6ce57,c=0x9e3779b9;for(let i=0;i<s.length;i++){const x=s.charCodeAt(i);a=Math.imul(a^x,2654435761);b=Math.imul(b^x,1597334677);c=Math.imul(c^x,3266489909)}
+ const h=x=>((x^x>>>15)>>>0).toString(36);return s.length.toString(36)+'x'+h(a)+'x'+h(b)+'x'+h(c)}
+function empr(s){let r=refs.get(s);if(r)return r;r='ph:'+h96(s);refs.set(s,r);phs.set(r,s);return r}
 const part=d=>{const o={};PARTS.forEach(p=>{o[p]=Array.isArray(d&&d[p])?d[p]:[]});o.favs=Array.isArray(d&&d.favs)?d.favs:[];return o};
 const serre=d=>{const o=copie(part(d));['it','wi'].forEach(p=>o[p].forEach(i=>{if(typeof i.cover==='string'&&i.cover.startsWith('data:'))i.cover=empr(i.cover)}));return o};
 const ouvre=d=>{const o=copie(d);['it','wi'].forEach(p=>o[p].forEach(i=>{if(phs.has(i.cover))i.cover=phs.get(i.cover)}));return o};
@@ -55,9 +67,9 @@ function range(M,src,R){const bouge=[],sh=new Map(M.sh.map(s=>[s.id,s])),fu=new 
   if(s&&n>s.cap){const q=M.sh.indexOf(s),s2=Object.assign({},s,{cap:n});M.sh[q]=s2;sh.set(s.id,s2)}});
  M.bouge=bouge;return M}
 /* première fois : on reconnaît les mêmes meubles et les mêmes livres, même saisis séparément */
-const pli=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-function premier(L,R){L=copie(L);const idm=new Map(),num=x=>String(x||'').replace(/[^0-9Xx]/g,'').toUpperCase();
- const paires=(a,b,f)=>{const libres=new Set(b.filter(x=>!a.some(y=>y.id===x.id)));const m=new Map(a.filter(x=>b.some(y=>y.id===x.id)).map(x=>[x,x.id]));f.forEach(g=>a.forEach(x=>{if(m.has(x))return;for(const y of libres)if(g(x,y)){m.set(x,y.id);libres.delete(y);return}}));return m};
+const plis=new Map(),pli=s=>{s=String(s==null?'':s);let r=plis.get(s);if(r===undefined){r=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();if(plis.size>60000)plis.clear();plis.set(s,r)}return r};
+function premier(L,R){L=copie(L);const idm=new Map(),nums=new Map(),num=x=>{x=String(x||'');let r=nums.get(x);if(r===undefined)nums.set(x,r=x.replace(/[^0-9Xx]/g,'').toUpperCase());return r};
+ const paires=(a,b,f)=>{const ia=new Set(a.map(y=>y.id)),ib=new Set(b.map(y=>y.id)),libres=new Set(b.filter(x=>!ia.has(x.id)));const m=new Map(a.filter(x=>ib.has(x.id)).map(x=>[x,x.id]));f.forEach(g=>a.forEach(x=>{if(m.has(x))return;for(const y of libres)if(g(x,y)){m.set(x,y.id);libres.delete(y);return}}));return m};
  const vide=f=>pli(f.name)==='ma bibliotheque'&&!L.it.some(i=>L.sh.some(s=>s.id===i.shelf&&s.f===f.id));
  const mf=paires(L.fu,R.fu,[(x,y)=>pli(x.name)===pli(y.name)&&pli(x.room)===pli(y.room),(x,y)=>pli(x.name)===pli(y.name)&&(!pli(x.room)||!pli(y.room))]);
  if(R.fu.length)L.fu=L.fu.filter(f=>{if(mf.has(f)||!vide(f))return true;L.sh=L.sh.filter(s=>s.f!==f.id);return false});
@@ -71,14 +83,14 @@ function premier(L,R){L=copie(L);const idm=new Map(),num=x=>String(x||'').replac
  const mw=paires(L.wi,R.wi,[(x,y)=>pli(x.title)===pli(y.title)&&pli(x.author)===pli(y.author)]);mw.forEach((v,x)=>{x.id=v});
  const M=part({});['fu','sh','wi'].forEach(p=>{const r=carte(R[p]);M[p]=R[p].concat(L[p].filter(x=>!r.has(x.id)))});
  const li=new Map(L.it.map(i=>[i.id,i]));
- M.it=R.it.map(r=>{const l=li.get(r.id);if(!l)return r;const moi=dern(L,l.id)>dern(R,r.id),a=moi?l:r,b=moi?r:l,o=Object.assign({},b,a);Object.keys(b).forEach(k=>{if(!LIEU.includes(k)&&(o[k]===''||o[k]===0||o[k]==null))o[k]=b[k]});LIEU.forEach(k=>{if(a[k]===undefined)delete o[k];else o[k]=a[k]});return o}).concat(L.it.filter(i=>!R.it.some(r=>r.id===i.id)));
+ M.it=R.it.map(r=>{const l=li.get(r.id);if(!l)return r;const moi=dern(L,l.id)>dern(R,r.id),a=moi?l:r,b=moi?r:l,o=Object.assign({},b,a);Object.keys(b).forEach(k=>{if(!LIEU.includes(k)&&(o[k]===''||o[k]===0||o[k]==null))o[k]=b[k]});LIEU.forEach(k=>{if(a[k]===undefined)delete o[k];else o[k]=a[k]});return o}).concat((ir=>L.it.filter(i=>!ir.has(i.id)))(new Set(R.it.map(r=>r.id))));
  const ev=new Map();R.ev.concat(L.ev).forEach(e=>{const k=e.item+'|'+e.k+'|'+e.d;if(!ev.has(k))ev.set(k,e)});const ie=new Set();M.ev=[...ev.values()].filter(e=>e.id===undefined||!ie.has(e.id)&&ie.add(e.id));
  M.favs=[...new Set(R.favs.concat(L.favs))];
  const m=range(M,[L,R],R);m.memes=mi.size;return m}
 
 /* ----- service ----- */
 let jeton=null;
-async function appel(u,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);let r;try{r=await fetch(u,Object.assign({signal:c.signal,cache:'no-store'},o));const x=await r.text();return{s:r.status,j:pj(x)||{}}}catch(e){throw err('reseau')}finally{clearTimeout(t)}}
+async function appel(u,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000+Math.min(240000,(o&&o.body?o.body.length:0)/25));let r;try{r=await fetch(u,Object.assign({signal:c.signal,cache:'no-store'},o));const x=await r.text();return{s:r.status,j:pj(x)||{}}}catch(e){throw err('reseau')}finally{clearTimeout(t)}}
 const post=(u,b,h)=>appel(u,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify(b)});
 async function connecte(email,mdp){const r=await post(CFG.auth+'/accounts:signInWithPassword?key='+CFG.key,{email,password:mdp,returnSecureToken:true});
  if(r.s!==200){const m=String(r.j.error&&r.j.error.message||'');throw err(/INVALID_LOGIN|EMAIL_NOT_FOUND|INVALID_PASSWORD|INVALID_EMAIL|MISSING_/.test(m)?'mdp':/TOO_MANY/.test(m)?'essais':/USER_DISABLED/.test(m)?'acces':'panne')}
@@ -92,10 +104,32 @@ async function clef(neuf){const e=etat();if(!e.rt)throw err('session');if(jeton&
 const doc=p=>'projects/'+CFG.project+'/databases/(default)/documents/biblio/'+p;
 async function fs(path,o){for(let k=0;;k++){const t=await clef(k>0),r=await appel(CFG.fs+'/'+path,Object.assign({},o,{headers:Object.assign({Authorization:'Bearer '+t},o&&o.body?{'Content-Type':'application/json'}:{})}));
  if(r.s===401&&!k)continue;if(r.s===401)throw err('session');if(r.s===403)throw err('acces');if(r.s===429)throw err('quota');if(r.s>=500)throw err('panne');return r}}
-async function lire(uid){const r=await fs(doc(uid));if(r.s===404)return null;if(r.s!==200)throw err('panne');const f=r.j.fields||{},d=pj(f.d&&f.d.stringValue);if(d&&d.f>FMT)throw err('version');if(!d||!window.BF.check(JSON.stringify(part(d))))throw err('abime');return{d:part(d),v:r.j.updateTime}}
-async function ecrire(uid,d,v){const s=JSON.stringify(Object.assign({f:FMT},part(d)));if(new Blob([s]).size>MAXO)throw err('gros');
- const r=await fs('projects/'+CFG.project+'/databases/(default)/documents:commit',{method:'POST',body:JSON.stringify({writes:[{update:{name:doc(uid),fields:{d:{stringValue:s},n:{integerValue:String(d.it.length)}}},currentDocument:v?{updateTime:v}:{exists:false}}]})});
- if(r.s===200)return true;const c=r.j.error&&r.j.error.status;if(r.s===409||c==='FAILED_PRECONDITION'||c==='NOT_FOUND'&&v)return false;throw err('panne')}
+/* ----- lots : les fiches réparties par identifiant ; un lot porte l'empreinte de son contenu, un lot inchangé ne voyage donc jamais ----- */
+const TAILLES=[16,32,64,128,240],NL='/photos/lot-';let vus=new Map(),dernier={};
+const seau=(k,n)=>{let h=2166136261;k=String(k);for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);return((h^h>>>15)>>>0)%n};
+const tri=(a,b)=>{const x=cle(a),y=cle(b);return typeof x==='number'&&typeof y==='number'?x-y:String(x)<String(y)?-1:1};
+function decoupe(d,n){const B=Array.from({length:n},()=>({}));PARTS.forEach(p=>d[p].forEach(x=>{const b=B[seau(p==='ev'&&x.item!==undefined?x.item:cle(x),n)];(b[p]=b[p]||[]).push(x)}));
+ const m=new Map();B.forEach(b=>{if(!Object.keys(b).length)return;Object.values(b).forEach(a=>a.sort(tri));const s=canon(b);m.set(h96(s),s)});return m}
+function lots(d,n0){const nb=PARTS.reduce((s,p)=>s+d[p].length,0);let k=n0&&nb/n0<=400&&(nb/n0>=20||n0===16)?TAILLES.indexOf(n0):-1;if(k<0){k=TAILLES.findIndex(n=>nb/n<=150);if(k<0)k=TAILLES.length-1}
+ for(;;k++){const n=TAILLES[k],m=decoupe(d,n);if(![...m.values()].some(s=>poids(s)>900000))return{n,m};if(k===TAILLES.length-1)throw err('gros')}}
+const poids=s=>new Blob([s]).size;
+async function lire(uid,base){const r=await fs(doc(uid));if(r.s===404)return null;if(r.s!==200)throw err('panne');const f=r.j.fields||{},d=pj(f.d&&f.d.stringValue),v=r.j.updateTime;if(d&&d.f>FMT)throw err('version');
+ if(d&&d.f===2){if(!Array.isArray(d.lots)||!TAILLES.includes(d.b)||!d.lots.every(x=>/^[a-z0-9]+$/.test(x)))throw err('abime');
+  if(dernier.uid===uid&&dernier.v===v&&dernier.raw===get(K)&&base)return{meme:true};
+  if(base&&d.lots.some(h=>!vus.has(h)))decoupe(part(base),d.b).forEach((s,h)=>vus.set(h,s));
+  const m=new Map(),faut=[];d.lots.forEach(h=>vus.has(h)?m.set(h,vus.get(h)):faut.push(h));let parti=false;
+  await Promise.all([0,1,2,3,4,5].map(async()=>{while(faut.length&&!parti){const h=faut.shift(),q=await fs(doc(uid)+NL+h);if(q.s===404){parti=true;return}const s=q.s===200&&q.j.fields&&q.j.fields.d&&q.j.fields.d.stringValue;if(typeof s!=='string')throw err('panne');if(h96(s)!==h)throw err('abime');m.set(h,s)}}));
+  if(parti)return{relire:true};
+  const o=part({favs:d.favs});d.lots.forEach(h=>{const b=pj(m.get(h));PARTS.forEach(p=>{if(b&&b[p])o[p]=o[p].concat(b[p])})});PARTS.forEach(p=>o[p].sort(tri));vus=m;
+  if(o.it.length!==+(f.n&&f.n.integerValue)||!window.BF.check(JSON.stringify(o)))throw err('abime');return{d:o,v,b:d.b,lots:d.lots}}
+ if(!d||!window.BF.check(JSON.stringify(part(d))))throw err('abime');return{d:part(d),v}}
+async function ecrire(uid,d,R){const P=part(d),s=JSON.stringify(Object.assign({f:1},P)),g=poids(s),av=R&&R.lots||[],col='projects/'+CFG.project+'/databases/(default)/documents:commit';let corps=s,neuf=new Map(),b=0;
+ if(g>MAXO||av.length&&g>PETIT){const q=lots(P,R&&R.b);neuf=q.m;b=q.n;corps=JSON.stringify({f:2,b,lots:[...neuf.keys()],favs:P.favs})}
+ const la=new Set(av),W=[{update:{name:doc(uid),fields:{d:{stringValue:corps},n:{integerValue:String(P.it.length)}}},currentDocument:R?{updateTime:R.v}:{exists:false}}];
+ neuf.forEach((x,h)=>{if(!la.has(h))W.push({update:{name:doc(uid)+NL+h,fields:{d:{stringValue:x}}}})});av.forEach(h=>{if(!neuf.has(h))W.push({delete:doc(uid)+NL+h})});
+ const body=JSON.stringify({writes:W});if(b&&poids(body)>MAXE)throw err('gros');
+ const r=await fs(col,{method:'POST',body});
+ if(r.s===200){if(b)vus=neuf;return true}const c=r.j.error&&r.j.error.status;if(r.s===409||c==='FAILED_PRECONDITION'||c==='NOT_FOUND'&&R)return false;throw err('panne')}
 async function envoiePhotos(uid,M,R){const la=R?photos(R):new Set();for(const p of photos(M)){if(la.has(p)||!phs.has(p))continue;const n=doc(uid)+'/photos/'+p.slice(3),r=await fs('projects/'+CFG.project+'/databases/(default)/documents:commit',{method:'POST',body:JSON.stringify({writes:[{update:{name:n,fields:{d:{stringValue:phs.get(p)}}}}]})});if(r.s!==200)throw err('panne')}}
 async function prendPhotos(uid,R){for(const p of photos(R)){if(phs.has(p))continue;const r=await fs(doc(uid)+'/photos/'+p.slice(3));const v=r.s===200&&r.j.fields&&r.j.fields.d&&r.j.fields.d.stringValue;if(v&&v.startsWith('data:image/')){phs.set(p,v);refs.set(v,p)}else if(r.s!==404&&r.s!==200)throw err('panne')}}
 
@@ -103,25 +137,30 @@ async function prendPhotos(uid,R){for(const p of photos(R)){if(phs.has(p))contin
 let choix=null,encours=null,encore=false,etape='';
 const local=()=>{const raw=get(K),d=raw===null?{}:pj(raw);if(!d||window.BF.unreadable()||raw!==null&&!window.BF.check(JSON.stringify(Object.assign({},part(d)))))throw err('local');return{raw,d,c:serre(d)}};
 const perdus=(a,b)=>{const s=new Set(b.it.map(i=>i.id));return a.it.filter(i=>!s.has(i.id)).length},masse=(n,t)=>n>=5&&n*2>=t||n>=2&&n===t;
-const sauve=raw=>{if(raw!==null&&!set(AV,JSON.stringify({d:new Date().toISOString(),raw})))throw err('plein')};
+const sauve=async raw=>{if(raw===null)return;const d=new Date().toISOString(),s=window.BF.court(JSON.stringify({d,raw}));
+ if(s.length<=window.BF.GROS&&set(AV,s)){if(get(AVI)!==null){del(AVI);grand.ote('avant-synchro').catch(()=>{})}return}
+ try{await grand.met('avant-synchro',raw);if(await grand.lit('avant-synchro')!==raw)throw 0}catch(x){if(!set(AV,s))throw err('plein');del(AVI);return}
+ const p=get(AV);del(AV);if(!set(AVI,JSON.stringify({d}))){if(p!==null)set(AV,p);throw err('plein')}};
 /* écrit ici sans jamais toucher au reste (thème, langue, profil, forfait) */
-function pose(L,M){const d=Object.assign({},L.d,ouvre(part(M)));if(get(K)!==L.raw)return false;if(!set(K,JSON.stringify(d)))throw err('plein');try{if(typeof S!=='undefined'&&typeof tab!=='undefined'){window.BF.sync(S);vue(1)}}catch(e){}return true}
+function pose(L,M){const d=Object.assign({},L.d,ouvre(part(M)));if(get(K)!==L.raw)return false;if(!set(K,window.BF.court(JSON.stringify(d))))throw err('plein');try{if(typeof S!=='undefined'&&typeof tab!=='undefined'){window.BF.sync(S);vue(1)}}catch(e){}return true}
 async function passe(ok){const id=etat().uid;if(!id)return'arret';
- for(let k=0;k<6;k++){const R=await lire(id);if(R)await prendPhotos(id,R.d);let e=etat();if(e.uid!==id)return'arret';const L=local();let M;
+ for(let k=0;k<6;k++){await charge();const R=await lire(id,etat().base);if(R&&R.relire)continue;if(R&&R.meme){const f=etat();if(f.uid!==id)return'arret';f.last=new Date().toISOString();f.pb='';garde(f);return'ok'}
+  if(R)await prendPhotos(id,R.d);await charge();let e=etat();if(e.uid!==id)return'arret';const L=local();let M;
   if(!e.base||!R){/* première fois sur cet appareil, ou compte vide */
    const n=L.c.it.length,r=R?R.d.it.length:0;M=R?premier(L.c,copie(R.d)):Object.assign(L.c,{bouge:[],memes:0});const q={t:R?n?'reunir':'prendre':'envoyer',n,r,m:M.memes,tot:M.it.length};
    if(!ok||!same(ok,q)){choix=q;return'choix'}
-   sauve(L.raw);if(R)e.base=R.d;else delete e.base}
+   await sauve(L.raw);if(R)e.base=R.d;else delete e.base}
   else{if((masse(perdus(e.base,L.c),e.base.it.length)||L.raw===null&&e.base.it.length)&&!(ok&&ok.t==='vider')){const q={t:'vider',n:L.c.it.length,r:R.d.it.length};if(ok&&ok.t==='rendre'){e=Object.assign(e,{base:{}});const b=etat().base,vu={};PARTS.forEach(p=>{const s=new Set(L.c[p].map(cle));vu[p]=b[p].filter(x=>s.has(cle(x)))});vu.favs=b.favs.filter(f=>L.c.favs.includes(f));e.base=vu}else{choix=q;return'choix'}}
    M=reunir3(e.base,L.c,R.d)}
   choix=null;
-  if(masse(perdus(L.c,M),L.c.it.length))sauve(L.raw);
+  if(masse(perdus(L.c,M),L.c.it.length))await sauve(L.raw);
   if(!pareil(M,L.c)){if(!pose(L,M))continue;if(R)e.base=R.d}
   if(M.bouge&&M.bouge.length)e.notes=(e.notes||[]).concat(M.bouge).slice(-20);
   /* cet appareil contient maintenant le compte + ses propres changements */
-  garde(e);
-  if(!R||!pareil(M,R.d)){await envoiePhotos(id,M,R&&R.d);if(!await ecrire(id,M,R&&R.v)){ok=ok&&ok.t==='vider'?ok:null;if(!R)ok=null;continue}}
-  const f=etat();if(f.uid!==id)return'arret';f.base=part(M);f.last=new Date().toISOString();f.pb='';garde(f);return'ok'}
+  if(!await gardeB(id,e.base,{notes:e.notes}))return'arret';
+  if(!R||!pareil(M,R.d)){await envoiePhotos(id,M,R&&R.d);if(!await ecrire(id,M,R)){ok=ok&&ok.t==='vider'?ok:null;if(!R)ok=null;continue}}
+  if(!await gardeB(id,part(M),{last:new Date().toISOString(),pb:''}))return'arret';
+  if(R&&R.lots&&pareil(M,R.d)&&get(K)===L.raw)dernier={uid:id,v:R.v,raw:L.raw};return'ok'}
  throw err('panne')}
 const seul=f=>navigator.locks&&navigator.locks.request?navigator.locks.request('bf3_synchro',f):f();
 function lance(ok){if(!CFG.key||!etat().rt)return Promise.resolve('arret');if(encours){encore=true;return ok?encours.then(()=>lance(ok)):encours}
@@ -129,10 +168,11 @@ function lance(ok){if(!CFG.key||!etat().rt)return Promise.resolve('arret');if(en
  encours=seul(()=>passe(ok)).catch(x=>{const c=x&&x.c||'panne';if(c!=='arret'){const e=etat();if(e.uid){e.pb=c;if(c==='session')delete e.rt;try{garde(e)}catch(y){}}}return c}).then(r=>{encours=null;etape='';affiche();if(r==='choix')demande();else if(r==='ok')notes();/* réseau pas encore revenu : quelques essais rapprochés avant le rythme normal */
  if(r==='ok')rate=0;if(encore){encore=false;plus(500)}else if((r==='reseau'||r==='panne')&&rate<4)plus([2000,4000,8000,15000][rate++]);return r});return encours}
 let minu=null,rate=0;const plus=ms=>{clearTimeout(minu);minu=setTimeout(()=>{if(choix)return;const e=etat();if(!e.rt)return;lance()},ms)};
-const change=()=>{try{const e=etat();return!!(e.rt&&e.base&&!pareil(e.base,serre(pj(get(K))||{})))}catch(e){return false}};
-function sortir(){const e=etat();jeton=null;choix=null;del(ST);return e}
-function avant(){const a=pj(get(AV));if(!a||typeof a.raw!=='string')return false;sortir();if(!set(K,a.raw))return false;location.reload();return true}
-window.BFS={on:()=>!!CFG.key,etat:()=>{const e=etat();return{email:e.email||'',ok:!!e.rt,pb:e.pb||'',last:e.last||'',etape,choix,attente:change(),avant:(pj(get(AV))||{}).d||''}},connecte,oubli,lance,sortir,avant,notes:()=>etat().notes||[],lu:()=>{const e=etat();delete e.notes;if(e.uid)garde(e)},reunir3,premier,serre,pareil};
+const change=()=>{try{const e=etat();if(e.rt&&e.bi&&!e.base)return true;return!!(e.rt&&e.base&&!pareil(e.base,serre(pj(get(K))||{})))}catch(e){return false}};
+function sortir(){const e=etat();jeton=null;choix=null;mem={};vus=new Map();dernier={};del(ST);if(e.bi)grand.ote(e.bi).catch(()=>{});return e}
+async function grandAvant(){let raw=null;try{raw=await grand.lit('avant-synchro')}catch(x){}if(typeof raw!=='string'||!pj(raw))return false;sortir();if(!set(K,raw))return false;location.reload();return true}
+function avant(){const a=pj(get(AV));if(!a&&get(AVI)!==null)return grandAvant();if(!a||typeof a.raw!=='string')return false;sortir();if(!set(K,a.raw))return false;location.reload();return true}
+window.BFS={on:()=>!!CFG.key,etat:()=>{const e=etat();return{email:e.email||'',ok:!!e.rt,pb:e.pb||'',last:e.last||'',etape,choix,attente:change(),avant:(pj(get(AV))||pj(get(AVI))||{}).d||''}},connecte,oubli,lance,sortir,avant,notes:()=>etat().notes||[],lu:()=>{const e=etat();delete e.notes;if(e.uid)garde(e)},reunir3,premier,serre,pareil,decoupe,lots};
 
 /* ----- écran (app.html seulement) ----- */
 let affiche=()=>{},demande=()=>{},notes=()=>{},vue=()=>{};
