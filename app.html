@@ -176,7 +176,7 @@ details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;fon
 <main id="app"></main>
 <div id="md" class="md" onclick="if(event.target===this)closeM()"></div>
 <nav id="nav"></nav>
-<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script><script src="qr.js"></script><script src="partage.js"></script><script src="amis.js"></script><script src="messages.js"></script><script src="profil.js"></script><script src="proches.js"></script><script src="nouveautes.js"></script><script src="carte.js"></script>
+<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script><script src="qr.js"></script><script src="partage.js"></script><script src="amis.js"></script><script src="messages.js"></script><script src="questions.js"></script><script src="profil.js"></script><script src="proches.js"></script><script src="nouveautes.js"></script><script src="carte.js"></script>
 <script>
 const K={
 book:{l:'Livres',cr:'Auteur',pu:'Éditeur',co:'Collection',ic:'📖',g:['Roman','Policier','Science-fiction','Fantasy','Biographie','Histoire','Essai','BD et manga','Jeunesse','Poésie','Cuisine','Sciences','Art','Voyage','Autre']},
@@ -287,7 +287,7 @@ function colRows(){const q=fold(F.q.trim());
  return S.it.filter(i=>(!F.kind||i.kind===F.kind)&&(!F.status||i.status===F.status)&&(!q||fold([i.title,i.author,i.publisher,i.collection,i.isbn].join(' ')).includes(q))).sort((a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:0)}
 function colList(){const r=colRows();$('cn').textContent=r.length+' livre'+(r.length>1?'s':'');
  $('clist').innerHTML=!r.length?'<div class="cd mu">Rien ici pour l\'instant.</div>':F.view==='grid'?'<div class="grid">'+r.map(i=>'<div class="gi" onclick="openItem('+i.id+')">'+b3(i)+'<b>'+esc(i.title)+'</b><div class="mu">'+esc(i.author||'—')+'</div></div>').join('')+'</div>':r.map(card).join('')}
-function exportCsv(){const r=[['Titre','Type','Auteur','Éditeur','Collection','Genre','Référence','Note','Statut','Personne','Emplacement']].concat(colRows().map(i=>[i.title,K[i.kind].l,i.author,i.publisher,i.collection,i.genre,i.isbn,i.rating||'',ST[i.status][0],i.who,i.status==='in'?placeOf(i.shelf,i.slot):'']));
+function exportCsv(){const r=[['Titre','Type','Auteur','Éditeur','Collection','Genre','Référence','Note','Statut','Personne','Emplacement','Lecture']].concat(colRows().map(i=>[i.title,K[i.kind].l,i.author,i.publisher,i.collection,i.genre,i.isbn,i.rating||'',ST[i.status][0],i.who,i.status==='in'?placeOf(i.shelf,i.slot):'',luDe(i)?LU[luDe(i)]:'']));
  dl('\ufeff'+r.map(x=>x.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'ma-collection.csv','text/csv')}
 
 /* ---------- Ajouter / modifier ---------- */
@@ -346,7 +346,7 @@ function openItem(id){const i=S.it.find(x=>x.id===id);if(!i)return;const out=i.s
  $('md').innerHTML='<div class="mc"><div class="it" style="cursor:default">'+cov(i)+'<div class="ib"><h2 style="margin:0">'+esc(i.title)+'</h2><div class="mu">'+esc([i.author,i.publisher,i.collection,i.genre].filter(Boolean).join(' · ')||'—')+'</div><div>'+[1,2,3,4,5].map(n=>'<span class="star'+(n<=i.rating?' on':'')+'" onclick="rate('+id+','+n+')">★</span>').join('')+'</div></div></div>'+
  '<p>'+stat(i)+'</p>'+
  (out?'<p class="mu">Emplacement habituel : '+esc(placeOf(i.shelf,i.slot))+(i.since?' · sorti le '+new Date(i.since).toLocaleDateString('fr-FR'):'')+'</p>'+(isOut(i)?'<p class="mu" id="rsv">'+(held(i.shelf).get(i.slot)===i?'Sa place lui est gardée.':'Sa place n\'est plus disponible : il en recevra une autre.')+'</p>':'')+(i.status==='lent'?'<p class="mu" id="due">'+(dueOf(i)?'Retour prévu le '+frD(dayOf(dueOf(i)))+(lateOf(i)?' · '+dueTx(i):''):'Pas de date de retour.')+'</p><button class="btn g" onclick="dueEd('+id+')">'+(dueOf(i)?'Changer la date':'Ajouter une date de retour')+'</button>':'')+'<label>Le remettre dans</label><select id="mb">'+shelfOpts(freeOr(i),0,i)+'</select><button class="btn" onclick="act('+id+',\'back\')">Remettre en place</button>'
- :'<div class="row w"><button class="btn g" onclick="act('+id+',\'reading\')">📖 En cours</button><button class="btn g" onclick="act('+id+',\'lent\')">🤝 Prêter</button><button class="btn g" onclick="act('+id+',\'given\')">🎁 Donner</button><button class="btn g" onclick="act('+id+',\'sold\')">💶 Vendu</button></div><label>Changer de place</label><div class="row"><select id="mv">'+shelfOpts(i.shelf,i.shelf)+'</select><button class="btn g" style="margin:0" onclick="moveIt('+id+')">Déplacer</button></div>')+
+ :'<div class="row w"><button class="btn g" onclick="act('+id+',\'reading\')">Sortir pour lire</button><button class="btn g" onclick="act('+id+',\'lent\')">🤝 Prêter</button><button class="btn g" onclick="act('+id+',\'given\')">🎁 Donner</button><button class="btn g" onclick="act('+id+',\'sold\')">💶 Vendu</button></div><label>Changer de place</label><div class="row"><select id="mv">'+shelfOpts(i.shelf,i.shelf)+'</select><button class="btn g" style="margin:0" onclick="moveIt('+id+')">Déplacer</button></div>')+
  '<div class="row w" style="margin-top:10px"><button class="btn g" onclick="favIt('+id+')">'+(fav?'★ Retirer des favoris':'☆ Favori')+'</button><button class="btn g" onclick="edit='+id+';closeM();go(\'add\')">✏️ Modifier</button><button class="btn g" onclick="delIt('+id+')">🗑 Supprimer</button></div>'+
  (h.length?'<h3 style="margin-top:14px">Historique</h3>'+h.map(e=>'<div class="mu">'+new Date(e.d).toLocaleDateString('fr-FR')+' · '+EV[e.k]+(e.who?' · '+esc(e.who):'')+'</div>').join(''):'')+
  '<button class="btn" style="margin-top:12px;width:100%" onclick="closeM()">Fermer</button></div>';$('md').classList.add('open')}
@@ -420,7 +420,8 @@ const FAQ=[
 ['Comment changer de thème ?',"Dans Profil › Apparence. « Automatique » suit le réglage clair ou sombre de votre appareil.",'thème couleur apparence sombre noir'],
 ['Comment utiliser Bookfinder sans Internet ?',"Ouvrez l'appli une première fois avec Internet. Ensuite, vos livres et leurs places restent consultables sans connexion. La recherche de nouvelles fiches demande Internet.",'internet hors connexion réseau avion'],
 ["J'ai supprimé un livre par erreur, que faire ?","Ouvrez Profil › Corbeille sur l'appareil où vous l'avez supprimé, puis touchez « Récupérer ». Vous avez 30 jours."],
-['À quoi servent les étiquettes QR ?',"Dans Rangements, imprimez l'étiquette d'un meuble et collez-la dessus. En la visant avec l'appareil photo du téléphone, vous ouvrez directement ses étagères.",'étiquette qr code meuble']];
+['À quoi servent les étiquettes QR ?',"Dans Rangements, imprimez l'étiquette d'un meuble et collez-la dessus. En la visant avec l'appareil photo du téléphone, vous ouvrez directement ses étagères.",'étiquette qr code meuble'],
+['Quelles questions puis-je poser ?',"Dans la recherche, écrivez par exemple « Où est mon livre de Victor Hugo ? », « Quels policiers n'ai-je pas lus ? » ou « Qu'ai-je prêté ? ». Pour de bonnes réponses, indiquez vos lectures sur la fiche de chaque livre ou dans Collection › Mes lectures.",'question demander lu lire lecture']];
 let amode='in',fxT='';
 const paid=()=>!TARIFS||(S.plan||'free')!=='free';
 const quota=()=>BF.quota(S).max;
@@ -2258,8 +2259,96 @@ Conversation|Conversation|Conversación|Unterhaltung
 Si vous écrivez à un ami, vos messages, les livres envoyés et les demandes de prêt (avec la date de retour) sont enregistrés chez Firebase, lisibles par vous deux. Le responsable de Bookfinder peut techniquement y accéder. Ils sont gardés jusqu'à ce que l'un de vous efface la conversation, retire l'autre de ses amis ou quitte les amis. Si un message est signalé, une copie des derniers messages de la personne est gardée le temps de traiter le signalement.|If you write to a friend, your messages, the books you send and loan requests (with the return date) are stored with Firebase and readable by you both. The person in charge of Bookfinder can technically access them. They are kept until one of you erases the conversation, removes the other as a friend or leaves friends. If a message is reported, a copy of that person's latest messages is kept while the report is handled.|Si escribes a un amigo, tus mensajes, los libros enviados y las solicitudes de préstamo (con la fecha de devolución) se guardan en Firebase y los dos podéis leerlos. La persona responsable de Bookfinder puede técnicamente acceder a ellos. Se conservan hasta que uno borre la conversación, quite al otro de sus amigos o deje los amigos. Si se denuncia un mensaje, se guarda una copia de los últimos mensajes de esa persona mientras se tramita la denuncia.|Wenn Sie einem Freund schreiben, werden Ihre Nachrichten, gesendete Bücher und Leihanfragen (mit Rückgabedatum) bei Firebase gespeichert und sind für Sie beide lesbar. Die für Bookfinder verantwortliche Person kann technisch darauf zugreifen. Sie bleiben gespeichert, bis einer von Ihnen die Unterhaltung löscht, den anderen entfernt oder die Freunde verlässt. Wird eine Nachricht gemeldet, wird eine Kopie der letzten Nachrichten der Person bis zur Bearbeitung aufbewahrt.`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
 PT.push([/^(\d+) amis vous ont écrit$/,['$1 friends wrote to you','$1 amigos te han escrito','$1 Freunde haben Ihnen geschrieben']]);
 
+/* ----- Chantier 31 : état de lecture et questions (questions.js) -----
+   i.lu : 'non' (à lire), 'cours' (commencé), 'oui' (lu) ; vide ou absent : pas indiqué. i.luD : jour de fin, seulement quand on termine un livre commencé.
+   Rien n'est deviné : un livre sans indication reste sans indication. Jamais envoyé aux amis ni dans une liste partagée. */
+const LU={non:'À lire',cours:'Commencé',oui:'Lu'},luDe=i=>Object.prototype.hasOwnProperty.call(LU,i.lu)?i.lu:'',luA=i=>i.kind==='book'&&i.status!=='given'&&i.status!=='sold',luReste=()=>S.it.filter(i=>luA(i)&&!luDe(i));
+function luMet(id,v){BF.sync(S);const i=S.it.find(x=>x.id===id);if(!i){toast(BF.t(20,S));return false}const a=luDe(i),n=a===v?'':v;i.lu=n;if(n==='oui'&&a==='cours')i.luD=today();else if(i.luD)i.luD='';save();return n}
+const luBt=(i,f)=>'<div class="lub" role="group" aria-label="Lecture">'+Object.keys(LU).map(k=>'<button class="chip'+(luDe(i)===k?' on':'')+'" aria-pressed="'+(luDe(i)===k)+'" onclick="'+f+'('+i.id+',\''+k+'\',this)">'+LU[k]+'</button>').join('')+'</div>';
+const luMaj=(b,n)=>b.parentNode.querySelectorAll('.chip').forEach((x,k)=>{const on=Object.keys(LU)[k]===n;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+/* fiche du livre */
+const luFi=(id,v,b)=>{const n=luMet(id,v);if(n===false)return closeM();luMaj(b,n);luJour(id)};
+const luJour=id=>{const i=S.it.find(x=>x.id===id),e=$('lu_j');if(e)e.textContent=i&&luDe(i)==='oui'&&dayOf(i.luD)?'Terminé le '+frD(dayOf(i.luD)):''};
+const oiL=openItem;openItem=function(id){oiL(id);const i=S.it.find(x=>x.id===id),e=$('md')&&$('md').querySelector('.mc>.it');if(!i||!e||!luA(i))return;e.insertAdjacentHTML('afterend','<div id="lu_f">'+luBt(i,'luFi')+'<span class="mu sm" id="lu_j"></span></div>');luJour(id)};
+/* sortir un livre pour le lire le marque « Commencé » ; au retour, on propose de le marquer « Lu » */
+const acL=act;act=function(id,k){const i=S.it.find(x=>x.id===id),av=i&&i.status;if(i&&k==='reading'&&luA(i)&&luDe(i)!=='oui')i.lu='cours';acL(id,k);
+ if(k!=='back'||av!=='reading'||!i||i.status!=='in'||luDe(i)!=='cours')return;const t=[...document.querySelectorAll('.toast:not(.ann)')].pop(),m=t?t.textContent:'Livre rangé.';if(t)t.remove();
+ toastA(m,"Je l'ai fini",()=>{const j=S.it.find(x=>x.id===id);if(j&&luDe(j)==='cours'&&luMet(id,'oui'))toast('Marqué comme lu.')})};
+/* collection : filtre et passage à l'écran des lectures */
+const crL=colRows;colRows=function(){const r=crL(),f=F.lu;return!f?r:r.filter(i=>f==='x'?luA(i)&&!luDe(i):luDe(i)===f)};
+const vcL=vCol;vCol=function(){vcL();const b=$('app').querySelector('.bar select:nth-of-type(2)');if(!b)return;
+ b.insertAdjacentHTML('afterend','<select id="f_lu" aria-label="Lecture" onchange="F.lu=this.value;colList()">'+[['','Toutes lectures'],...Object.entries(LU),['x','Sans indication']].map(o=>'<option value="'+o[0]+'"'+((F.lu||'')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>');
+ $('cn').insertAdjacentHTML('beforebegin','<button class="lk" onclick="go(\'lec\')">Mes lectures</button>')};
+/* écran « Mes lectures » : indiquer beaucoup de livres d'affilée */
+const luN=()=>{const L=S.it.filter(luA),n=k=>L.filter(i=>luDe(i)===k).length,r=n('');return'<div class="stats">'+Object.keys(LU).map(k=>'<div class="cd"><b>'+n(k)+'</b>'+LU[k]+'</div>').join('')+'</div><p class="mu">'+(r?'Sans indication : '+r:'Tous vos livres sont indiqués.')+'</p>'};
+const luLi=(id,v,b)=>{const n=luMet(id,v);if(n===false)return go('lec');luMaj(b,n);$('lu_n').innerHTML=luN()};
+function vLec(){BF.sync(S);const L=luReste().sort((a,b)=>ixDe(a).t<ixDe(b).t?-1:1);M('<button class="lk" onclick="go(\'col\')">‹ Retour</button><h1>Mes lectures</h1><div id="lu_n">'+luN()+'</div>'+(L.length?'<p>Touchez une réponse. Touchez-la encore pour l\'enlever. Vous pouvez vous arrêter quand vous voulez.</p>':'')+'<div id="lu_l"></div>');
+ if(L.length)flot($('lu_l'),L,i=>'<div class="cd it lul">'+cov(i)+'<div class="ib"><span data-nt><b>'+esc(i.title)+'</b><span class="mu">'+esc(i.author||'')+'</span></span>'+luBt(i,'luLi')+'</div></div>')}
+const rnL=renderNav;renderNav=t=>rnL(t==='lec'?'col':t);
+/* accueil : questions toutes prêtes, et réponses à une question écrite */
+const QP=['Que lire maintenant ?',"Que n'ai-je pas lu ?","Qu'ai-je commencé ?","Qu'ai-je prêté ?"];let quG=1;
+const quoi=k=>{hq=trS(QP[k]);quG=Math.random();const e=$('hq');e.value=hq;homeRes();const r=$('hres');if(r){r.tabIndex=-1;r.focus({preventScroll:true})}};
+/* un titre ou un auteur écrit tel quel passe toujours avant la question */
+function quLis(){const q=fold(hq.trim()).replace(/\s+/g,' ');if(!q||!S.it.length)return null;const Q=BQ.lis(hq);if(!Q||S.it.some(i=>ixDe(i).f.includes(q)||ixDe(i).f.includes(q.replace(/\s*\?$/,''))))return null;return Q}
+const quTi={pret:['livre prêté','livres prêtés'],retard:['prêt en retard','prêts en retard'],non:['livre pas encore lu','livres pas encore lus'],cours:['livre commencé','livres commencés'],oui:['livre lu','livres lus'],fav:['livre favori','livres favoris'],'':['livre trouvé','livres trouvés']};
+function quRep(Q){let L=S.it.filter(i=>i.kind==='book');const t=Q.t;
+ if(t==='pret'||t==='retard')L=lent().filter(i=>t==='pret'||lateOf(i));
+ else if(t==='non'||t==='idee'){const o={non:0,cours:1,'':2};L=L.filter(i=>luA(i)&&luDe(i)!=='oui'&&(t==='non'||i.status==='in'&&luDe(i)!=='cours')).sort((a,b)=>o[luDe(a)]-o[luDe(b)]||(ixDe(a).t<ixDe(b).t?-1:1))}
+ else if(t==='cours'||t==='oui')L=L.filter(i=>luDe(i)===t||t==='cours'&&i.status==='reading'&&luDe(i)!=='oui').sort((a,b)=>(b.luD||'')>(a.luD||'')?1:(b.luD||'')<(a.luD||'')?-1:ixDe(a).t<ixDe(b).t?-1:1);
+ else if(t==='fav')L=S.it.filter(i=>S.favs.includes(i.id));
+ if(Q.g)L=L.filter(i=>{const g=fold(i.genre);return Q.g.some(m=>g.includes(m))});
+ if(Q.r){const R=new Set(cherche(Q.r).r);L=L.filter(i=>R.has(i)||(t==='pret'||t==='retard')&&BQ.plat(i.who).includes(Q.r))}
+ return L}
+/* trois idées : d'abord « À lire », sinon parmi les livres sans indication. Le tirage ne change que si on le demande. */
+function quIdee(L){const A=L.filter(i=>luDe(i)==='non'),B=A.length?A:L,h=i=>{const x=Math.sin((i.id%99991)*quG)*1e4;return x-Math.floor(x)};return{n:B.length,a:A.length,l:B.slice().sort((a,b)=>h(a)-h(b)).slice(0,3)}}
+const hrL=homeRes;homeRes=function(){const c=$('qs');if(c)c.hidden=!!hq.trim();const Q=quLis();if(!Q)return hrL();
+ const a=Q.o?cherche(Q.o):null,ex=a&&a.r.length&&!a.flou;
+ if(Q.t==='ou'||ex||(!Q.t&&!Q.g)){const v=hq;hq=ex?Q.o:Q.r||Q.o;try{hrL()}finally{hq=v}return}
+ const el=$('hres'),re=$('reco');if(!el)return;if(re)re.style.display='none';let L=quRep(Q),s='';const n=L.length,sa=L.some(i=>!luDe(i));
+ if(Q.t==='idee'){const x=quIdee(L);L=x.l;s=!x.n?'Aucun livre à vous proposer.':x.a?'Au hasard parmi vos livres à lire':'Au hasard parmi vos livres sans indication de lecture'}
+ else s=n?n+' '+quTi[Q.t][n>1?1:0]:{pret:'Aucun livre prêté.',retard:'Aucun prêt en retard.',cours:'Aucun livre commencé.',oui:'Aucun livre lu.',non:'Aucun livre à lire.',fav:'Aucun favori.','':'Aucun livre trouvé.'}[Q.t];
+ el.innerHTML='<h2 class="qu" role="status">'+s+'</h2>'+(n&&sa&&Q.t==='non'?'<p class="mu">Les livres sans indication de lecture sont à la fin.</p>':'')+'<div id="rs"></div>'+(Q.t==='idee'&&n>3?'<button class="btn g" onclick="quG=Math.random();homeRes()">D\'autres idées</button>':'')+(['non','cours','oui','idee'].includes(Q.t)&&luReste().length?'<button class="btn g" onclick="go(\'lec\')">Indiquer mes lectures</button>':'')+(Q.t==='pret'&&n?'<button class="btn g" onclick="loans()">Voir les dates de retour</button>':'');
+ flot($('rs'),L,card)};
+const vhL=vHome;vHome=function(){vhL();const d=$('app').querySelector('.rq');if(!d||!S.it.length)return;d.insertAdjacentHTML('afterend','<div class="chips qs" id="qs" role="group" aria-label="Questions"'+(hq.trim()?' hidden':'')+'>'+QP.map((q,k)=>'<button class="chip" onclick="quoi('+k+')">'+q+'</button>').join('')+'</div>')};
+document.head.insertAdjacentHTML('beforeend','<style>.lub{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.lub .chip,.qs .chip{min-height:44px;color:var(--fg)}.lub .chip.on{background:var(--pr);border-color:var(--pr);color:var(--pf,#fff)}.qs{margin:6px 0 10px}.qs[hidden]{display:none}.qu{font-size:1.2rem;margin:14px 0 6px}#hres:focus{outline:0}.lul{cursor:default}.lul [data-nt]>*{display:block}@media(max-width:560px){.qs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:2px 16px}.qs::-webkit-scrollbar{display:none}.qs .chip{flex:none}}</style>');
+`À lire|To read|Por leer|Zu lesen
+Commencé|Started|Empezado|Angefangen
+Lu|Read|Leído|Gelesen
+Lecture|Reading|Lectura|Lesen
+Toutes lectures|Any reading status|Cualquier lectura|Jeder Lesestand
+Sans indication|Not set|Sin indicar|Ohne Angabe
+Mes lectures|My reading|Mis lecturas|Meine Lektüre
+Tous vos livres sont indiqués.|All your books are set.|Todos tus libros están indicados.|Alle Ihre Bücher sind angegeben.
+Touchez une réponse. Touchez-la encore pour l'enlever. Vous pouvez vous arrêter quand vous voulez.|Tap an answer. Tap it again to remove it. You can stop whenever you like.|Toca una respuesta. Tócala otra vez para quitarla. Puedes parar cuando quieras.|Tippen Sie auf eine Antwort, noch einmal zum Entfernen. Sie können jederzeit aufhören.
+Je l'ai fini|I finished it|Lo he terminado|Ausgelesen
+Livre rangé.|Book put back.|Libro guardado.|Buch eingeräumt.
+Marqué comme lu.|Marked as read.|Marcado como leído.|Als gelesen markiert.
+Sortir pour lire|Take out to read|Sacar para leer|Zum Lesen herausnehmen
+Quelles questions puis-je poser ?|What questions can I ask?|¿Qué preguntas puedo hacer?|Welche Fragen kann ich stellen?
+Dans la recherche, écrivez par exemple « Où est mon livre de Victor Hugo ? », « Quels policiers n'ai-je pas lus ? » ou « Qu'ai-je prêté ? ». Pour de bonnes réponses, indiquez vos lectures sur la fiche de chaque livre ou dans Collection › Mes lectures.|In the search box, type for example “Where is my book by Victor Hugo?”, “Which crime novels have I not read?” or “What have I lent?”. For good answers, set your reading status on each book's page or in Collection › My reading.|En la búsqueda, escribe por ejemplo «¿Dónde está mi libro de Victor Hugo?», «¿Qué policíacos no he leído?» o «¿Qué tengo prestado?». Para buenas respuestas, indica tus lecturas en la ficha de cada libro o en Colección › Mis lecturas.|Schreiben Sie in die Suche zum Beispiel „Wo ist mein Buch von Victor Hugo?“, „Welche Krimis habe ich nicht gelesen?“ oder „Was habe ich verliehen?“. Für gute Antworten geben Sie den Lesestand auf der Seite jedes Buches oder unter Sammlung › Meine Lektüre an.
+Questions|Questions|Preguntas|Fragen
+Que lire maintenant ?|What should I read now?|¿Qué leer ahora?|Was soll ich jetzt lesen?
+Que n'ai-je pas lu ?|What have I not read?|¿Qué no he leído?|Was habe ich nicht gelesen?
+Qu'ai-je commencé ?|What have I started?|¿Qué tengo empezado?|Was habe ich angefangen?
+Qu'ai-je prêté ?|What have I lent?|¿Qué tengo prestado?|Was habe ich verliehen?
+Aucun livre à vous proposer.|No book to suggest.|Ningún libro que proponerte.|Kein Buch zum Vorschlagen.
+Au hasard parmi vos livres à lire|Picked at random from your books to read|Al azar entre tus libros por leer|Zufällig aus Ihren Büchern zum Lesen
+Au hasard parmi vos livres sans indication de lecture|Picked at random from your books with no reading status|Al azar entre tus libros sin indicar|Zufällig aus Ihren Büchern ohne Angabe
+Aucun livre prêté.|No books lent.|Ningún libro prestado.|Kein Buch verliehen.
+Aucun prêt en retard.|No overdue loans.|Ningún préstamo con retraso.|Keine überfälligen Ausleihen.
+Aucun livre commencé.|No books started.|Ningún libro empezado.|Kein Buch angefangen.
+Aucun livre lu.|No books read.|Ningún libro leído.|Kein Buch gelesen.
+Aucun livre à lire.|No books to read.|Ningún libro por leer.|Kein Buch zu lesen.
+Aucun favori.|No favourites.|Ningún favorito.|Keine Favoriten.
+Aucun livre trouvé.|No books found.|Ningún libro encontrado.|Kein Buch gefunden.
+Les livres sans indication de lecture sont à la fin.|Books with no reading status come last.|Los libros sin indicar están al final.|Bücher ohne Angabe stehen am Ende.
+D'autres idées|More ideas|Otras ideas|Andere Ideen
+Indiquer mes lectures|Set my reading status|Indicar mis lecturas|Lesestand angeben
+Voir les dates de retour|See return dates|Ver fechas de devolución|Rückgabedaten ansehen`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+PT.push([/^Terminé le (.+)$/,['Finished on $1','Terminado el $1','Beendet am $1']],[/^Sans indication : (\d+)$/,['Not set: $1','Sin indicar: $1','Ohne Angabe: $1']],[/^(\d+) livres? prêtés?$/,['$1 book(s) lent','$1 libro(s) prestado(s)','$1 Buch/Bücher verliehen']],[/^(\d+) prêts? en retard$/,['$1 overdue loan(s)','$1 préstamo(s) con retraso','$1 überfällige Ausleihe(n)']],[/^(\d+) livres? pas encore lus?$/,['$1 book(s) not read yet','$1 libro(s) sin leer','$1 Buch/Bücher noch nicht gelesen']],[/^(\d+) livres? commencés?$/,['$1 book(s) started','$1 libro(s) empezado(s)','$1 Buch/Bücher angefangen']],[/^(\d+) livres? lus?$/,['$1 book(s) read','$1 libro(s) leído(s)','$1 Buch/Bücher gelesen']],[/^(\d+) livres? favoris?$/,['$1 favourite book(s)','$1 libro(s) favorito(s)','$1 Lieblingsbuch/-bücher']],[/^(\d+) livres? trouvés?$/,['$1 book(s) found','$1 libro(s) encontrado(s)','$1 Buch/Bücher gefunden']]);
+
 /* ----- Routage et démarrage ----- */
-const EX={au:vAu,pr:vPr,inf:vInf,ser:vSer,cor:vCor,ami:vAmi};
+const EX={au:vAu,pr:vPr,inf:vInf,ser:vSer,cor:vCor,ami:vAmi,lec:vLec};
 const g0=go;
 /* données illisibles : pas de bibliothèque vide trompeuse, seul Profil (import) reste ouvert */
 const vBad=()=>M('<h1>'+esc(BF.t(24,S))+'</h1><div class="cd"><p>'+esc(BF.t(25,S))+'</p><button class="btn" onclick="go(\'pf\')">'+esc(BF.t(23,S))+'</button></div>');

@@ -105,3 +105,10 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 - `carte.js` (`CT.pose`) : carte sans bibliothèque, dans la fenêtre des librairies ; la position de la personne est dessinée sur l'appareil, jamais envoyée.
 - `bf3nouv` passe en `v:2` : l'ancienne mémoire des nouveautés est recalculée.
 - Chantier 28 : chaque livre de `bf3nouv` peut porter `iv` (image Inventaire, vide si absente), `id` (date), `cover` et `cd` (autre source, date). Champs facultatifs : `v` ne change pas.
+
+## État de lecture et questions (chantier 31)
+- Champs facultatifs d'un livre : `lu` (`non` à lire, `cours` commencé, `oui` lu ; vide ou absent : pas indiqué) et `luD` (AAAA-MM-JJ, seulement quand un livre commencé est terminé). Toute autre valeur est ignorée (`luDe`). Ne jamais deviner un état ni une date.
+- À ne pas confondre avec `status: reading`, qui dit que le livre est **sorti** de l'étagère. Le sortir pour lire le marque aussi `cours` ; au retour, l'appli propose « Je l'ai fini ».
+- Les anciennes versions gardent ces champs sans les afficher, y compris par la synchronisation. Ils ne partent ni chez les amis ni dans un lien partagé.
+- `questions.js` (`BQ.lis`) reconnaît des mots en quatre langues, sur l'appareil, sans réseau. Un titre ou un auteur écrit tel quel passe toujours avant une question.
+- Une question nouvelle : l'ajouter dans `T` (ordre important) et dans `quRep` (`app.html`).

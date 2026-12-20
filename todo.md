@@ -3,6 +3,7 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## ✅ Terminé
+- Chantier 31 : questions toutes prêtes et écrites (« Que n'ai-je pas lu ? »), état de lecture (à lire, commencé, lu), écran « Mes lectures »
 - Chantier 30 : messages entre amis, envoi d'un livre, demande de prêt acceptée ou refusée
 - Chantier 29 : Bookfinder ne parle plus que de livres (anciens DVD, disques et jeux conservés) ; liens légaux et aide au bas du Profil seulement
 - Chantier 28 : couvertures des nouveautés bien plus complètes (Inventaire d'abord, puis BnF, Google Books, Open Library)
