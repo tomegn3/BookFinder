@@ -1,5 +1,5 @@
 /* Amis sur invitation (Firestore, avec le compte de synchronisation). Les accès sont décidés par les règles Firebase, pas par ce fichier.
-   partages/{uid} = pseudo + liste choisie (lu par les amis) · prives/{uid} = numéros des livres choisis (lu par soi seul)
+   partages/{uid} = pseudo + liste choisie (lu par les amis) · prives/{uid} = numéros des livres choisis et conversations lues (lu par soi seul)
    invitations/{code} · liens/{uidA_uidB} · blocages/{qui_bloque_qui} · signalements/{qui_signale_qui} (jamais relu par l'appli)
    Ne partent jamais : place, prêts, notes, résumé, photos, e-mail. Repère local : bf3_amis {uid, h} = dernière liste envoyée. */
 (function(){
@@ -29,7 +29,7 @@ async function charge(){const u=moi(),P=await profil();if(!P)return null;
 /* première fois : rien n'est partagé */
 async function cree(p){const u=moi();await ecrit([pose('partages/'+u,{p:txt(p),d:txt(enc([])),a:{booleanValue:true}},{exists:false}),pose('prives/'+u,{d:txt('[]')})]);garde(enc([]))}
 /* pseudo et liste partent ensemble, seulement si rien n'a changé ailleurs entre-temps */
-async function publie(P,p,ids,R){const u=moi(),d=enc(R);if(d.length>100000)throw err('gros');await ecrit([pose('partages/'+u,{p:txt(p),d:txt(d),a:{booleanValue:true}},{updateTime:P.v}),pose('prives/'+u,{d:txt(JSON.stringify(ids.slice(0,MAXL)))})]);garde(d)}
+async function publie(P,p,ids,R){const u=moi(),d=enc(R);if(d.length>100000)throw err('gros');await ecrit([pose('partages/'+u,{p:txt(p),d:txt(d),a:{booleanValue:true}},{updateTime:P.v}),{...pose('prives/'+u,{d:txt(JSON.stringify(ids.slice(0,MAXL)))}),updateMask:{fieldPaths:['d']}}]);garde(d)}
 /* après une synchronisation réussie : un titre corrigé ou un livre parti est mis à jour chez les amis.
    Le choix des livres est relu sur le compte : un autre appareil a pu le changer. */
 let pause=0,vif=false;
@@ -41,8 +41,9 @@ async function invitation(code){let d=null;try{d=await lire('invitations/'+code)
 async function accepte(i){const u=moi(),id=paire(i.de,u);try{await ecrit([pose('liens/'+id,{u:{arrayValue:{values:[txt(i.de),txt(u)]}},de:txt(i.de),i:txt(i.code)},{exists:false}),ote('invitations/'+i.code)])}catch(x){throw x.c==='acces'||x.c==='conflit'?err('finie'):x}}
 const annule=code=>ecrit([ote('invitations/'+code)]),retire=id=>ecrit([ote('liens/'+paire(id,moi()))]);
 const bloque=(id,p)=>ecrit([ote('liens/'+paire(id,moi())),pose('blocages/'+moi()+'_'+id,{de:txt(moi()),qui:txt(id),p:txt(p)},{exists:false})]),debloque=id=>ecrit([ote('blocages/'+moi()+'_'+id)]);
-const signale=(id,p,m)=>ecrit([pose('signalements/'+moi()+'_'+id,{de:txt(moi()),qui:txt(id),p:txt(p),m:txt(m),t:{timestampValue:new Date().toISOString()}},{exists:false})]);
+/* x : copie des messages signalés, seulement si la raison est « un message » */
+const signale=(id,p,m,x)=>ecrit([pose('signalements/'+moi()+'_'+id,{de:txt(moi()),qui:txt(id),p:txt(p),m:txt(m),...(x?{x:txt(x.slice(0,3000))}:{}),t:{timestampValue:new Date().toISOString()}},{exists:false})]);
 async function efface(){const u=moi(),[L,I,B]=await Promise.all([cherche('liens','u','ARRAY_CONTAINS'),cherche('invitations','de','EQUAL'),cherche('blocages','de','EQUAL')]);
  await ecrit([ote('partages/'+u),ote('prives/'+u),...L.map(l=>ote('liens/'+fin(l))),...I.map(i=>ote('invitations/'+fin(i))),...B.map(b=>ote('blocages/'+fin(b)))]);oublie()}
-window.BA={MAXL,JOURS,pseudo,local,charge,cree,publie,suit,invite,invitation,accepte,annule,retire,bloque,debloque,signale,efface,lignes,enc};
+window.BA={MAXL,JOURS,pseudo,local,charge,cree,publie,suit,invite,invitation,accepte,annule,retire,bloque,debloque,signale,efface,lignes,enc,outils:{A,val,moi,paire,base,lire,cherche,ecrit,pose,ote,fin,pj}};
 })();

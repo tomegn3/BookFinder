@@ -71,6 +71,16 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 - Après une synchronisation réussie, `BFS.apres` met la liste à jour si un livre choisi a changé. Le choix est relu sur le compte avant d'écrire. Repère local : `bf3_amis`, effacé à la déconnexion.
 - Les signalements se lisent seulement dans la console Firebase.
 
+## Messages et prêts entre amis (chantier 30)
+- `messages.js` (`BM`) utilise les outils de `amis.js` (`BA.outils`). L'écran est la couche « Messages et prêts entre amis » de `app.html` (`diVa`).
+- `discussions/{uidA_uidB}` {`u`, `de`, `t`} = dernier mouvement ; `…/messages/{m}` {`de`, `k` (`m` texte, `l` livre), `x` ≤ 500, `l`, `t`} ; `…/prets/{p}` {`de` = emprunteur, `e`, `l`, `r` = retour, `t`, `q`}.
+- États d'un prêt : `demande` → `oui` ou `non` (le prêteur), `annule` (l'emprunteur) ; `oui` → `rendu` (le prêteur). Les règles refusent tout autre passage.
+- Les heures sont posées par le serveur (`REQUEST_TIME`). Un message porte un numéro tiré d'avance : un nouvel essai ne crée pas de doublon.
+- `prives/{uid}.v` retient jusqu'où chaque conversation a été lue. Toute écriture dans `prives` utilise un `updateMask`.
+- Tant que les règles du chantier 30 ne sont pas en place, `DI.ok` vaut `false` : les boutons sont cachés et les amis marchent comme avant.
+- Coût : écran ouvert, une lecture toutes les 15 secondes ; sinon au plus un contrôle toutes les 2 minutes. Aucune notification quand l'appli est fermée.
+- Accepter un prêt note le livre prêté dans la bibliothèque du prêteur ; chez l'emprunteur, rien n'est ajouté à ses livres.
+
 ## Même profil partout (chantier 23)
 - `profil.js` (`BR`), facultatif et désactivé au départ, à activer sur chaque appareil. Suit : `S.theme`, `S.bio`, `S.photo`, `S.fond`. Jamais : langue, pseudo, forfait, clé Google.
 - Sur le compte : `biblio/{uid}/photos/profil` (style, texte, empreintes des images), `photos/profil-photo` et `photos/profil-fond` (images, relues seulement si l'empreinte change). Mêmes règles Firebase que la bibliothèque : rien à changer.

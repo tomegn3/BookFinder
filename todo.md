@@ -3,6 +3,7 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## ✅ Terminé
+- Chantier 30 : messages entre amis, envoi d'un livre, demande de prêt acceptée ou refusée
 - Chantier 29 : Bookfinder ne parle plus que de livres (anciens DVD, disques et jeux conservés) ; liens légaux et aide au bas du Profil seulement
 - Chantier 28 : couvertures des nouveautés bien plus complètes (Inventaire d'abord, puis BnF, Google Books, Open Library)
 - Chantier 27 : nouveautés bien plus rapides (demandes groupées, préparées à l'ouverture)
@@ -52,7 +53,7 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 3. Quotas et parrainage côté serveur (+10 emplacements par ami abonné)
 4. Photo d'une étagère : reconnaître les titres (IA, serveur requis)
 5. Déplacer un livre : nouvelle photo et comparaison avant / après
-6. Amis, messagerie, partage de collection, notes et avis publics
+6. Notes et avis publics
 7. Nouveautés et meilleures ventes, suivi des commandes
 8. Vidéo de démonstration et vraies captures d'écran
 9. Choisir le logo et le nom (voir pilotage › Identité) et vérifier leur disponibilité
