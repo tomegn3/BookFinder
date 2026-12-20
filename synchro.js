@@ -90,7 +90,7 @@ function premier(L,R){L=copie(L);const idm=new Map(),nums=new Map(),num=x=>{x=St
 
 /* ----- service ----- */
 let jeton=null;
-async function appel(u,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000+Math.min(240000,(o&&o.body?o.body.length:0)/25));let r;try{r=await fetch(u,Object.assign({signal:c.signal,cache:'no-store'},o));const x=await r.text();return{s:r.status,j:pj(x)||{}}}catch(e){throw err('reseau')}finally{clearTimeout(t)}}
+async function appel(u,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000+Math.min(240000,(o&&o.body?o.body.length:0)/25));let r;try{r=await fetch(u,Object.assign({signal:c.signal,cache:'no-store'},o));const x=await r.text();return{s:r.status,j:pj(x)||{},x}}catch(e){throw err('reseau')}finally{clearTimeout(t)}}
 const post=(u,b,h)=>appel(u,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify(b)});
 async function connecte(email,mdp){const r=await post(CFG.auth+'/accounts:signInWithPassword?key='+CFG.key,{email,password:mdp,returnSecureToken:true});
  if(r.s!==200){const m=String(r.j.error&&r.j.error.message||'');throw err(/INVALID_LOGIN|EMAIL_NOT_FOUND|INVALID_PASSWORD|INVALID_EMAIL|MISSING_/.test(m)?'mdp':/TOO_MANY/.test(m)?'essais':/USER_DISABLED/.test(m)?'acces':'panne')}
@@ -165,14 +165,16 @@ async function passe(ok){const id=etat().uid;if(!id)return'arret';
 const seul=f=>navigator.locks&&navigator.locks.request?navigator.locks.request('bf3_synchro',f):f();
 function lance(ok){if(!CFG.key||!etat().rt)return Promise.resolve('arret');if(encours){encore=true;return ok?encours.then(()=>lance(ok)):encours}
  etape='encours';affiche();
- encours=seul(()=>passe(ok)).catch(x=>{const c=x&&x.c||'panne';if(c!=='arret'){const e=etat();if(e.uid){e.pb=c;if(c==='session')delete e.rt;try{garde(e)}catch(y){}}}return c}).then(r=>{encours=null;etape='';affiche();if(r==='choix')demande();else if(r==='ok')notes();/* réseau pas encore revenu : quelques essais rapprochés avant le rythme normal */
+ encours=seul(()=>passe(ok)).catch(x=>{const c=x&&x.c||'panne';if(c!=='arret'){const e=etat();if(e.uid){e.pb=c;if(c==='session')delete e.rt;try{garde(e)}catch(y){}}}return c}).then(r=>{encours=null;etape='';affiche();if(r==='choix')demande();else if(r==='ok'){notes();try{window.BFS.apres()}catch(x){}}/* réseau pas encore revenu : quelques essais rapprochés avant le rythme normal */
  if(r==='ok')rate=0;if(encore){encore=false;plus(500)}else if((r==='reseau'||r==='panne')&&rate<4)plus([2000,4000,8000,15000][rate++]);return r});return encours}
 let minu=null,rate=0;const plus=ms=>{clearTimeout(minu);minu=setTimeout(()=>{if(choix)return;const e=etat();if(!e.rt)return;lance()},ms)};
 const change=()=>{try{const e=etat();if(e.rt&&e.bi&&!e.base)return true;return!!(e.rt&&e.base&&!pareil(e.base,serre(pj(get(K))||{})))}catch(e){return false}};
-function sortir(){const e=etat();jeton=null;choix=null;mem={};vus=new Map();dernier={};del(ST);if(e.bi)grand.ote(e.bi).catch(()=>{});return e}
+function sortir(){const e=etat();jeton=null;choix=null;mem={};vus=new Map();dernier={};del(ST);del('bf3_amis');if(e.bi)grand.ote(e.bi).catch(()=>{});return e}
 async function grandAvant(){let raw=null;try{raw=await grand.lit('avant-synchro')}catch(x){}if(typeof raw!=='string'||!pj(raw))return false;sortir();if(!set(K,raw))return false;location.reload();return true}
 function avant(){const a=pj(get(AV));if(!a&&get(AVI)!==null)return grandAvant();if(!a||typeof a.raw!=='string')return false;sortir();if(!set(K,a.raw))return false;location.reload();return true}
-window.BFS={on:()=>!!CFG.key,etat:()=>{const e=etat();return{email:e.email||'',ok:!!e.rt,pb:e.pb||'',last:e.last||'',etape,choix,attente:change(),avant:(pj(get(AV))||pj(get(AVI))||{}).d||''}},connecte,oubli,lance,sortir,avant,notes:()=>etat().notes||[],lu:()=>{const e=etat();delete e.notes;if(e.uid)garde(e)},reunir3,premier,serre,pareil,decoupe,lots};
+window.BFS={on:()=>!!CFG.key,etat:()=>{const e=etat();return{email:e.email||'',ok:!!e.rt,pb:e.pb||'',last:e.last||'',etape,choix,attente:change(),avant:(pj(get(AV))||pj(get(AVI))||{}).d||''}},connecte,oubli,lance,sortir,avant,notes:()=>etat().notes||[],lu:()=>{const e=etat();delete e.notes;if(e.uid)garde(e)},reunir3,premier,serre,pareil,decoupe,lots,apres:()=>{},
+ /* pour amis.js : même connexion, mêmes messages d'erreur */
+ api:{fs,uid:()=>{const e=etat();return e.rt?e.uid:''},racine:()=>'projects/'+CFG.project+'/databases/(default)/documents'}};
 
 /* ----- écran (app.html seulement) ----- */
 let affiche=()=>{},demande=()=>{},notes=()=>{},vue=()=>{};

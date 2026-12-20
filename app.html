@@ -172,7 +172,7 @@ details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;fon
 <main id="app"></main>
 <div id="md" class="md" onclick="if(event.target===this)closeM()"></div>
 <nav id="nav"></nav>
-<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script><script src="qr.js"></script><script src="partage.js"></script>
+<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script><script src="qr.js"></script><script src="partage.js"></script><script src="amis.js"></script>
 <script>
 const K={
 book:{l:'Livres',cr:'Auteur',pu:'Éditeur',co:'Collection',ic:'📖',g:['Roman','Policier','Science-fiction','Fantasy','Biographie','Histoire','Essai','BD et manga','Jeunesse','Poésie','Cuisine','Sciences','Art','Voyage','Autre']},
@@ -455,7 +455,7 @@ function vInf(){M('<h1>Aide et informations</h1><div class="cd">'+
  det('about','À propos','<p>Bookfinder aide à retrouver ses livres (et DVD, disques, jeux) chez soi, puis à partager ses découvertes.</p>')+
  det('legal','Mentions légales','<p>Bookfinder est un site personnel et gratuit, édité par un particulier à titre non professionnel.</p><p>Hébergeur : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p><p><a href="https://github.com/tomegn3/BookFinder/issues" target="_blank" rel="noopener">Écrire à l\'éditeur sur GitHub</a></p><p class="mu">Il faut un compte GitHub. Les messages sont publics : n\'y écrivez aucune information personnelle.</p>')+
  det('cgu','Conditions d\'utilisation','<p>Bookfinder est fourni pour un usage personnel et gratuit. Le service est fourni « en l\'état » ; pensez à exporter vos données.</p>')+
- det('priv','Politique de confidentialité','<p>Lorsque vous scannez un code-barres, l’image de la caméra est lue sur votre appareil : elle n’est ni enregistrée ni envoyée. Seul le numéro du livre est cherché dans des catalogues de livres.</p><p>'+(BFS.on()?'Sans synchronisation, vos livres et votre profil restent dans votre navigateur. Si vous activez la synchronisation, vos livres, meubles, prêts (avec les noms saisis), historique, favoris et wishlist, ainsi que votre adresse e-mail, sont aussi enregistrés chez Firebase, un service de Google.':'Actuellement, vos livres, votre profil et votre compte sont stockés uniquement dans votre navigateur ; aucune donnée n\'est envoyée à nos serveurs.')+'</p><p>Pour compléter une fiche, le titre, l\'auteur ou le numéro du livre est envoyé à Google Books, Open Library, la BnF, Inventaire et Apple Books, qui fournissent aussi des couvertures. « Trouver près de chez moi » ouvre un autre site, qui a ses propres règles. Comme tout site consulté, ces services et l\'hébergeur GitHub voient l\'adresse IP de votre appareil.</p><p>Durée : vos livres restent sur votre appareil jusqu\'à ce que vous les supprimiez, puis 30 jours dans sa corbeille, sauf si vous la videz. Les données synchronisées sont gardées tant que le compte de synchronisation existe.</p><p>Quand vous partagez une liste, son contenu est écrit dans le lien : Bookfinder n\'en garde aucune copie. Toute personne qui a le lien peut lire la liste.</p><p>Vos droits : vous pouvez consulter et corriger vos données dans l\'appli, les récupérer avec « Exporter » et demander la suppression de votre compte de synchronisation (contact dans les mentions légales). Vous pouvez aussi vous adresser à la CNIL.</p>')+
+ det('priv','Politique de confidentialité','<p>Lorsque vous scannez un code-barres, l’image de la caméra est lue sur votre appareil : elle n’est ni enregistrée ni envoyée. Seul le numéro du livre est cherché dans des catalogues de livres.</p><p>'+(BFS.on()?'Sans synchronisation, vos livres et votre profil restent dans votre navigateur. Si vous activez la synchronisation, vos livres, meubles, prêts (avec les noms saisis), historique, favoris et wishlist, ainsi que votre adresse e-mail, sont aussi enregistrés chez Firebase, un service de Google.':'Actuellement, vos livres, votre profil et votre compte sont stockés uniquement dans votre navigateur ; aucune donnée n\'est envoyée à nos serveurs.')+'</p><p>Pour compléter une fiche, le titre, l\'auteur ou le numéro du livre est envoyé à Google Books, Open Library, la BnF, Inventaire et Apple Books, qui fournissent aussi des couvertures. « Trouver près de chez moi » ouvre un autre site, qui a ses propres règles. Comme tout site consulté, ces services et l\'hébergeur GitHub voient l\'adresse IP de votre appareil.</p><p>Durée : vos livres restent sur votre appareil jusqu\'à ce que vous les supprimiez, puis 30 jours dans sa corbeille, sauf si vous la videz. Les données synchronisées sont gardées tant que le compte de synchronisation existe.</p><p>Quand vous partagez une liste, son contenu est écrit dans le lien : Bookfinder n\'en garde aucune copie. Toute personne qui a le lien peut lire la liste.</p><p>Si vous activez les amis, votre pseudo, les livres que vous choisissez, vos liens d\'amitié, vos invitations, vos blocages et vos signalements sont aussi enregistrés chez Firebase. Vos amis voient seulement votre pseudo et ces livres. « Quitter et tout effacer » les supprime, sauf les signalements, gardés le temps de les traiter. Cette fonction est réservée aux adultes.</p><p>Vos droits : vous pouvez consulter et corriger vos données dans l\'appli, les récupérer avec « Exporter » et demander la suppression de votre compte de synchronisation (contact dans les mentions légales). Vous pouvez aussi vous adresser à la CNIL.</p>')+
  det('ck','Cookies','<p>Bookfinder n\'utilise ni cookie publicitaire ni mesure d\'audience. L\'appli garde seulement vos livres, les couvertures déjà vues et ses propres fichiers dans votre navigateur, pour fonctionner.</p>')+
  '</div>')}
 function ckb(){let b=$('ck');if(b)b.remove();if(S.ck)return;b=document.createElement('div');b.id='ck';b.className='cd';
@@ -1131,7 +1131,7 @@ function syVue(neuf){if(!booted)return;const ou=x=>$(x)&&$(x).classList.contains
  if(ou('dg')){if(neuf&&$('pretsL'))loans();syP=1;return}
  if(ou('md')){const m=$('md'),id=+m.dataset.cur,pris=[...m.querySelectorAll('select')].some(s=>[...s.options].some(o=>o.selected!==o.defaultSelected)&&s.selectedIndex>0);
   if(seen[id]&&!f&&!pris&&sig9(id)!==seen[id]){if(S.it.some(i=>i.id===id)){const c=m.querySelector('.mc'),y=c?c.scrollTop:0;openItem(id);const d=m.querySelector('.mc');if(d)d.scrollTop=y}else{closeM();toast(BF.t(20,S))}}syP=1;return}
- if(f||tab==='add'||tab==='pf'||tab==='ser'){syP=1;return}
+ if(f||tab==='add'||tab==='pf'||tab==='ser'||tab==='ami'){syP=1;return}
  syP=0;const y=scrollY;go(tab);scrollTo(0,y)}
 if(BFS.on())setInterval(()=>{if(syP)syVue()},800);
 BFS.ecran({affiche:syDraw,demande:()=>{if(syLibre())syAsk()},notes:syNotes,vue:syVue});
@@ -1596,7 +1596,7 @@ PT.push([/^Tout voir \((\d+)\)$/,['See all ($1)','Ver todo ($1)','Alle ansehen (
 TABS.splice(0,TABS.length,['home','',''],['wi','',''],['add','',''],['rg','',''],['pf','','']);
 Object.assign(L.fr,{home:'Bibliothèque',dec:'Découvrir'});Object.assign(L.en,{home:'Library',dec:'Discover'});Object.assign(L.es,{home:'Biblioteca',dec:'Descubrir'});Object.assign(L.de,{home:'Bibliothek',dec:'Entdecken'});
 IC.home=IC.col;IC.dec='<path d="m12 3 2.6 5.8 6.400.7-4.800 4.200 1.400 6.300L12 16.800 6.400 20l1.400-6.300L3 9.500l6.400-.7z"/>';IC.photo='<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/>';
-const renT=renderNav;renderNav=t=>{renT({col:'home',cor:'pf',inf:'pf',ser:'add'}[t]||t);$('nav').querySelectorAll('button').forEach(b=>{if(b.classList.contains('on'))b.setAttribute('aria-current','page')})};
+const renT=renderNav;renderNav=t=>{renT({col:'home',cor:'pf',inf:'pf',ser:'add',ami:'pf'}[t]||t);$('nav').querySelectorAll('button').forEach(b=>{if(b.classList.contains('on'))b.setAttribute('aria-current','page')})};
 const vwD=vWi;vWi=function(){vwD();const h=$('app').querySelector('h1');h.textContent=tr('dec');const w=$('wl'),t=w&&w.previousElementSibling;if(t)t.insertAdjacentHTML('beforebegin','<div id="reco"></div>');recoInto()};
 const vhR=vHome;vHome=function(){vhR();const r=$('reco');if(r)r.remove()};
 
@@ -1654,11 +1654,11 @@ Impossible de lire cette image.|This image cannot be read.|No se puede leer esta
 /* ----- Partager une liste par lien (partage.js) ----- */
 const PD="Partager des livres";let parMot='';
 const parL=()=>S.it.filter(i=>sel.has(i.id));
-const clP=colList;colList=function(){if(selOn!=='p')return clP();const r=colRows();$('cn').textContent=r.length+' objet'+(r.length>1?'s':'');
+const clP=colList;colList=function(){if(selOn!=='p'&&selOn!=='a')return clP();const r=colRows();$('cn').textContent=r.length+' objet'+(r.length>1?'s':'');
  $('clist').innerHTML=r.map(i=>{const on=sel.has(i.id);return'<div class="cd it sl'+(on?' on':'')+'" role="checkbox" tabindex="0" aria-checked="'+on+'" onclick="parT('+i.id+')" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();parT('+i.id+')}" data-s="'+i.id+'"><span class="ck">'+(on?'✓':'')+'</span>'+cov(i)+'<div class="ib"><b>'+esc(i.title)+'</b><div class="mu sm">'+esc(i.author)+'</div></div></div>'}).join('')+
- '<div class="cd sel"><b id="s_n" role="status"></b><div class="row w"><button class="btn" id="p_v" onclick="parVoir()">Voir la liste</button><button class="btn g" onclick="selFin();vCol()">Annuler</button></div></div>';parN()};
-const parN=()=>{const n=parL().length;$('s_n').textContent=n?n+(n>1?' objets cochés':' objet coché'):'Cochez les livres à partager';$('p_v').disabled=!n};
-function parT(id){if(!sel.has(id)&&parL().length>=BP.MAX){toast('30 livres au maximum par liste.');return}const on=!sel.has(id);on?sel.add(id):sel.delete(id);
+ '<div class="cd sel"><b id="s_n" role="status"></b><div class="row w"><button class="btn" id="p_v" onclick="'+(selOn==='a'?'amEnvoi()">Continuer':'parVoir()">Voir la liste')+'</button><button class="btn g" onclick="'+(selOn==='a'?'go(\'ami\')':'selFin();vCol()')+'">Annuler</button></div></div>';parN()};
+const parN=()=>{const n=parL().length;$('s_n').textContent=n?n+(n>1?' objets cochés':' objet coché'):selOn==='a'?'Cochez les livres que vos amis verront':'Cochez les livres à partager';$('p_v').disabled=!n&&selOn!=='a'};
+function parT(id){if(!sel.has(id)&&parL().length>=(selOn==='a'?BA.MAXL:BP.MAX)){toast(selOn==='a'?'200 livres au maximum.':'30 livres au maximum par liste.');return}const on=!sel.has(id);on?sel.add(id):sel.delete(id);
  const e=document.querySelector('[data-s="'+id+'"]');if(e){e.classList.toggle('on',on);e.setAttribute('aria-checked',on);e.querySelector('.ck').textContent=on?'✓':''}parN()}
 const parU=()=>BP.lien(parL(),parMot,new URL('liste.html',location.href).href.split(/[?#]/)[0]);
 function parVoir(){BF.sync(S);if(!parL().length){parN();return}const u=parU(),v=u?BP.lit(u.slice(u.indexOf('#'))):null;
@@ -1721,8 +1721,188 @@ Plus de détails (facultatif)|More details (optional)|Más detalles (opcional)|W
 Dicter le titre|Dictate the title|Dictar el título|Titel diktieren
 Dicter le nom|Dictate the name|Dictar el nombre|Namen diktieren`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
 
+/* ----- Amis sur invitation (amis.js). Réservé aux comptes de synchronisation ; rien n'est partagé au départ. ----- */
+let AM=null,amVu='';const amS=x=>{const t=()=>{try{return sessionStorage}catch(e){return null}},s=t();if(!s)return'';try{if(x===undefined)return s.getItem('bf_ami')||'';x?s.setItem('bf_ami',x):s.removeItem('bf_ami')}catch(e){}return''};
+const amE={acces:'Les amis ne sont pas encore activés sur ce service.',reseau:'Pas d\'Internet : réessayez quand le réseau sera revenu.',quota:'Limite gratuite du jour atteinte. Réessayez demain.',session:'Votre connexion a expiré : reconnectez-vous dans Profil.',conflit:'Cela vient de changer sur un autre appareil. L\'écran a été actualisé.',gros:'Liste trop longue : retirez quelques livres.',finie:'Cette invitation n\'est plus valable. Demandez un nouveau lien.'},amErr=x=>amE[x&&x.c]||'Le service ne répond pas. Réessayez dans un moment.';
+/* une action à la fois : boutons inactifs pendant l'envoi, puis écran relu */
+let amOcc=false;async function amFait(f,ok,apres){if(amOcc)return;amOcc=true;document.querySelectorAll('#ami button,#dg button').forEach(b=>b.disabled=true);let bien=false;
+ try{await f();bien=true;dgx();if(ok)toast(ok)}catch(x){dgx();toast(amErr(x))}finally{amOcc=false}if(bien&&apres)apres();if(tab==='ami')await vAmi();return bien}
+const amRows=ids=>{const s=new Set(ids);return S.it.filter(i=>s.has(i.id)&&!BF.gone(i)).map(BP.rang).filter(r=>r[0]).slice(0,BA.MAXL)};
+BFS.apres=()=>{if(!BA.local()||BF.unreadable())return;BF.sync(S);BA.suit(amRows)};
+const amN=n=>n+' livre'+(n>1?'s':''),amLiv=(L,act)=>L.map((i,n)=>'<div class="it aml">'+cov({title:i.title,genre:'',cover:i.cover,isbn:i.isbn,noC:1})+'<div class="ib"><b>'+esc(i.title)+'</b><div class="mu sm">'+esc(i.author)+'</div>'+(act?'<div id="aw'+n+'">'+act(i,n)+'</div>':'')+'</div></div>').join('');
+const amM=h=>{M(h);ftr()};/* l'écran arrive après l'appel au service : le pied de page est remis */
+const amHaut=(h,r)=>'<div id="ami"><button class="lk" onclick="'+r+'">‹ Retour</button><h1>'+h+'</h1>';
+async function vAmi(){const e=BFS.etat();amVu='';
+ if(!BFS.on()||!e.ok){amM(amHaut('Amis','go(\'pf\')')+'<div class="cd"><p>Les amis demandent un compte de synchronisation. Pour le moment, les comptes sont ouverts un par un, sur invitation.</p>'+(amS()?'<p><b>Votre invitation est gardée : connectez-vous, puis revenez ici.</b></p>':'')+'<button class="btn" onclick="go(\'pf\')">Ouvrir la synchronisation</button></div></div>');return}
+ if(!AM||AM.uid!==BFS.api.uid()){AM=null;amM(amHaut('Amis','go(\'pf\')')+'<p class="mu" role="status">Chargement…</p></div>')}
+ let d;const u=BFS.api.uid();try{d=await BA.charge()}catch(x){if(tab!=='ami'||amVu)return;amM(amHaut('Amis','go(\'pf\')')+'<div class="cd" role="alert"><p>'+amErr(x)+'</p><button class="btn" onclick="vAmi()">Réessayer</button></div></div>');return}
+ if(u!==BFS.api.uid())return;AM={uid:u,d};if(tab!=='ami'||amVu)return;d?amListe():amDebut();amInv()}
+/* ----- activation ----- */
+function amDebut(){amM(amHaut('Amis','go(\'pf\')')+(amS()?'<p class="mu" role="status">Une invitation vous attend : activez d\'abord les amis.</p>':'')+'<div class="cd"><h3>Montrer quelques livres à vos amis</h3><p>Un petit cercle privé, sur invitation. Au départ, rien n\'est partagé : vous choisissez chaque livre.</p>'+
+ '<p class="mu">Vos amis voient votre pseudo et les livres choisis : titre, auteur, type, ISBN, couverture de catalogue. Ils ne voient jamais vos rangements, vos prêts, vos notes, vos photos ni votre adresse e-mail.</p>'+
+ '<label for="am_p">Votre pseudo</label><input id="am_p" maxlength="20" autocomplete="off" aria-describedby="am_a"><p class="mu sm" id="am_a">De 2 à 20 caractères. Évitez votre nom complet.</p>'+
+ '<label class="amc"><input type="checkbox" id="am_18"> J\'ai 18 ans ou plus.</label><label class="amc"><input type="checkbox" id="am_r"> Je respecte les autres : ni contenu illégal ou haineux, ni publicité, ni information sur une autre personne.</label>'+
+ '<p class="mu">Le pseudo et les livres choisis sont enregistrés chez Firebase, un service de Google.</p><p id="am_e" role="alert"></p><button class="btn" onclick="amCree()">Activer les amis</button></div></div>')}
+function amCree(){const p=BA.pseudo($('am_p').value),r=$('am_e');if(!p){r.textContent='Pseudo non valide : 2 à 20 caractères, sans @ : / < >.';$('am_p').focus();return}if(!$('am_18').checked||!$('am_r').checked){r.textContent='Cochez les deux cases pour continuer.';return}amFait(()=>BA.cree(p),'Amis activés.')}
+/* ----- écran principal ----- */
+function amListe(){const D=AM.d,n=BA.lignes(D.moi.d).length,qd=f=>new Date(f).toLocaleDateString({fr:'fr-FR',en:'en-GB',es:'es-ES',de:'de-DE'}[S.lang]||'fr-FR',{day:'2-digit',month:'2-digit'});
+ amM(amHaut('Amis','go(\'pf\')')+'<p class="mu">Votre pseudo : <b>'+esc(D.moi.p)+'</b></p>'+
+ '<div class="cd"><h3>Ma liste partagée</h3><p>'+(n?(n>1?'Vos amis voient '+n+' livres.':'Vos amis voient 1 livre.'):'Vous ne partagez aucun livre.')+'</p><div class="row w"><button class="btn" onclick="amChoix()">Choisir les livres</button>'+(n?'<button class="btn g" onclick="amApercu()">Voir ma liste</button>':'')+'</div></div>'+
+ '<div class="cd"><h3>Mes amis</h3>'+(D.amis.length?D.amis.map((a,k)=>'<button class="aml amb" onclick="amVoir('+k+')"><b>'+esc(a.p||'Ami sans pseudo')+'</b><span class="mu">'+(a.it.length?amN(a.it.length):'aucun livre partagé')+'</span></button>').join(''):'<p class="mu">Pas encore d\'ami. Envoyez une invitation à une personne que vous connaissez.</p>')+
+ '<div class="row w"><button class="btn" onclick="amInvite()">Inviter un ami</button><button class="btn g" onclick="amRecu()">J\'ai reçu une invitation</button></div></div>'+
+ (D.inv.length?'<div class="cd"><h3>Invitations en attente</h3>'+D.inv.map((i,k)=>'<div class="aml amb"><span>'+(new Date(i.fin)<new Date()?'Expirée':'Valable jusqu\'au '+qd(i.fin))+'</span><button class="lk" onclick="amAnnule('+k+')">Annuler l\'invitation</button></div>').join('')+'</div>':'')+
+ (D.blo.length?'<div class="cd"><h3>Personnes bloquées</h3>'+D.blo.map((b,k)=>'<div class="aml amb"><b>'+esc(b.p)+'</b><button class="lk" onclick="amDebl('+k+')">Débloquer</button></div>').join('')+'</div>':'')+
+ '<div class="row w"><button class="btn g" onclick="amPseudo()">Changer de pseudo</button><button class="btn g" onclick="amEfface()">Quitter et tout effacer</button></div></div>')}
+const amAnnule=k=>{const i=AM.d.inv[k];amFait(()=>BA.annule(i.code),'Invitation annulée.')},amDebl=k=>{const b=AM.d.blo[k];sured('Débloquer '+esc(b.p)+' ?','Cette personne ne redevient pas votre ami : il faudra une nouvelle invitation.',()=>amFait(()=>BA.debloque(b.id),'Personne débloquée.'),'Débloquer')};
+function amPseudo(){askd('Changer de pseudo',[{id:'p',l:'Votre pseudo',v:AM.d.moi.p}],v=>{const p=BA.pseudo(v.p);if(!p){toast('Pseudo non valide : 2 à 20 caractères, sans @ : / < >.');return false}if(p!==AM.d.moi.p)amPub(p,AM.d.moi.ids,'Pseudo changé.')});const i=$('d_p');if(i)i.maxLength=20}
+const amPub=(p,ids,ok,ap)=>{BF.sync(S);return amFait(()=>BA.publie(AM.d.moi,p,ids,amRows(ids)),ok,ap)};
+const amEfface=()=>sured('Quitter et tout effacer ?','Votre pseudo, votre liste partagée, vos amis, vos invitations et vos blocages seront effacés. Vos livres ne changent pas. Cette action est définitive.',()=>amFait(()=>BA.efface(),'Tout est effacé.'),'Tout effacer');
+/* ----- choisir et relire sa liste ----- */
+function amChoix(){if(!AM||!AM.d)return;const ids=AM.d.moi.ids;BF.sync(S);F={kind:'',status:'',sort:'title',view:F.view,q:''};go('col');sel.clear();S.it.forEach(i=>{if(ids.includes(i.id)&&!BF.gone(i))sel.add(i.id)});selOn='a';vCol();scrollTo(0,0)}
+function amEnvoi(){BF.sync(S);const L=parL().filter(i=>!BF.gone(i)),ids=L.map(i=>i.id);
+ const o=dg('<h3>'+(L.length?'Vos amis verront cette liste':'Ne plus partager aucun livre ?')+'</h3>'+(L.length?'<div class="parl">'+amLiv(BA.lignes(BA.enc(amRows(ids))))+'</div><p class="mu">La liste suit votre bibliothèque : un titre corrigé est corrigé chez vos amis, un livre donné ou supprimé disparaît.</p>':'<p class="mu">Vos amis verront une liste vide.</p>')+'<div class="row w"><button class="btn" id="am_ok">'+(L.length?'Partager avec mes amis':'Ne plus partager')+'</button><button class="btn g" onclick="dgx()">Retour</button></div>');
+ o.querySelector('#am_ok').onclick=()=>amPub(AM.d.moi.p,ids,L.length?'Liste partagée.':'Plus aucun livre partagé.',()=>{selFin();go('ami')})}
+const amApercu=()=>dg('<h3>Ce que vos amis voient</h3><p><b>'+esc(AM.d.moi.p)+'</b></p><div class="parl">'+amLiv(BA.lignes(AM.d.moi.d))+'</div><button class="btn" style="width:100%" onclick="dgx()">Fermer</button>');
+/* ----- la liste d'un ami ----- */
+const amMeme=(a,i)=>(i.isbn&&String(a.isbn||'').replace(/[^0-9Xx]/g,'').toUpperCase()===i.isbn)||(fold(a.title)===fold(i.title)&&(!a.author||!i.author||fold(a.author)===fold(i.author)));
+const amAct=(i,n)=>S.it.some(a=>!BF.gone(a)&&amMeme(a,i))?'<span class="mu">✓ Déjà chez vous</span>':S.wi.some(a=>amMeme(a,i))?'<span class="mu">✓ Dans votre wishlist</span>':'<button class="lk" onclick="amEnvie('+n+')">Ajouter à ma wishlist</button>';
+let amA=null;function amVoir(k){const a=AM.d.amis[k];if(!a)return;amA=a;amVu=a.id;BF.sync(S);amM(amHaut(esc(a.p||'Ami sans pseudo'),'amVu=\'\';amListe()')+'<p class="mu">'+(a.it.length?amN(a.it.length):'Aucun livre partagé pour le moment.')+'</p>'+(a.it.length?'<div class="cd">'+amLiv(a.it,amAct)+'</div><p class="mu">Ce que vous ajoutez à votre wishlist n\'est pas envoyé à votre ami.</p>':'')+
+ '<div class="cd"><h3>Gérer cette personne</h3><div class="row w"><button class="btn g" onclick="amRetire()">Retirer de mes amis</button><button class="btn g" onclick="amBloque()">Bloquer</button><button class="btn g" onclick="amSignale()">Signaler</button></div></div></div>');scrollTo(0,0)}
+function amEnvie(n){const i=amA&&amA.it[n];if(!i)return;BF.sync(S);if(!S.wi.some(w=>amMeme(w,i))){S.wi.unshift({id:uid(),title:i.title,author:i.author,kind:i.kind,cover:i.cover,isbn:i.isbn});save()}$('aw'+n).innerHTML=amAct(i,n);toast('Ajouté à votre wishlist.')}
+const amRetire=()=>sured('Retirer '+esc(amA.p||'cette personne')+' de vos amis ?','Vous ne verrez plus vos listes, ni l\'un ni l\'autre. Ce qui a déjà été vu ou noté ne peut pas être repris.',()=>amFait(()=>BA.retire(amA.id),'Ami retiré.'),'Retirer');
+const amBloque=()=>sured('Bloquer '+esc(amA.p||'cette personne')+' ?','Vous ne serez plus amis, et aucune invitation ne marchera entre vous. Cette personne n\'est pas prévenue.',()=>amFait(()=>BA.bloque(amA.id,amA.p||'Ami sans pseudo'),'Personne bloquée.'),'Bloquer');
+function amSignale(){const a=amA,o=dg('<h3>Signaler '+esc(a.p||'cette personne')+'</h3><p class="mu">Le responsable de Bookfinder verra votre signalement et cette liste. La personne signalée n\'est pas prévenue.</p><label for="am_m">Raison</label><select id="am_m"><option value="liste">Un titre déplacé ou illégal</option><option value="pseudo">Un pseudo déplacé</option><option value="autre">Autre raison</option></select><label class="amc"><input type="checkbox" id="am_b" checked> Bloquer aussi cette personne</label><div class="row w"><button class="btn" id="am_s">Envoyer le signalement</button><button class="btn g" onclick="dgx()">Annuler</button></div>');
+ o.querySelector('#am_s').onclick=()=>{const m=$('am_m').value,b=$('am_b').checked,p=a.p||'Ami sans pseudo';let deja=false;amFait(async()=>{try{await BA.signale(a.id,p,m)}catch(x){if(x.c!=='acces'&&x.c!=='conflit')throw x;deja=true}if(b)await BA.bloque(a.id,p)}).then(ok=>{if(ok)toast(deja?'Vous avez déjà signalé cette personne.':'Signalement envoyé.')})}}
+/* ----- invitations ----- */
+const amLien=c=>location.href.split(/[?#]/)[0]+'#ami-'+c;
+async function amInvite(){if(AM.d.inv.length>=10){toast('10 invitations en attente au maximum.');return}let c='';if(!await amFait(async()=>{c=await BA.invite(AM.d.moi)})||!c)return;const u=amLien(c);
+ const o=dg('<h3>Votre invitation est prête</h3><p>Envoyez ce lien à une seule personne. Il sert une fois, pendant 7 jours.</p><p class="mu">Cette personne verra votre pseudo et votre liste partagée. Elle doit avoir un compte de synchronisation et 18 ans ou plus.</p><input id="am_u" readonly aria-label="Lien d\'invitation" value="'+esc(u)+'"><div class="row w">'+(navigator.share?'<button class="btn" id="am_v">Envoyer le lien</button>':'')+'<button class="btn'+(navigator.share?' g':'')+'" id="am_k">Copier le lien</button><button class="btn g" onclick="dgx()">Fermer</button></div>');
+ const cp=async()=>{try{await navigator.clipboard.writeText(u);toast('Lien copié.')}catch(e){const x=$('am_u');x.focus();x.select();toast('Copiez le lien affiché.')}};o.querySelector('#am_k').onclick=cp;const v=o.querySelector('#am_v');if(v)v.onclick=()=>navigator.share({url:u}).then(()=>dgx(),e=>{if(!e||e.name!=='AbortError')cp()})}
+const amCode=s=>(/(?:^|#ami-)([\w-]{22})$/.exec(String(s||'').trim())||[])[1]||'';
+const amRecu=()=>askd('J\'ai reçu une invitation',[{id:'l',l:'Collez le lien reçu'}],v=>{const c=amCode(v.l);if(!c){toast('Ce lien n\'est pas une invitation Bookfinder.');return false}amS(c);setTimeout(amInv,0)},'Continuer');
+let amQ=false;async function amInv(){const c=amS();if(!c||!AM||!AM.d||amQ||tab!=='ami')return;
+ /* une autre question est ouverte (synchronisation) : celle-ci attend son tour */
+ const prise=()=>$('dg')&&$('dg').classList.contains('open')&&(setTimeout(amInv,700),true);if(prise())return;amQ=true;let i;try{i=await BA.invitation(c)}catch(x){if(x.c==='finie')amS('');toast(amErr(x));return}finally{amQ=false}
+ if(tab!=='ami'||amS()!==c||prise())return;if(i.moi){amS('');toast('C\'est votre propre invitation : envoyez-la à un ami.');return}if(AM.d.amis.some(a=>a.id===i.de)){amS('');toast('Vous êtes déjà amis.');return}
+ const n=BA.lignes(AM.d.moi.d).length,o=dg('<h3>Devenir ami avec '+esc(i.p||'cette personne')+' ?</h3><p>Acceptez seulement si vous connaissez cette personne.</p><p class="mu">Elle verra votre pseudo et votre liste partagée. Vous verrez les siens.</p><p class="mu">'+(n?'Livres que vous partagez : '+n:'Vous ne partagez aucun livre.')+'</p><div class="row w"><button class="btn" id="am_o">Accepter</button><button class="btn g" id="am_n">Refuser</button></div>');
+ o.querySelector('#am_o').onclick=()=>{amS('');amFait(()=>BA.accepte(i),'Vous êtes maintenant amis.')};o.querySelector('#am_n').onclick=()=>{amS('');dgx()}}
+function ouvreAmi(){const m=/^#ami-([\w-]{22})$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);amS(m[1]);go('ami')}
+/* entrées : Profil, et Découvrir une fois les amis activés */
+const vpA=vPf;vPf=function(){vpA();const c=$('sy');if(c&&BFS.etat().ok)c.insertAdjacentHTML('afterend','<div class="cd" id="amp"><h3>Amis</h3><p class="mu">Montrez les livres de votre choix à des personnes que vous invitez. Au départ, rien n\'est partagé.</p><button class="btn g" onclick="go(\'ami\')">Ouvrir les amis</button></div>')};
+const vwA=vWi;vWi=function(){vwA();if(BA.local())$('app').querySelector('h1').insertAdjacentHTML('afterend','<button class="btn g" id="amd" onclick="go(\'ami\')">Voir les livres de mes amis</button>')};
+document.head.insertAdjacentHTML('beforeend','<style>.aml{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--bd);cursor:default}.amb{justify-content:space-between;width:100%;min-height:48px;background:none;border-width:1px 0 0;border-radius:0;color:inherit;font:inherit;text-align:left}button.amb{cursor:pointer}.amb b,.aml .ib{overflow-wrap:anywhere;min-width:0}#ami .row .btn,#dg .row .btn{margin:0}#ami .row,#dg .row{margin-top:14px}label.amc{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}.amc input{width:22px;height:22px;min-height:0;flex:none;margin:0}#am_e{font-weight:700;min-height:1.2em}</style>');
+`Amis|Friends|Amigos|Freunde
+Les amis demandent un compte de synchronisation. Pour le moment, les comptes sont ouverts un par un, sur invitation.|Friends need a sync account. For now, accounts are opened one by one, by invitation.|Los amigos requieren una cuenta de sincronización. Por ahora, las cuentas se abren una a una, por invitación.|Für Freunde ist ein Synchronisierungskonto nötig. Konten werden derzeit einzeln und auf Einladung eröffnet.
+Votre invitation est gardée : connectez-vous, puis revenez ici.|Your invitation is saved: sign in, then come back here.|Tu invitación está guardada: inicia sesión y vuelve aquí.|Ihre Einladung ist gespeichert: Melden Sie sich an und kommen Sie hierher zurück.
+Chargement…|Loading…|Cargando…|Wird geladen…
+Réessayer|Try again|Reintentar|Erneut versuchen
+Les amis ne sont pas encore activés sur ce service.|Friends are not switched on for this service yet.|Los amigos aún no están activados en este servicio.|Freunde sind für diesen Dienst noch nicht freigeschaltet.
+Pas d'Internet : réessayez quand le réseau sera revenu.|No internet: try again once you are back online.|Sin internet: inténtalo cuando vuelva la red.|Kein Internet: Versuchen Sie es erneut, sobald Sie wieder online sind.
+Limite gratuite du jour atteinte. Réessayez demain.|Today's free limit is reached. Try again tomorrow.|Se alcanzó el límite gratuito de hoy. Inténtalo mañana.|Das kostenlose Tageslimit ist erreicht. Versuchen Sie es morgen erneut.
+Votre connexion a expiré : reconnectez-vous dans Profil.|Your session has expired: sign in again in Profile.|Tu sesión ha caducado: vuelve a conectarte en Perfil.|Ihre Anmeldung ist abgelaufen: Melden Sie sich im Profil erneut an.
+Cela vient de changer sur un autre appareil. L'écran a été actualisé.|This just changed on another device. The screen has been refreshed.|Esto acaba de cambiar en otro dispositivo. La pantalla se ha actualizado.|Das wurde gerade auf einem anderen Gerät geändert. Die Ansicht wurde aktualisiert.
+Liste trop longue : retirez quelques livres.|List too long: remove a few books.|Lista demasiado larga: quita algunos libros.|Liste zu lang: Entfernen Sie einige Bücher.
+Cette invitation n'est plus valable. Demandez un nouveau lien.|This invitation is no longer valid. Ask for a new link.|Esta invitación ya no es válida. Pide un enlace nuevo.|Diese Einladung ist nicht mehr gültig. Bitten Sie um einen neuen Link.
+Le service ne répond pas. Réessayez dans un moment.|The service is not responding. Try again in a moment.|El servicio no responde. Inténtalo en un momento.|Der Dienst antwortet nicht. Versuchen Sie es gleich noch einmal.
+Une invitation vous attend : activez d'abord les amis.|An invitation is waiting: switch on friends first.|Te espera una invitación: activa primero los amigos.|Eine Einladung wartet: Aktivieren Sie zuerst die Freunde.
+Montrer quelques livres à vos amis|Show a few books to your friends|Enseña algunos libros a tus amigos|Zeigen Sie Ihren Freunden einige Bücher
+Un petit cercle privé, sur invitation. Au départ, rien n'est partagé : vous choisissez chaque livre.|A small private circle, by invitation. Nothing is shared at first: you choose every book.|Un pequeño círculo privado, por invitación. Al principio no se comparte nada: tú eliges cada libro.|Ein kleiner privater Kreis, nur auf Einladung. Anfangs wird nichts geteilt: Sie wählen jedes Buch selbst.
+Vos amis voient votre pseudo et les livres choisis : titre, auteur, type, ISBN, couverture de catalogue. Ils ne voient jamais vos rangements, vos prêts, vos notes, vos photos ni votre adresse e-mail.|Your friends see your nickname and the books you choose: title, author, type, ISBN, catalogue cover. They never see your shelves, loans, ratings, photos or email address.|Tus amigos ven tu apodo y los libros elegidos: título, autor, tipo, ISBN y portada de catálogo. Nunca ven tus estantes, préstamos, valoraciones, fotos ni tu correo electrónico.|Ihre Freunde sehen Ihren Spitznamen und die gewählten Bücher: Titel, Autor, Art, ISBN, Katalog-Cover. Regale, Verleihungen, Bewertungen, Fotos und Ihre E-Mail-Adresse sehen sie nie.
+Votre pseudo|Your nickname|Tu apodo|Ihr Spitzname
+De 2 à 20 caractères. Évitez votre nom complet.|2 to 20 characters. Avoid your full name.|De 2 a 20 caracteres. Evita tu nombre completo.|2 bis 20 Zeichen. Vermeiden Sie Ihren vollen Namen.
+J'ai 18 ans ou plus.|I am 18 or older.|Tengo 18 años o más.|Ich bin mindestens 18 Jahre alt.
+Je respecte les autres : ni contenu illégal ou haineux, ni publicité, ni information sur une autre personne.|I respect others: no illegal or hateful content, no advertising, no information about another person.|Respeto a los demás: nada ilegal ni de odio, ni publicidad, ni información sobre otra persona.|Ich respektiere andere: keine illegalen oder hasserfüllten Inhalte, keine Werbung, keine Angaben über andere Personen.
+Le pseudo et les livres choisis sont enregistrés chez Firebase, un service de Google.|Your nickname and chosen books are stored with Firebase, a Google service.|El apodo y los libros elegidos se guardan en Firebase, un servicio de Google.|Spitzname und gewählte Bücher werden bei Firebase gespeichert, einem Dienst von Google.
+Activer les amis|Switch on friends|Activar los amigos|Freunde aktivieren
+Pseudo non valide : 2 à 20 caractères, sans @ : / < >.|Invalid nickname: 2 to 20 characters, without @ : / < >.|Apodo no válido: de 2 a 20 caracteres, sin @ : / < >.|Ungültiger Spitzname: 2 bis 20 Zeichen, ohne @ : / < >.
+Cochez les deux cases pour continuer.|Tick both boxes to continue.|Marca las dos casillas para continuar.|Haken Sie beide Kästchen an, um fortzufahren.
+Amis activés.|Friends switched on.|Amigos activados.|Freunde aktiviert.
+Votre pseudo :|Your nickname:|Tu apodo:|Ihr Spitzname:
+Ma liste partagée|My shared list|Mi lista compartida|Meine geteilte Liste
+Vos amis voient 1 livre.|Your friends see 1 book.|Tus amigos ven 1 libro.|Ihre Freunde sehen 1 Buch.
+Vous ne partagez aucun livre.|You are not sharing any books.|No compartes ningún libro.|Sie teilen kein Buch.
+Choisir les livres|Choose the books|Elegir los libros|Bücher auswählen
+Voir ma liste|View my list|Ver mi lista|Meine Liste ansehen
+Mes amis|My friends|Mis amigos|Meine Freunde
+Ami sans pseudo|Friend without a nickname|Amigo sin apodo|Freund ohne Spitznamen
+cette personne|this person|esta persona|diese Person
+aucun livre partagé|no books shared|ningún libro compartido|keine Bücher geteilt
+Pas encore d'ami. Envoyez une invitation à une personne que vous connaissez.|No friends yet. Send an invitation to someone you know.|Aún no tienes amigos. Envía una invitación a alguien que conozcas.|Noch keine Freunde. Senden Sie jemandem, den Sie kennen, eine Einladung.
+Inviter un ami|Invite a friend|Invitar a un amigo|Freund einladen
+J'ai reçu une invitation|I received an invitation|He recibido una invitación|Ich habe eine Einladung erhalten
+Invitations en attente|Pending invitations|Invitaciones pendientes|Offene Einladungen
+Expirée|Expired|Caducada|Abgelaufen
+Annuler l'invitation|Cancel invitation|Cancelar la invitación|Einladung zurückziehen
+Invitation annulée.|Invitation cancelled.|Invitación cancelada.|Einladung zurückgezogen.
+Personnes bloquées|Blocked people|Personas bloqueadas|Blockierte Personen
+Débloquer|Unblock|Desbloquear|Freigeben
+Cette personne ne redevient pas votre ami : il faudra une nouvelle invitation.|This person does not become your friend again: a new invitation will be needed.|Esta persona no vuelve a ser tu amiga: hará falta una nueva invitación.|Diese Person wird nicht wieder Ihr Freund: Dafür ist eine neue Einladung nötig.
+Personne débloquée.|Person unblocked.|Persona desbloqueada.|Person freigegeben.
+Changer de pseudo|Change nickname|Cambiar de apodo|Spitznamen ändern
+Pseudo changé.|Nickname changed.|Apodo cambiado.|Spitzname geändert.
+Quitter et tout effacer|Leave and erase everything|Salir y borrar todo|Verlassen und alles löschen
+Quitter et tout effacer ?|Leave and erase everything?|¿Salir y borrar todo?|Verlassen und alles löschen?
+Votre pseudo, votre liste partagée, vos amis, vos invitations et vos blocages seront effacés. Vos livres ne changent pas. Cette action est définitive.|Your nickname, shared list, friends, invitations and blocks will be erased. Your books do not change. This cannot be undone.|Se borrarán tu apodo, tu lista compartida, tus amigos, tus invitaciones y tus bloqueos. Tus libros no cambian. Esta acción es definitiva.|Ihr Spitzname, Ihre geteilte Liste, Freunde, Einladungen und Blockierungen werden gelöscht. Ihre Bücher ändern sich nicht. Das lässt sich nicht rückgängig machen.
+Tout effacer|Erase everything|Borrar todo|Alles löschen
+Tout est effacé.|Everything is erased.|Todo está borrado.|Alles wurde gelöscht.
+Cochez les livres que vos amis verront|Tick the books your friends will see|Marca los libros que verán tus amigos|Haken Sie die Bücher an, die Ihre Freunde sehen sollen
+200 livres au maximum.|200 books at most.|200 libros como máximo.|Höchstens 200 Bücher.
+Continuer|Continue|Continuar|Weiter
+Vos amis verront cette liste|Your friends will see this list|Tus amigos verán esta lista|Ihre Freunde werden diese Liste sehen
+Ne plus partager aucun livre ?|Stop sharing all books?|¿Dejar de compartir todos los libros?|Keine Bücher mehr teilen?
+La liste suit votre bibliothèque : un titre corrigé est corrigé chez vos amis, un livre donné ou supprimé disparaît.|The list follows your library: a corrected title is corrected for your friends, and a book you give away or delete disappears.|La lista sigue a tu biblioteca: un título corregido se corrige también para tus amigos, y un libro regalado o eliminado desaparece.|Die Liste folgt Ihrer Bibliothek: Ein korrigierter Titel wird auch bei Ihren Freunden korrigiert, ein verschenktes oder gelöschtes Buch verschwindet.
+Vos amis verront une liste vide.|Your friends will see an empty list.|Tus amigos verán una lista vacía.|Ihre Freunde werden eine leere Liste sehen.
+Partager avec mes amis|Share with my friends|Compartir con mis amigos|Mit meinen Freunden teilen
+Ne plus partager|Stop sharing|Dejar de compartir|Nicht mehr teilen
+Liste partagée.|List shared.|Lista compartida.|Liste geteilt.
+Plus aucun livre partagé.|No books are shared any more.|Ya no se comparte ningún libro.|Es werden keine Bücher mehr geteilt.
+Ce que vos amis voient|What your friends see|Lo que ven tus amigos|Das sehen Ihre Freunde
+✓ Déjà chez vous|✓ Already at your place|✓ Ya lo tienes en casa|✓ Schon bei Ihnen
+Déjà chez vous|Already at your place|Ya lo tienes en casa|Schon bei Ihnen
+Dans votre wishlist|In your wishlist|En tu lista de deseos|Auf Ihrer Wunschliste
+Ajouter à ma wishlist|Add to my wishlist|Añadir a mi lista de deseos|Zur Wunschliste hinzufügen
+Aucun livre partagé pour le moment.|No books shared for now.|Ningún libro compartido por ahora.|Derzeit keine Bücher geteilt.
+Ce que vous ajoutez à votre wishlist n'est pas envoyé à votre ami.|What you add to your wishlist is not sent to your friend.|Lo que añades a tu lista de deseos no se envía a tu amigo.|Was Sie Ihrer Wunschliste hinzufügen, wird nicht an Ihren Freund gesendet.
+Gérer cette personne|Manage this person|Gestionar esta persona|Diese Person verwalten
+Retirer de mes amis|Remove from my friends|Quitar de mis amigos|Aus meinen Freunden entfernen
+Bloquer|Block|Bloquear|Blockieren
+Signaler|Report|Denunciar|Melden
+Vous ne verrez plus vos listes, ni l'un ni l'autre. Ce qui a déjà été vu ou noté ne peut pas être repris.|You will no longer see each other's lists. What has already been seen or noted cannot be taken back.|Ya no veréis vuestras listas. Lo que ya se ha visto o anotado no se puede retirar.|Sie sehen die Listen des anderen nicht mehr. Was bereits gesehen oder notiert wurde, lässt sich nicht zurückholen.
+Ami retiré.|Friend removed.|Amigo eliminado.|Freund entfernt.
+Vous ne serez plus amis, et aucune invitation ne marchera entre vous. Cette personne n'est pas prévenue.|You will no longer be friends, and no invitation will work between you. This person is not told.|Dejaréis de ser amigos y ninguna invitación funcionará entre vosotros. No se avisa a esta persona.|Sie sind dann keine Freunde mehr, und Einladungen zwischen Ihnen funktionieren nicht. Die Person wird nicht benachrichtigt.
+Personne bloquée.|Person blocked.|Persona bloqueada.|Person blockiert.
+Le responsable de Bookfinder verra votre signalement et cette liste. La personne signalée n'est pas prévenue.|The person in charge of Bookfinder will see your report and this list. The reported person is not told.|La persona responsable de Bookfinder verá tu denuncia y esta lista. No se avisa a la persona denunciada.|Die für Bookfinder verantwortliche Person sieht Ihre Meldung und diese Liste. Die gemeldete Person wird nicht benachrichtigt.
+Raison|Reason|Motivo|Grund
+Un titre déplacé ou illégal|An inappropriate or illegal title|Un título inapropiado o ilegal|Ein unangemessener oder illegaler Titel
+Un pseudo déplacé|An inappropriate nickname|Un apodo inapropiado|Ein unangemessener Spitzname
+Autre raison|Another reason|Otro motivo|Anderer Grund
+Bloquer aussi cette personne|Also block this person|Bloquear también a esta persona|Diese Person auch blockieren
+Envoyer le signalement|Send the report|Enviar la denuncia|Meldung senden
+Vous avez déjà signalé cette personne.|You have already reported this person.|Ya has denunciado a esta persona.|Sie haben diese Person bereits gemeldet.
+Signalement envoyé.|Report sent.|Denuncia enviada.|Meldung gesendet.
+10 invitations en attente au maximum.|10 pending invitations at most.|10 invitaciones pendientes como máximo.|Höchstens 10 offene Einladungen.
+Votre invitation est prête|Your invitation is ready|Tu invitación está lista|Ihre Einladung ist bereit
+Envoyez ce lien à une seule personne. Il sert une fois, pendant 7 jours.|Send this link to one person only. It works once, for 7 days.|Envía este enlace a una sola persona. Sirve una vez, durante 7 días.|Senden Sie diesen Link nur einer Person. Er funktioniert einmal, 7 Tage lang.
+Cette personne verra votre pseudo et votre liste partagée. Elle doit avoir un compte de synchronisation et 18 ans ou plus.|This person will see your nickname and shared list. They need a sync account and must be 18 or older.|Esta persona verá tu apodo y tu lista compartida. Necesita una cuenta de sincronización y tener 18 años o más.|Diese Person sieht Ihren Spitznamen und Ihre geteilte Liste. Sie braucht ein Synchronisierungskonto und muss mindestens 18 sein.
+Lien d'invitation|Invitation link|Enlace de invitación|Einladungslink
+Collez le lien reçu|Paste the link you received|Pega el enlace recibido|Fügen Sie den erhaltenen Link ein
+Ce lien n'est pas une invitation Bookfinder.|This link is not a Bookfinder invitation.|Este enlace no es una invitación de Bookfinder.|Dieser Link ist keine Bookfinder-Einladung.
+C'est votre propre invitation : envoyez-la à un ami.|This is your own invitation: send it to a friend.|Es tu propia invitación: envíasela a un amigo.|Das ist Ihre eigene Einladung: Senden Sie sie einem Freund.
+Vous êtes déjà amis.|You are already friends.|Ya sois amigos.|Sie sind bereits Freunde.
+Acceptez seulement si vous connaissez cette personne.|Accept only if you know this person.|Acepta solo si conoces a esta persona.|Nehmen Sie nur an, wenn Sie diese Person kennen.
+Elle verra votre pseudo et votre liste partagée. Vous verrez les siens.|They will see your nickname and shared list. You will see theirs.|Verá tu apodo y tu lista compartida. Tú verás los suyos.|Sie sieht Ihren Spitznamen und Ihre geteilte Liste. Sie sehen dafür ihre.
+Accepter|Accept|Aceptar|Annehmen
+Refuser|Decline|Rechazar|Ablehnen
+Vous êtes maintenant amis.|You are now friends.|Ahora sois amigos.|Sie sind jetzt Freunde.
+Montrez les livres de votre choix à des personnes que vous invitez. Au départ, rien n'est partagé.|Show the books you choose to people you invite. Nothing is shared at first.|Enseña los libros que elijas a las personas que invites. Al principio no se comparte nada.|Zeigen Sie ausgewählte Bücher den Personen, die Sie einladen. Anfangs wird nichts geteilt.
+Ouvrir les amis|Open friends|Abrir los amigos|Freunde öffnen
+Voir les livres de mes amis|See my friends' books|Ver los libros de mis amigos|Bücher meiner Freunde ansehen
+Si vous activez les amis, votre pseudo, les livres que vous choisissez, vos liens d'amitié, vos invitations, vos blocages et vos signalements sont aussi enregistrés chez Firebase. Vos amis voient seulement votre pseudo et ces livres. « Quitter et tout effacer » les supprime, sauf les signalements, gardés le temps de les traiter. Cette fonction est réservée aux adultes.|If you switch on friends, your nickname, the books you choose, your friendships, invitations, blocks and reports are also stored with Firebase. Your friends only see your nickname and those books. “Leave and erase everything” deletes them, except reports, which are kept while they are handled. This feature is for adults only.|Si activas los amigos, tu apodo, los libros que eliges, tus amistades, invitaciones, bloqueos y denuncias también se guardan en Firebase. Tus amigos solo ven tu apodo y esos libros. «Salir y borrar todo» los elimina, salvo las denuncias, que se conservan mientras se tramitan. Esta función es solo para adultos.|Wenn Sie Freunde aktivieren, werden auch Ihr Spitzname, die gewählten Bücher, Freundschaften, Einladungen, Blockierungen und Meldungen bei Firebase gespeichert. Ihre Freunde sehen nur Ihren Spitznamen und diese Bücher. „Verlassen und alles löschen“ entfernt sie, außer Meldungen, die bis zur Bearbeitung aufbewahrt werden. Diese Funktion ist nur für Erwachsene.`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
+PT.push([/^Vos amis voient (\d+) livres\.$/,['Your friends see $1 books.','Tus amigos ven $1 libros.','Ihre Freunde sehen $1 Bücher.']],[/^1 livre$/,['1 book','1 libro','1 Buch']],[/^(\d+) livres$/,['$1 books','$1 libros','$1 Bücher']],[/^Valable jusqu'au (.+)$/,['Valid until $1','Válida hasta el $1','Gültig bis $1']],[/^Livres que vous partagez : (\d+)$/,['Books you share: $1','Libros que compartes: $1','Von Ihnen geteilte Bücher: $1']],
+ [/^Débloquer (.+) \?$/,['Unblock $1?','¿Desbloquear a $1?','$1 freigeben?']],[/^Retirer (.+) de vos amis \?$/,['Remove $1 from your friends?','¿Quitar a $1 de tus amigos?','$1 aus Ihren Freunden entfernen?']],[/^Bloquer (.+) \?$/,['Block $1?','¿Bloquear a $1?','$1 blockieren?']],[/^Signaler (.+)$/,['Report $1','Denunciar a $1','$1 melden']],[/^Devenir ami avec (.+) \?$/,['Become friends with $1?','¿Haceros amigos con $1?','Mit $1 befreundet sein?']]);
+
 /* ----- Routage et démarrage ----- */
-const EX={au:vAu,pr:vPr,inf:vInf,ser:vSer,cor:vCor};
+const EX={au:vAu,pr:vPr,inf:vInf,ser:vSer,cor:vCor,ami:vAmi};
 const g0=go;
 /* données illisibles : pas de bibliothèque vide trompeuse, seul Profil (import) reste ouvert */
 const vBad=()=>M('<h1>'+esc(BF.t(24,S))+'</h1><div class="cd"><p>'+esc(BF.t(25,S))+'</p><button class="btn" onclick="go(\'pf\')">'+esc(BF.t(23,S))+'</button></div>');
@@ -1734,5 +1914,5 @@ S.bonus=S.bonus||0;
 {const m=/[?&]ref=(\w+)/.exec(location.search);if(m&&!S.refBy){S.refBy=m[1]}}
 /* corbeille : les entrées de plus de 30 jours s'effacent à l'ouverture */
 if(corT().some(x=>!x||corJ(x)<1))S.cor=corT().filter(x=>x&&corJ(x)>0);
-save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&!document.querySelector('dialog[open]'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu)}
+save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open]'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>

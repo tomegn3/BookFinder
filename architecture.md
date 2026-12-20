@@ -61,3 +61,12 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 - `#fm` (message) doit rester juste avant le bouton d'enregistrement.
 - La dernière étagère choisie (`derS`) reste en mémoire vive, jamais dans `bf3`.
 - L'écran « Modifier » n'est pas replié.
+
+## Amis sur invitation (chantier 21)
+- `amis.js` (`BA`) dialogue avec Firestore par la connexion de `synchro.js` (`BFS.api`). L'écran est la couche « Amis sur invitation » de `app.html` (`vAmi`).
+- Collections : `partages/{uid}` (pseudo `p`, liste `d`, adulte `a`), `prives/{uid}` (numéros des livres choisis), `invitations/{code}`, `liens/{uidA_uidB}`, `blocages/{qui_qui}`, `signalements/{qui_qui}`.
+- Les accès sont décidés par les règles Firebase. Les mettre en place **avant** de publier cette version ; sinon l'écran affiche « Les amis ne sont pas encore activés ».
+- Une invitation sert une fois : l'amitié est créée et l'invitation supprimée dans la même écriture, sinon les règles refusent.
+- La liste réutilise le format de `partage.js` (`BP.rang`, `BP.lis`), 200 livres au maximum. Ne jamais y ajouter : place, prêts, note, résumé, photo, e-mail.
+- Après une synchronisation réussie, `BFS.apres` met la liste à jour si un livre choisi a changé. Le choix est relu sur le compte avant d'écrire. Repère local : `bf3_amis`, effacé à la déconnexion.
+- Les signalements se lisent seulement dans la console Firebase.

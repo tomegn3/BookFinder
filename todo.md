@@ -3,6 +3,7 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## ✅ Terminé
+- Chantier 21 : amis sur invitation, cercle privé
 - Chantier 20 : écran Ajouter simplifié, détails repliés
 - Chantier 19 : partager jusqu'à 30 titres par lien, sans compte
 - Chantier 18 : grandes bibliothèques, environ 6 000 livres, synchronisation par lots
