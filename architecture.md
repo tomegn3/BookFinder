@@ -77,3 +77,9 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 - Comparaison à trois par champ avec le repère local `bf3_profil`, effacé à la déconnexion. Même champ changé des deux côtés : question, rien n'est écrasé.
 - Passage après une synchronisation réussie (`BFS.apres`), au plus une fois par minute si rien n'a changé ici.
 - Un style inconnu de la version installée est ignoré et n'est jamais écrasé sur le compte.
+
+## Librairies proches (chantier 24)
+- `proches.js` (`BL`) : position, appels, nettoyage, distances ; aucun affichage. L'écran est la couche « Librairies proches » de `app.html` : `prOuvre(titre)`, `prFerme()`, fenêtre `#prdg`.
+- Rien n'est enregistré : la position reste en mémoire vive et disparaît à la fermeture ou au changement d'écran.
+- Les textes de `#prdg` sont traduits sur place ; `trRun` l'ignore pour ne pas traduire un nom de librairie.
+- L'ancien `near` (position exacte envoyée à Google Maps) est supprimé.

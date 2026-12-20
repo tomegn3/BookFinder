@@ -167,12 +167,15 @@ details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;fon
 .pbt{position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--cd);background:var(--pr);color:var(--pf);cursor:pointer;margin:0;padding:0}[data-sty] .pbt,[data-sty] .pph .ph0{border-radius:50%}.pbt .ic{width:20px;height:20px}.pft .pbt{right:10px;top:10px}
 .pph{position:relative;width:96px;height:96px;margin:-48px 0 10px}.pph .ph0{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;border:4px solid var(--cd);background:var(--bd);color:var(--fg);overflow:hidden;cursor:pointer;padding:0;margin:0}.pph .ph0 img{width:100%;height:100%;object-fit:cover}.pph .ph0 .ic{width:46px;height:46px}.pph .pbt{right:-10px;bottom:-4px;pointer-events:none;width:36px;height:36px}
 .pph input,.pft input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.pph:focus-within .ph0,.pft:focus-within .pbt{outline:3px solid var(--pr);outline-offset:2px}
+#prdg .btn{display:flex;width:100%;min-height:46px;text-align:center;text-decoration:none}#prdg .lk{display:inline-flex;align-items:center;min-height:44px;margin-right:12px}#prdg .chip{min-height:44px;padding:7px 14px}#prdg .chip[aria-pressed=true]{border-color:var(--pr);color:var(--fg);box-shadow:inset 0 0 0 1px var(--pr)}#prdg h3:focus{outline:0}#prdg .mc{overscroll-behavior:contain;padding-bottom:calc(18px + env(safe-area-inset-bottom))}#prdg .ic{width:20px;height:20px;flex:none}
+.pr-li{list-style:none;margin:0;padding:0}.pr-li li{display:flex;gap:12px;border-top:1px solid var(--bd);padding:12px 0 2px}.pr-li .ib{flex:1;min-width:0;overflow-wrap:anywhere}.pr-di{font-weight:700;white-space:nowrap}
+.pr-at{display:flex;gap:12px;align-items:center;margin:20px 0}.pr-rd{width:22px;height:22px;border:3px solid var(--bd);border-top-color:var(--fg);border-radius:50%;animation:pr_tour 1s linear infinite;flex:none}@keyframes pr_tour{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.pr-rd{animation:none;border-top-color:var(--bd)}}
 </style></head>
 <body>
 <main id="app"></main>
 <div id="md" class="md" onclick="if(event.target===this)closeM()"></div>
 <nav id="nav"></nav>
-<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script><script src="qr.js"></script><script src="partage.js"></script><script src="amis.js"></script><script src="profil.js"></script>
+<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script><script src="qr.js"></script><script src="partage.js"></script><script src="amis.js"></script><script src="profil.js"></script><script src="proches.js"></script>
 <script>
 const K={
 book:{l:'Livres',cr:'Auteur',pu:'Éditeur',co:'Collection',ic:'📖',g:['Roman','Policier','Science-fiction','Fantasy','Biographie','Histoire','Essai','BD et manga','Jeunesse','Poésie','Cuisine','Sciences','Art','Voyage','Autre']},
@@ -455,7 +458,7 @@ function vInf(){M('<h1>Aide et informations</h1><div class="cd">'+
  det('about','À propos','<p>Bookfinder aide à retrouver ses livres (et DVD, disques, jeux) chez soi, puis à partager ses découvertes.</p>')+
  det('legal','Mentions légales','<p>Bookfinder est un site personnel et gratuit, édité par un particulier à titre non professionnel.</p><p>Hébergeur : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p><p><a href="https://github.com/tomegn3/BookFinder/issues" target="_blank" rel="noopener">Écrire à l\'éditeur sur GitHub</a></p><p class="mu">Il faut un compte GitHub. Les messages sont publics : n\'y écrivez aucune information personnelle.</p>')+
  det('cgu','Conditions d\'utilisation','<p>Bookfinder est fourni pour un usage personnel et gratuit. Le service est fourni « en l\'état » ; pensez à exporter vos données.</p>')+
- det('priv','Politique de confidentialité','<p>Lorsque vous scannez un code-barres, l’image de la caméra est lue sur votre appareil : elle n’est ni enregistrée ni envoyée. Seul le numéro du livre est cherché dans des catalogues de livres.</p><p>'+(BFS.on()?'Sans synchronisation, vos livres et votre profil restent dans votre navigateur. Si vous activez la synchronisation, vos livres, meubles, prêts (avec les noms saisis), historique, favoris et wishlist, ainsi que votre adresse e-mail, sont aussi enregistrés chez Firebase, un service de Google.':'Actuellement, vos livres, votre profil et votre compte sont stockés uniquement dans votre navigateur ; aucune donnée n\'est envoyée à nos serveurs.')+'</p><p>Pour compléter une fiche, le titre, l\'auteur ou le numéro du livre est envoyé à Google Books, Open Library, la BnF, Inventaire et Apple Books, qui fournissent aussi des couvertures. « Trouver près de chez moi » ouvre un autre site, qui a ses propres règles. Comme tout site consulté, ces services et l\'hébergeur GitHub voient l\'adresse IP de votre appareil.</p><p>Durée : vos livres restent sur votre appareil jusqu\'à ce que vous les supprimiez, puis 30 jours dans sa corbeille, sauf si vous la videz. Les données synchronisées sont gardées tant que le compte de synchronisation existe.</p><p>Quand vous partagez une liste, son contenu est écrit dans le lien : Bookfinder n\'en garde aucune copie. Toute personne qui a le lien peut lire la liste.</p><p>Si vous activez les amis, votre pseudo, les livres que vous choisissez, vos liens d\'amitié, vos invitations, vos blocages et vos signalements sont aussi enregistrés chez Firebase. Vos amis voient seulement votre pseudo et ces livres. « Quitter et tout effacer » les supprime, sauf les signalements, gardés le temps de les traiter. Cette fonction est réservée aux adultes.</p><p>Si vous activez « Même profil partout », le style choisi, votre présentation, votre photo de profil et votre image de fond sont aussi enregistrés chez Firebase, pour vous seul. « Arrêter partout » efface cette copie.</p><p>Vos droits : vous pouvez consulter et corriger vos données dans l\'appli, les récupérer avec « Exporter » et demander la suppression de votre compte de synchronisation (contact dans les mentions légales). Vous pouvez aussi vous adresser à la CNIL.</p>')+
+ det('priv','Politique de confidentialité','<p>Lorsque vous scannez un code-barres, l’image de la caméra est lue sur votre appareil : elle n’est ni enregistrée ni envoyée. Seul le numéro du livre est cherché dans des catalogues de livres.</p><p>'+(BFS.on()?'Sans synchronisation, vos livres et votre profil restent dans votre navigateur. Si vous activez la synchronisation, vos livres, meubles, prêts (avec les noms saisis), historique, favoris et wishlist, ainsi que votre adresse e-mail, sont aussi enregistrés chez Firebase, un service de Google.':'Actuellement, vos livres, votre profil et votre compte sont stockés uniquement dans votre navigateur ; aucune donnée n\'est envoyée à nos serveurs.')+'</p><p>Pour compléter une fiche, le titre, l\'auteur ou le numéro du livre est envoyé à Google Books, Open Library, la BnF, Inventaire et Apple Books, qui fournissent aussi des couvertures. « Trouver près de chez moi » ouvre un autre site, qui a ses propres règles. Comme tout site consulté, ces services et l\'hébergeur GitHub voient l\'adresse IP de votre appareil.</p><p>Durée : vos livres restent sur votre appareil jusqu\'à ce que vous les supprimiez, puis 30 jours dans sa corbeille, sauf si vous la videz. Les données synchronisées sont gardées tant que le compte de synchronisation existe.</p><p>Quand vous partagez une liste, son contenu est écrit dans le lien : Bookfinder n\'en garde aucune copie. Toute personne qui a le lien peut lire la liste.</p><p>Si vous activez les amis, votre pseudo, les livres que vous choisissez, vos liens d\'amitié, vos invitations, vos blocages et vos signalements sont aussi enregistrés chez Firebase. Vos amis voient seulement votre pseudo et ces livres. « Quitter et tout effacer » les supprime, sauf les signalements, gardés le temps de les traiter. Cette fonction est réservée aux adultes.</p><p>Si vous activez « Même profil partout », le style choisi, votre présentation, votre photo de profil et votre image de fond sont aussi enregistrés chez Firebase, pour vous seul. « Arrêter partout » efface cette copie.</p><p>Si vous cherchez des librairies proches, votre position n\'est demandée qu\'après votre accord. Elle est arrondie à environ 1 km, puis envoyée à Photon, un service de komoot fondé sur OpenStreetMap. Si vous tapez une ville, c\'est elle qui est envoyée. Bookfinder n\'enregistre pas votre position et ne transmet pas le livre cherché. Photon voit l\'adresse IP de votre appareil et l\'adresse du site. « Voir sur Google Maps » transmet à Google le lieu choisi.</p><p>Vos droits : vous pouvez consulter et corriger vos données dans l\'appli, les récupérer avec « Exporter » et demander la suppression de votre compte de synchronisation (contact dans les mentions légales). Vous pouvez aussi vous adresser à la CNIL.</p>')+
  det('ck','Cookies','<p>Bookfinder n\'utilise ni cookie publicitaire ni mesure d\'audience. L\'appli garde seulement vos livres, les couvertures déjà vues et ses propres fichiers dans votre navigateur, pour fonctionner.</p>')+
  '</div>')}
 function ckb(){let b=$('ck');if(b)b.remove();if(S.ck)return;b=document.createElement('div');b.id='ck';b.className='cd';
@@ -487,10 +490,7 @@ vHome=function(){vh0();const a=$('app'),h=a.querySelector('h1');h.textContent=tr
 /* ----- Wishlist : cœur et magasins proches ----- */
 const vw0=vWi;
 vWi=function(){vw0();const h=$('app').querySelector('h1');h.textContent='❤️ Wishlist';
- h.insertAdjacentHTML('afterend','<div class="row w"><button class="btn g" onclick="near(\'librairie\')">📍 Librairies près de moi</button><button class="btn g" onclick="near(\'magasin jeux vidéo\')">🎮 Jeux vidéo près de moi</button></div>')};
-function near(q){if(!navigator.geolocation)return alert('Géolocalisation indisponible.');
- navigator.geolocation.getCurrentPosition(p=>window.open('https://www.google.com/maps/search/'+encodeURIComponent(q)+'/@'+p.coords.latitude+','+p.coords.longitude+',14z','_blank'),()=>alert('Autorisez la localisation pour voir les magasins proches.'))}
-
+ h.insertAdjacentHTML('afterend','<div class="row w"><button class="btn g" onclick="prOuvre(\'\')">'+prPos+'Librairies près de moi</button><a class="btn g" style="text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=magasin%20jeux%20vid%C3%A9o">'+prPos+'Jeux vidéo près de moi</a></div>')};
 /* ----- Quota et favoris (5 max) ----- */
 const si0=saveItem;
 saveItem=function(){if(!edit&&BF.quota(S).full){$('fm').innerHTML=qFull()+' '+qLink;return}si0()};
@@ -664,8 +664,6 @@ Ma wishlist|My wishlist|Mi lista de deseos|Meine Wunschliste
 Aucune envie pour l'instant.|No wishes yet.|Aún no hay deseos.|Noch keine Wünsche.
 Aucun résultat.|No results.|Sin resultados.|Keine Ergebnisse.
 Ajouté à votre wishlist.|Added to your wishlist.|Añadido a tu lista de deseos.|Zur Wunschliste hinzugefügt.
-Autorisez la localisation pour voir les magasins proches.|Allow location to see nearby shops.|Permite la ubicación para ver tiendas cercanas.|Erlauben Sie den Standort, um Läden in der Nähe zu sehen.
-Géolocalisation indisponible.|Geolocation unavailable.|Geolocalización no disponible.|Standort nicht verfügbar.
 Langue|Language|Idioma|Sprache
 Lecteur invité|Guest reader|Lector invitado|Gastleser
 Non connecté|Not logged in|No conectado|Nicht angemeldet
@@ -725,7 +723,7 @@ function trS(s){const li={en:0,es:1,de:2}[S.lang];if(li==null)return s;
 let moBusy=0;
 function trRun(){if({en:1,es:1,de:1}[S.lang]!==1)return;moBusy=1;
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
- ns.forEach(n=>{const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||!n.nodeValue.trim())return;const r=trS(n.nodeValue);if(r!==n.nodeValue)n.nodeValue=r});
+ ns.forEach(n=>{const p=n.parentNode;if(!p||p.closest('#prdg')||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||!n.nodeValue.trim())return;const r=trS(n.nodeValue);if(r!==n.nodeValue)n.nodeValue=r});
  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e=>['placeholder','title','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v){const r=trS(v);if(r!==v)e.setAttribute(a,r)}}));
  mo.takeRecords();moBusy=0}
 const mo=new MutationObserver(()=>{if(!moBusy)requestAnimationFrame(trRun)});
@@ -808,7 +806,7 @@ async function fixCovers(force){const L=S.it.filter(i=>i.kind==='book'&&!cvU(i)&
 const vc0=vCol;
 vCol=function(){vc0();const b=document.querySelector('.bar');if(b)b.insertAdjacentHTML('afterend','<button class="lk" onclick="fixCovers(true)">Récupérer les couvertures</button>')};
 let wm='author',gv=[];
-vWi=function(){M('<h1>'+tr('wi')+'</h1><div class="row w"><button class="btn g" onclick="near(\'librairie\')">📍 Librairies près de moi</button><button class="btn g" onclick="near(\'magasin jeux vidéo\')">🎮 Jeux vidéo près de moi</button></div><div class="cd"><div class="chips">'+
+vWi=function(){M('<h1>'+tr('wi')+'</h1><div class="row w"><button class="btn g" onclick="prOuvre(\'\')">'+prPos+'Librairies près de moi</button><a class="btn g" style="text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=magasin%20jeux%20vid%C3%A9o">'+prPos+'Jeux vidéo près de moi</a></div><div class="cd"><div class="chips">'+
  [['author','Un auteur'],['title','Un titre'],['genre','Un genre']].map(m=>'<button class="chip'+(wm===m[0]?' on':'')+'" onclick="wm=\''+m[0]+'\';vWi()">'+m[1]+'</button>').join('')+'</div>'+
  (wm==='genre'?'<div class="chips">'+GEN.map(g=>'<button class="chip" onclick="wGo(\''+g[1]+'\')">'+g[0]+'</button>').join('')+'</div>':'<input id="w_q" placeholder="'+(wm==='author'?'Ex. Stephen King':'Ex. Dune')+'" onkeydown="if(event.key===\'Enter\')wGo()"><button class="btn" onclick="wGo()">Rechercher</button>')+
  '</div><div id="wr"></div><h2>Ma wishlist</h2><div id="wl"></div>');wlist()};
@@ -1006,12 +1004,12 @@ async function enrichItem(i,quiet){if(i.kind!=='book'||ES[i.id]==='load')return;
   const ask=!r.exact&&r.show.length&&lacks(j);if(ask)PR[id]={L:r.show.slice(0,4),conflict:r.conflict};
   ES[id]=ask?'ask':ch?'ok':'none';j.enr2=1;delete j.nv;if(ask)j.av=j.av||1;else if(j.av===1)delete j.av;save()}
  catch(e){ES[id]='err'}
- attend(id);refreshModal(id);if(!quiet&&tab!=='add'&&!document.querySelector('#md.open'))go(tab)}
+ attend(id);refreshModal(id);if(!quiet&&tab!=='add'&&!document.querySelector('#md.open,#prdg.open'))go(tab)}
 /* au démarrage : seulement les livres ajoutés depuis la recherche. Les fiches déjà enregistrées ne changent que sur demande. */
 fixCovers=async function(force){const L=S.it.filter(i=>i.kind==='book'&&ES[i.id]!=='load'&&(force===true?lacks(i):i.nv&&ES[i.id]!=='err'));let n=0,m=0,err=0;
  for(const i of L){const f=()=>{const j=S.it.find(x=>x.id===i.id)||{};return JSON.stringify([j.cover,j.author,j.publisher,j.genre,j.summary])},b=f();await enrichItem(i,true);if(ES[i.id]==='err'){err=1;break}if(f()!==b)n++;if(ES[i.id]==='ask')m++;await new Promise(r=>setTimeout(r,400))}
  if(err&&force===true)toast(catMsg());else if(m)toast('Fiches complétées : '+n+', à vérifier : '+m);else if(n||force===true)toast('Fiches complétées : '+n);
- if((n||m)&&tab!=='add'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!document.querySelector('#md.open'))go(tab)};
+ if((n||m)&&tab!=='add'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!document.querySelector('#md.open,#prdg.open'))go(tab)};
 const retryEnr=id=>{const i=S.it.find(x=>x.id===id);if(i){gbCache.clear();gDown=0;enrichItem(i)}};
 /* ----- vérifier une fiche : on propose, l'utilisateur choisit ----- */
 const RF=[['cover','Couverture'],['summary','Résumé'],['author','Auteur'],['publisher','Éditeur'],['genre','Genre'],['isbn','ISBN']];
@@ -1122,7 +1120,7 @@ function syAsk(){const c=BFS.etat().choix;if(!c)return;const P=a=>a.map(x=>'<p c
  vider:['Beaucoup d\'objets ont disparu ici.',['Objets sur cet appareil : '+c.n,'Objets sur votre compte : '+c.r],'Les remettre ici']}[c.t];
  const o=dg('<h3>'+q[0]+'</h3>'+P(q[1])+'<div class="row w" style="margin-top:14px"><button class="btn" style="margin:0" id="d_ok">'+q[2]+'</button>'+(c.t==='vider'?'<button class="btn g" style="margin:0" id="d_tout">Supprimer partout</button>':'')+'<button class="btn g" style="margin:0" onclick="dgx()">Plus tard</button></div>');
  o.querySelector('#d_ok').onclick=()=>{dgx();BFS.lance(c.t==='vider'?{t:'rendre'}:c)};const t=o.querySelector('#d_tout');if(t)t.onclick=()=>{dgx();BFS.lance({t:'vider'})}}
-const syLibre=()=>!document.querySelector('#dg.open,#md.open')&&tab!=='add'&&tab!=='ser';
+const syLibre=()=>!document.querySelector('#dg.open,#md.open,#prdg.open')&&tab!=='add'&&tab!=='ser';
 function syNotes(){const n=BFS.notes();if(!n.length||!syLibre())return;dg('<h3>Places modifiées</h3><p class="mu">Deux objets avaient la même place. Vérifiez ceux-ci :</p>'+n.map(x=>{const i=S.it.find(y=>y.id===x.id);return i?'<div class="rw" onclick="dgx();openItem('+i.id+')"><div><b>'+esc(i.title)+'</b><div class="mu">'+esc(placeOf(i.shelf,i.slot))+'</div></div></div>':''}).join('')+'<button class="btn" style="width:100%" onclick="dgx()">OK</button>');BFS.lu()}
 /* réception : ce qui est ouvert s'actualise tout de suite, sauf si l'utilisateur est en train de saisir */
 const loS=loans;loans=function(){loS();$('dg').querySelector('h3').id='pretsL'};
@@ -1329,7 +1327,7 @@ function rendFiche(id,av){BF.sync(S);const j=S.it.find(x=>x.id===id);if(!j)retur
 const ATT={l:()=>{try{const a=JSON.parse(localStorage.getItem('bf3att'));return Array.isArray(a)?a:[]}catch(e){return[]}},s:a=>{try{localStorage.setItem('bf3att',JSON.stringify(a.slice(-200)))}catch(e){}}};let attT=0,attR=0;
 function attend(id){const i=S.it.find(x=>x.id===id),a=ATT.l().filter(x=>x!==id);if(i&&i.kind==='book'&&FI.isbn(i.isbn).ok&&FI.enPause()&&((!i.cover&&!i.noC)||(!i.summary&&!i.noR)))a.push(id);ATT.s(a);if(a.length&&!attT&&!attR)attT=setTimeout(reprise,FI.enPause()+2000)}
 async function reprise(){attT=0;if(attR)return;attR=1;let n=0;try{for(const id of ATT.l()){if(FI.enPause())break;const i=S.it.find(x=>x.id===id);if(!i||ES[id]==='load'){ATT.s(ATT.l().filter(x=>x!==id));continue}const f=()=>{const j=S.it.find(x=>x.id===id)||{};return JSON.stringify([j.cover,j.summary])},b=f();await enrichItem(i,true);if(f()!==b)n++;if(!FI.enPause())ATT.s(ATT.l().filter(x=>x!==id));await new Promise(r=>setTimeout(r,400))}}finally{attR=0}
- if(ATT.l().length)attT=setTimeout(reprise,FI.enPause()+2000);if(n){toast('Fiches complétées : '+n);if(tab!=='add'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!document.querySelector('#md.open,#dg.open'))go(tab)}}
+ if(ATT.l().length)attT=setTimeout(reprise,FI.enPause()+2000);if(n){toast('Fiches complétées : '+n);if(tab!=='add'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!document.querySelector('#md.open,#dg.open,#prdg.open'))go(tab)}}
 setTimeout(()=>{if(ATT.l().length&&!attT)attT=setTimeout(reprise,FI.enPause()+1500)},2500);
 /* ----- la couverture arrive toute seule ----- */
 const AUT={},clef=s=>FI.norm(s).replace(/\b(editions?|ed|le|la|les)\b/g,' ').replace(/\s+/g,' ').trim();
@@ -1357,13 +1355,13 @@ const enA=enrichItem;enrichItem=async function(i,quiet){await enA(i,quiet);const
   if(!j.cover&&!j.noC&&!['err','load'].includes(ES[id])&&(ES[id]!=='ask'||(FI.norm(j.author)&&!(PR[id]&&(PR[id].conflict||PR[id].full))))){const k=bkKey(j);let stop=0;AUT[id]=2;refreshModal(id);const u=await Promise.race([couvAuto(j,()=>!stop).catch(()=>''),new Promise(r=>setTimeout(()=>r(''),20000))]);stop=1;BF.sync(S);j=lit();if(!j)return;
    if(u&&!j.cover&&!j.noC&&bkKey(j)===k){j.cover=u;if(ES[id]==='ask'&&!lacks(j)){delete PR[id];if(j.av===1)delete j.av;ES[id]='ok'}save();ch=1}}
   if(ch&&aNum(j)&&!j.summary&&!j.noR){const d=await descOf(j,!quiet),z=lit();if(d&&z&&!z.summary&&!z.noR&&bkKey(z)===bkKey(j)){z.summary=d;save()}}
- }finally{delete AUT[id];attend(id);if(lit()){refreshModal(id);if(ch&&!quiet&&tab!=='add'&&!document.querySelector('#md.open,#dg.open'))go(tab)}}};
+ }finally{delete AUT[id];attend(id);if(lit()){refreshModal(id);if(ch&&!quiet&&tab!=='add'&&!document.querySelector('#md.open,#dg.open,#prdg.open'))go(tab)}}};
 const aNum=j=>FI.isbn(j.isbn).ok;
 /* livres déjà rangés sans couverture : cherchés une fois en arrière-plan, puis de nouveau après 30 jours ou si la fiche change */
 const VU={l:()=>{try{const o=JSON.parse(localStorage.getItem('bf3vu'));return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}},s:o=>{try{localStorage.setItem('bf3vu',JSON.stringify(o))}catch(e){}}};
 async function fond(){if(attR)return;const v=VU.l(),n={},L=[];S.it.forEach(i=>{if(i.kind!=='book'||i.cover||i.noC)return;const k=bkKey(i),o=v[i.id];if(o&&o[0]===k&&Date.now()-o[1]<2592e6)n[i.id]=o;else L.push(i.id)});VU.s(n);if(!L.length||FI.enPause())return;attR=1;let c=0;
  try{for(const id of L){if(FI.enPause()||document.hidden)break;const i=S.it.find(x=>x.id===id);if(!i||i.cover||i.noC||ES[id]==='load'||AUT[id])continue;await enrichItem(i,true);const j=S.it.find(x=>x.id===id);if(!j)continue;if(j.cover)c++;if(!FI.enPause()&&ES[id]!=='err'){const o=VU.l();o[id]=[bkKey(j),Date.now()];VU.s(o)}await new Promise(r=>setTimeout(r,FI.pasB))}}finally{attR=0}
- if(c){toast('Couvertures trouvées : '+c);if(tab!=='add'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!document.querySelector('#md.open,#dg.open'))go(tab)}}
+ if(c){toast('Couvertures trouvées : '+c);if(tab!=='add'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!document.querySelector('#md.open,#dg.open,#prdg.open'))go(tab)}}
 setTimeout(()=>fond(),8000);
 const fcP=fixCovers;fixCovers=async function(f){await fcP(f);if(f===true&&FI.enPause())toastA('La BnF est en pause : l’appli réessaiera toute seule dans une dizaine de minutes.','OK',()=>{})};
 /* « Mauvais résumé ? » : retiré, puis remplacé seulement par un résumé sûr */
@@ -1415,7 +1413,7 @@ const oiP=openItem;openItem=function(id){oiP(id);const i=S.it.find(x=>x.id===id)
 /* ----- Trouver un livre près de chez soi ----- */
 const ouL=[],ouB=b=>'<button class="lk" onclick="ouV(ouL['+(ouL.push({title:b.title,author:b.author,isbn:b.isbn,kind:b.kind})-1)+'])">Trouver près de chez moi</button>';
 function ouV(b){dg('<h3>Trouver près de chez moi</h3><p class="mu">'+esc([b.title,b.author].filter(Boolean).join(' · '))+'</p>'+FI.ou(b).map(x=>'<a class="btn g ou" href="'+esc(x.u)+'" target="_blank" rel="noopener noreferrer"><b>'+x.n+'</b><span class="mu sm">'+(x.k==='lib'?'Neuf et occasion, chez des libraires':'Occasion, entre particuliers')+'</span></a>').join('')+
- '<p class="mu">Indiquez votre ville sur le site ouvert. Seul le titre, l\'auteur ou le numéro du livre lui est transmis.</p><button class="btn" style="width:100%" onclick="dgx()">Fermer</button>')}
+ '<p class="mu">Indiquez votre ville sur le site ouvert. Seul le titre, l\'auteur ou le numéro du livre lui est transmis.</p>'+(!b.kind||b.kind==='book'?'<button class="btn g" style="width:100%" id="ou_l">'+prPos+'Librairies près de moi</button>':'')+'<button class="btn" style="width:100%" onclick="dgx()">Fermer</button>');const l=$('ou_l');if(l)l.onclick=()=>{dgx();prOuvre(b.title||'')}}
 const hrO=homeRes;homeRes=function(){hrO();const q=hq.trim(),e=$('hres');if(e&&q.length>2&&e.querySelector('.cd.mu')&&!e.querySelector('.it'))e.insertAdjacentHTML('beforeend','<div>'+ouB({title:q})+'</div>')};
 wlist=function(){$('wl').innerHTML=S.wi.length?S.wi.map(w=>'<div class="cd it" style="cursor:default">'+cov({title:w.title,genre:'',cover:w.cover,isbn:w.isbn})+'<div class="ib"><b>'+esc(w.title)+'</b><div class="mu sm">'+esc(w.author)+'</div><button class="lk" onclick="wishAdd('+w.id+')">Je l\'ai : le ranger</button><button class="lk" onclick="delWi('+w.id+')">Retirer</button>'+ouB(w)+'</div></div>').join(''):'<p class="mu">Aucune envie pour l\'instant.</p>'};
 `Trouver près de chez moi|Find near me|Encontrar cerca de mí|In meiner Nähe finden
@@ -1437,7 +1435,7 @@ async function douter(i){const A=await FI.apple(i);if(!A)return null;const ok=A.
 async function revue(){if(attR||!fr0())return;const v=REV.l(),n={},L=[];S.it.forEach(i=>{if(i.kind!=='book'||!FI.norm(i.title)||!FI.norm(i.author))return;const o=v[i.id];if(o&&o[0]===bkKey(i))n[i.id]=o;else L.push(i.id)});REV.s(n);if(!L.length)return;attR=1;let c=0;
  try{for(const id of L){if(document.hidden)break;const i=S.it.find(x=>x.id===id);if(!i||ES[id]==='load'||AUT[id])continue;const k=bkKey(i),d=await douter(i).catch(()=>null);if(!d){if(FI.enPause()||!(FI.SEC.a&&FI.SEC.a.ok))break;continue}
    const o=REV.l();o[id]=[k,d[1]];REV.s(o);BF.sync(S);const j=S.it.find(x=>x.id===id);if(d[0]&&j&&bkKey(j)===k&&!j.av&&!j.rv){j.av=d[0];save();c++}}}finally{attR=0}
- if(c){toast('Fiches à vérifier : '+c);if(tab!=='add'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!document.querySelector('#md.open,#dg.open'))go(tab)}}
+ if(c){toast('Fiches à vérifier : '+c);if(tab!=='add'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!document.querySelector('#md.open,#dg.open,#prdg.open'))go(tab)}}
 const fo1=fond;fond=async function(){await fo1();await revue()};
 const kb1=keepBook;keepBook=function(id){const j=S.it.find(x=>x.id===id);if(j&&j.av>2)j.rv=1;kb1(id)};
 const oiD=openItem;openItem=function(id){oiD(id);const i=S.it.find(x=>x.id===id),md=$('md');if(!i||i.kind!=='book'||!md||ES[id]==='load')return;const p=PR[id],k=$('ask');
@@ -1957,12 +1955,102 @@ Le profil du compte est illisible. Rien n'a été modifié ici.|The account's pr
 Si vous activez « Même profil partout », le style choisi, votre présentation, votre photo de profil et votre image de fond sont aussi enregistrés chez Firebase, pour vous seul. « Arrêter partout » efface cette copie.|If you turn on “Same profile everywhere”, your chosen style, bio, profile photo and background image are also stored with Firebase, for you only. “Stop everywhere” erases that copy.|Si activas «El mismo perfil en todas partes», el estilo elegido, tu presentación, tu foto de perfil y tu imagen de fondo también se guardan en Firebase, solo para ti. «Detener en todas partes» borra esa copia.|Wenn Sie „Überall dasselbe Profil“ aktivieren, werden Stil, Beschreibung, Profilbild und Hintergrundbild auch bei Firebase gespeichert, nur für Sie. „Überall beenden“ löscht diese Kopie.`.split('\n').forEach(l=>{const a=l.split('|');if(!TD[a[0]])TD[a[0]]=a.slice(1)});
 PT.push([/^Profil à jour : (.+)$/,['Profile up to date: $1','Perfil al día: $1','Profil aktuell: $1']]);
 
+/* ----- Librairies proches (proches.js, service Photon). La position n'est demandée qu'au toucher, arrondie avant l'envoi, jamais enregistrée. ----- */
+/* tout est dans une fonction fermée : ses noms courts ne touchent pas le reste. Textes traduits ici, la fenêtre #prdg est ignorée par trRun (noms de librairies). */
+(function(){
+const TX={};
+`Librairies près de vous|Bookshops near you|Librerías cerca de ti|Buchläden in Ihrer Nähe
+Vous cherchez : $1|You are looking for: $1|Buscas: $1|Sie suchen: $1
+Pour chercher autour de vous, Bookfinder a besoin d'un point de départ. C'est vous qui choisissez.|To search around you, Bookfinder needs a starting point. The choice is yours.|Para buscar cerca de ti, Bookfinder necesita un punto de partida. Tú eliges.|Für die Suche in Ihrer Nähe braucht Bookfinder einen Ausgangspunkt. Sie entscheiden.
+Votre position est arrondie à environ 1 km, puis envoyée au service de cartes Photon. Bookfinder ne l'enregistre pas.|Your location is rounded to about 1 km, then sent to the Photon map service. Bookfinder does not store it.|Tu ubicación se redondea a 1 km aproximadamente y se envía al servicio de mapas Photon. Bookfinder no la guarda.|Ihr Standort wird auf etwa 1 km gerundet und an den Kartendienst Photon gesendet. Bookfinder speichert ihn nicht.
+Si vous tapez une ville, seule cette ville est envoyée. Le livre que vous cherchez ne l'est jamais.|If you type a town, only that town is sent. The book you are looking for never is.|Si escribes una ciudad, solo se envía esa ciudad. El libro que buscas no se envía nunca.|Wenn Sie einen Ort eingeben, wird nur dieser Ort gesendet. Das gesuchte Buch wird nie gesendet.
+Utiliser ma position|Use my location|Usar mi ubicación|Meinen Standort verwenden
+Choisir une ville|Choose a town|Elegir una ciudad|Ort auswählen
+Fermer|Close|Cerrar|Schließen
+Annuler|Cancel|Cancelar|Abbrechen
+Retour|Back|Volver|Zurück
+Chercher|Search|Buscar|Suchen
+Réessayer|Try again|Reintentar|Erneut versuchen
+Ville ou code postal|Town or postcode|Ciudad o código postal|Ort oder Postleitzahl
+Sans numéro ni nom de rue.|No street name or number.|Sin calle ni número.|Ohne Straße und Hausnummer.
+Quelle ville ?|Which town?|¿Qué ciudad?|Welcher Ort?
+En attente de votre position… Votre téléphone peut vous demander l'autorisation.|Waiting for your location… Your phone may ask for permission.|Esperando tu ubicación… Tu teléfono puede pedirte permiso.|Warten auf Ihren Standort … Ihr Telefon fragt eventuell um Erlaubnis.
+Recherche en cours…|Searching…|Buscando…|Suche läuft …
+À moins de $1 km de votre position|Within $1 km of your location|A menos de $1 km de tu ubicación|Im Umkreis von $1 km um Ihren Standort
+À moins de $1 km du centre de $2|Within $1 km of the centre of $2|A menos de $1 km del centro de $2|Im Umkreis von $1 km um das Zentrum von $2
+Distances à vol d'oiseau.|Straight-line distances.|Distancias en línea recta.|Entfernungen in Luftlinie.
+Votre appareil donne une position peu précise : les distances sont approximatives.|Your device gives an imprecise location: distances are approximate.|Tu dispositivo da una ubicación poco precisa: las distancias son aproximadas.|Ihr Gerät liefert einen ungenauen Standort: Die Entfernungen sind ungefähr.
+Distance de recherche|Search distance|Distancia de búsqueda|Suchentfernung
+Bibliothèques aussi|Libraries too|También bibliotecas|Auch Bibliotheken
+Librairie|Bookshop|Librería|Buchladen
+Bibliothèque|Library|Biblioteca|Bibliothek
+Librairie sans nom connu|Bookshop, name unknown|Librería sin nombre conocido|Buchladen ohne bekannten Namen
+Bibliothèque sans nom connu|Library, name unknown|Biblioteca sin nombre conocido|Bibliothek ohne bekannten Namen
+Voir sur Google Maps|View on Google Maps|Ver en Google Maps|In Google Maps ansehen
+Appeler|Call|Llamar|Anrufen
+Site internet|Website|Sitio web|Website
+Bookfinder ne sait pas si un livre est en stock. Renseignez-vous auprès de la librairie avant de vous déplacer.|Bookfinder does not know whether a book is in stock. Check with the bookshop before you go.|Bookfinder no sabe si un libro está disponible. Consulta con la librería antes de ir.|Bookfinder weiß nicht, ob ein Buch vorrätig ist. Fragen Sie vorher im Buchladen nach.
+La liste s'arrête à 50 lieux : il peut en manquer. Essayez une distance plus courte ou sans les bibliothèques.|The list stops at 50 places: some may be missing. Try a shorter distance or leave out libraries.|La lista se detiene en 50 lugares: pueden faltar algunos. Prueba una distancia menor o sin bibliotecas.|Die Liste endet bei 50 Orten: Es können welche fehlen. Versuchen Sie eine kürzere Entfernung oder ohne Bibliotheken.
+Données|Data|Datos|Daten
+Recherche|Search|Búsqueda|Suche
+Changer de point de départ|Change starting point|Cambiar el punto de partida|Ausgangspunkt ändern
+Vous n'avez pas autorisé la position. Vous pouvez taper une ville à la place.|You did not allow location access. You can type a town instead.|No has permitido la ubicación. Puedes escribir una ciudad.|Sie haben den Standort nicht freigegeben. Sie können stattdessen einen Ort eingeben.
+Votre appareil n'a pas trouvé votre position. Vous pouvez taper une ville.|Your device could not find your location. You can type a town.|Tu dispositivo no ha encontrado tu ubicación. Puedes escribir una ciudad.|Ihr Gerät konnte Ihren Standort nicht bestimmen. Sie können einen Ort eingeben.
+Ce navigateur ne peut pas donner la position. Vous pouvez taper une ville.|This browser cannot provide your location. You can type a town.|Este navegador no puede dar la ubicación. Puedes escribir una ciudad.|Dieser Browser kann den Standort nicht ermitteln. Sie können einen Ort eingeben.
+Écrivez une ville ou un code postal, sans numéro de rue.|Enter a town or postcode, without a street number.|Escribe una ciudad o un código postal, sin número de calle.|Geben Sie einen Ort oder eine Postleitzahl ein, ohne Hausnummer.
+Pas de connexion au service. Vérifiez votre réseau, puis réessayez.|Cannot reach the service. Check your connection, then try again.|No hay conexión con el servicio. Comprueba tu red y vuelve a intentarlo.|Keine Verbindung zum Dienst. Prüfen Sie Ihr Netz und versuchen Sie es erneut.
+Le service met trop de temps à répondre. Réessayez dans un moment.|The service is taking too long. Try again in a moment.|El servicio tarda demasiado en responder. Inténtalo de nuevo en un momento.|Der Dienst antwortet zu langsam. Versuchen Sie es gleich noch einmal.
+Le service reçoit trop de demandes. Attendez une minute, puis réessayez.|The service is receiving too many requests. Wait a minute, then try again.|El servicio recibe demasiadas solicitudes. Espera un minuto y vuelve a intentarlo.|Der Dienst erhält zu viele Anfragen. Warten Sie eine Minute und versuchen Sie es erneut.
+Le service ne fonctionne pas pour le moment.|The service is not working at the moment.|El servicio no funciona en este momento.|Der Dienst funktioniert im Moment nicht.
+Aucune librairie connue dans cette zone.|No known bookshop in this area.|Ninguna librería conocida en esta zona.|Kein bekannter Buchladen in diesem Gebiet.
+Ville introuvable. Vérifiez l'orthographe ou essayez le code postal.|Town not found. Check the spelling or try the postcode.|Ciudad no encontrada. Comprueba la ortografía o prueba el código postal.|Ort nicht gefunden. Prüfen Sie die Schreibweise oder versuchen Sie die Postleitzahl.
+Chercher jusqu'à $1 km|Search up to $1 km|Buscar hasta $1 km|Bis $1 km suchen
+Chercher dans Google Maps|Search in Google Maps|Buscar en Google Maps|In Google Maps suchen
+librairie|bookshop|librería|Buchhandlung`.split('\n').forEach(l=>{const a=l.split('|');TX[a[0]]=a.slice(1)});
+const t=(s,...v)=>{const i=['en','es','de'].indexOf(S.lang),r=i<0?s:(TX[s]||[])[i];return v.reduce((a,x,k)=>a.split('$'+(k+1)).join(x),r||s)},T=(s,...v)=>esc(t(s,...v));
+const IC={lib:'<path d="M4 5.500C6.500 4.500 9.500 4.500 12 6c2.500-1.500 5.500-1.500 8-.5V19c-2.500-1-5.500-1-8 .5-2.500-1.500-5.500-1.500-8-.5zM12 6v13.500"/>',bib:'<path d="m3 9 9-5 9 5M5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/>',pos:'<path d="M12 21s-7-6-7-11.500a7 7 0 0 1 14 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>'},ic=k=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
+let V=null,retour=null;
+function dg(h){let o=$('prdg');if(!o){o=document.createElement('div');o.id='prdg';o.className='md';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','pr_t1');document.body.append(o)}
+ const neuf=!o.classList.contains('open');o.innerHTML='<div class="mc"'+(neuf?'':' style="animation:none"')+'>'+h+'</div>';o.classList.add('open');$('app').inert=true;const x=o.querySelector('#pr_t1');if(x)x.focus();return o}
+const tete=s=>'<h3 id="pr_t1" tabindex="-1">'+s+'</h3>',bt=(a,s,g,i)=>'<button type="button" class="btn'+(g?' g':'')+'" data-a="'+a+'">'+(i?ic(i):'')+T(s)+'</button>';
+/* quitter : on annule, et la position quitte la mémoire */
+function ferme(){BL.oublie();V=null;const o=$('prdg');if(o)o.classList.remove('open');$('app').inert=false;if(retour&&retour.isConnected)retour.focus()}
+function ouvre(livre){retour=document.activeElement;V={livre,moi:null,nom:'',rayon:5,bib:false,n:0};accueil()}
+function accueil(){V.n++;BL.oublie();V.moi=null;dg(tete(T('Librairies près de vous'))+(V.livre?'<p><b>'+T('Vous cherchez : $1',V.livre)+'</b></p>':'')+'<p>'+T("Pour chercher autour de vous, Bookfinder a besoin d'un point de départ. C'est vous qui choisissez.")+'</p>'+bt('pos','Utiliser ma position',0,'pos')+'<p class="mu">'+T("Votre position est arrondie à environ 1 km, puis envoyée au service de cartes Photon. Bookfinder ne l'enregistre pas.")+'</p>'+bt('ville','Choisir une ville',1)+'<p class="mu">'+T("Si vous tapez une ville, seule cette ville est envoyée. Le livre que vous cherchez ne l'est jamais.")+'</p>'+bt('fin','Fermer',1))}
+const attend=s=>dg(tete(T('Librairies près de vous'))+'<div class="pr-at" role="status"><i class="pr-rd"></i><span>'+T(s)+'</span></div>'+bt('debut','Annuler',1));
+/* n : numéro de la recherche. Une réponse arrivée après un changement d'écran est ignorée. */
+async function pas(s,f,suite,rate){const n=++V.n;attend(s);try{const r=await f();if(V&&V.n===n)suite(r)}catch(e){if(V&&V.n===n&&e.code!=='arret')(rate||panne)(e.code,()=>pas(s,f,suite,rate))}}
+const parPos=()=>pas("En attente de votre position… Votre téléphone peut vous demander l'autorisation.",()=>BL.position({accord:true}),p=>{V.moi=p;V.nom='';liste()});
+function saisie(m,v){V.n++;dg('<form data-f="ville" novalidate>'+tete(T('Choisir une ville'))+'<label for="pr_n">'+T('Ville ou code postal')+'</label><input id="pr_n" maxlength="80" autocomplete="off" enterkeyhint="search" aria-describedby="pr_a1'+(m?' pr_m':'')+'"'+(m?' aria-invalid="true"':'')+' value="'+esc(v||'')+'"><p class="mu" id="pr_a1">'+T('Sans numéro ni nom de rue.')+'</p>'+(m?'<p role="alert" id="pr_m" style="color:var(--wn)"><b>'+T(m)+'</b></p>':'')+'<button class="btn">'+T('Chercher')+'</button>'+bt('debut','Retour',1)+'</form>');$('pr_n').focus()}
+function parVille(v){pas('Recherche en cours…',()=>BL.ville(v,S.lang),L=>{V.villes=L;if(L.length===1)return choisit(0);dg(tete(T('Quelle ville ?'))+L.map((x,i)=>'<button type="button" class="btn g" data-a="v'+i+'"><span><b>'+esc(x.nom)+'</b><br><span class="mu">'+esc(x.plus)+'</span></span></button>').join('')+bt('ville','Retour',1))},(c,r)=>c==='ville'?saisie('Écrivez une ville ou un code postal, sans numéro de rue.',v):c==='vide'?saisie("Ville introuvable. Vérifiez l'orthographe ou essayez le code postal.",v):panne(c,r))}
+const choisit=i=>{const x=V.villes[i];if(!x)return;V.moi={lat:x.lat,lon:x.lon,prec:0};V.nom=x.nom;liste()};
+const liste=()=>pas('Recherche en cours…',()=>BL.cherche(V.moi,{rayon:V.rayon,bib:V.bib,lg:S.lang}),montre);
+const reglages=()=>'<div class="chips" role="group" aria-label="'+T('Distance de recherche')+'">'+BL.RAYONS.map(k=>'<button type="button" class="chip" data-a="r'+k+'" aria-pressed="'+(V.rayon===k)+'">'+k+' km</button>').join('')+'<button type="button" class="chip" data-a="bib" aria-pressed="'+V.bib+'">'+T('Bibliothèques aussi')+'</button></div>';
+const ou=()=>V.nom?T('À moins de $1 km du centre de $2',V.rayon,V.nom):T('À moins de $1 km de votre position',V.rayon);
+const ext=(u,s)=>'<a class="lk" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+T(s)+'</a>';
+function montre(r){dg(tete(T('Librairies près de vous'))+(V.livre?'<p><b>'+T('Vous cherchez : $1',V.livre)+'</b></p>':'')+'<p>'+ou()+'. <span class="mu">'+T("Distances à vol d'oiseau.")+'</span></p>'+(V.moi.prec>1500?'<p class="mu">'+T('Votre appareil donne une position peu précise : les distances sont approximatives.')+'</p>':'')+reglages()+'<p class="mu">'+T('Bookfinder ne sait pas si un livre est en stock. Renseignez-vous auprès de la librairie avant de vous déplacer.')+'</p>'+
+ (r.partiel?'<p class="mu"><b>'+T("La liste s'arrête à 50 lieux : il peut en manquer. Essayez une distance plus courte ou sans les bibliothèques.")+'</b></p>':'')+'<ul class="pr-li">'+r.L.map(x=>'<li>'+ic(x.t)+'<div class="ib"><b>'+(x.nom?esc(x.nom):T(x.t==='bib'?'Bibliothèque sans nom connu':'Librairie sans nom connu'))+'</b><div class="mu">'+T(x.t==='bib'?'Bibliothèque':'Librairie')+(x.adr?' · '+esc(x.adr):'')+'</div>'+ext(BL.plan(x),'Voir sur Google Maps')+(x.tel?'<a class="lk" href="tel:'+esc(x.tel)+'">'+T('Appeler')+'</a>':'')+(x.site?ext(x.site,'Site internet'):'')+'</div><span class="pr-di">'+esc(BL.texteD(x.d,S.lang))+'</span></li>').join('')+'</ul>'+
+ '<p class="mu">'+T('Données')+' : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style="color:inherit">OpenStreetMap</a> (ODbL) · '+T('Recherche')+' : Photon</p>'+bt('debut','Changer de point de départ',1)+bt('fin','Fermer',1))}
+const MSG={accord:"Vous n'avez pas autorisé la position. Vous pouvez taper une ville à la place.",refus:"Vous n'avez pas autorisé la position. Vous pouvez taper une ville à la place.",indispo:"Votre appareil n'a pas trouvé votre position. Vous pouvez taper une ville.",delaipos:"Votre appareil n'a pas trouvé votre position. Vous pouvez taper une ville.",absent:'Ce navigateur ne peut pas donner la position. Vous pouvez taper une ville.',reseau:'Pas de connexion au service. Vérifiez votre réseau, puis réessayez.',delai:'Le service met trop de temps à répondre. Réessayez dans un moment.',limite:'Le service reçoit trop de demandes. Attendez une minute, puis réessayez.',vide:'Aucune librairie connue dans cette zone.'};
+function panne(c,encore){V.encore=encore;const p=/^(accord|refus|indispo|delaipos|absent)$/.test(c),vide=c==='vide';
+ dg(tete(T('Librairies près de vous'))+(vide?'<p>'+ou()+'.</p>'+reglages():'')+'<p role="'+(vide?'status':'alert')+'">'+T(MSG[c]||'Le service ne fonctionne pas pour le moment.')+'</p>'+
+ (p?bt('ville','Choisir une ville')+(c==='indispo'||c==='delaipos'?bt('encore','Réessayer',1):''):vide?(V.rayon<20?'<button type="button" class="btn" data-a="r20">'+T("Chercher jusqu'à $1 km",20)+'</button>':''):bt('encore','Réessayer'))+
+ (p?'':'<a class="btn g" target="_blank" rel="noopener noreferrer" href="'+esc('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t('librairie')+(V.nom?' '+V.nom:'')))+'">'+T('Chercher dans Google Maps')+'</a>')+bt('debut','Retour',1))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!V)return;if(e.target.id==='prdg')return ferme();if(!b||!b.closest('#prdg'))return;const a=b.dataset.a;
+ if(a==='fin')ferme();else if(a==='debut')accueil();else if(a==='pos')parPos();else if(a==='ville')saisie();else if(a==='encore')V.encore();else if(a==='bib'){V.bib=!V.bib;liste()}else if(/^r\d+$/.test(a)){V.rayon=+a.slice(1);liste()}else if(/^v\d$/.test(a))choisit(+a[1])});
+document.addEventListener('submit',e=>{if(e.target.dataset.f!=='ville')return;e.preventDefault();parVille($('pr_n').value)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V)ferme()});
+window.prOuvre=ouvre;window.prFerme=()=>{if(V){retour=null;ferme()}};
+})();
+const prPos='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+{const a=`Si vous cherchez des librairies proches, votre position n'est demandée qu'après votre accord. Elle est arrondie à environ 1 km, puis envoyée à Photon, un service de komoot fondé sur OpenStreetMap. Si vous tapez une ville, c'est elle qui est envoyée. Bookfinder n'enregistre pas votre position et ne transmet pas le livre cherché. Photon voit l'adresse IP de votre appareil et l'adresse du site. « Voir sur Google Maps » transmet à Google le lieu choisi.|If you search for nearby bookshops, your location is requested only after you agree. It is rounded to about 1 km, then sent to Photon, a komoot service based on OpenStreetMap. If you type a town, the town is sent instead. Bookfinder does not store your location or share the book you are looking for. Photon sees your device's IP address and the site's address. “View on Google Maps” sends the chosen place to Google.|Si buscas librerías cercanas, tu ubicación solo se solicita con tu consentimiento. Se redondea a 1 km aproximadamente y se envía a Photon, un servicio de komoot basado en OpenStreetMap. Si escribes una ciudad, se envía esa ciudad. Bookfinder no guarda tu ubicación ni transmite el libro que buscas. Photon ve la dirección IP de tu dispositivo y la dirección del sitio. «Ver en Google Maps» envía a Google el lugar elegido.|Wenn Sie Buchläden in der Nähe suchen, wird Ihr Standort nur mit Ihrer Zustimmung abgefragt. Er wird auf etwa 1 km gerundet und an Photon gesendet, einen Dienst von komoot auf Basis von OpenStreetMap. Geben Sie einen Ort ein, wird dieser gesendet. Bookfinder speichert Ihren Standort nicht und gibt das gesuchte Buch nicht weiter. Photon sieht die IP-Adresse Ihres Geräts und die Adresse der Website. „In Google Maps ansehen“ übermittelt den gewählten Ort an Google.`.split('|');TD[a[0]]=a.slice(1)}
+
 /* ----- Routage et démarrage ----- */
 const EX={au:vAu,pr:vPr,inf:vInf,ser:vSer,cor:vCor,ami:vAmi};
 const g0=go;
 /* données illisibles : pas de bibliothèque vide trompeuse, seul Profil (import) reste ouvert */
 const vBad=()=>M('<h1>'+esc(BF.t(24,S))+'</h1><div class="cd"><p>'+esc(BF.t(25,S))+'</p><button class="btn" onclick="go(\'pf\')">'+esc(BF.t(23,S))+'</button></div>');
-go=function(t){if(t==='pr'&&!TARIFS)t='pf';if(t!=='col')selFin();tab=t;lbl();document.documentElement.dataset.t=thm();document.documentElement.toggleAttribute('data-sty',styl());
+go=function(t){prFerme();/* la position est oubliée en changeant d'écran */if(t==='pr'&&!TARIFS)t='pf';if(t!=='col')selFin();tab=t;lbl();document.documentElement.dataset.t=thm();document.documentElement.toggleAttribute('data-sty',styl());
  if(t==='au'){location.href='index.html#login';return}if(t==='pr'){location.href='index.html#pricing';return}if(EX[t]){renderNav(t);EX[t]();window.scrollTo(0,0)}else if(BF.unreadable()&&t!=='pf'){renderNav(t);vBad();window.scrollTo(0,0)}else g0(t);
  renderNav(t);hdr();mesH();ftr();if(fxT!==S.theme){fxT=S.theme;fxr()}};
 if(!TH.some(t=>t[0]===S.theme)&&!styl())S.theme='auto';
@@ -1970,5 +2058,5 @@ S.bonus=S.bonus||0;
 {const m=/[?&]ref=(\w+)/.exec(location.search);if(m&&!S.refBy){S.refBy=m[1]}}
 /* corbeille : les entrées de plus de 30 jours s'effacent à l'ouverture */
 if(corT().some(x=>!x||corJ(x)<1))S.cor=corT().filter(x=>x&&corJ(x)>0);
-save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open]'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
+save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open],#prdg.open'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>

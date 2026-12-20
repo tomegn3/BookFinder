@@ -34,6 +34,12 @@ En français, un ISBN qui ne commence pas par 978-2 ou 979-10 est une édition �
 ## Trouver un livre (`FI.ou`)
 Simples liens, ouverts au toucher : Les Libraires (ISBN exact), Leboncoin, Vinted. Aucun appel automatique.
 
+## Librairies proches (`proches.js`, `BL`)
+- **Photon** (komoot, données OpenStreetMap), sans clé ni compte, sans garantie de service. `GET https://photon.komoot.io/reverse?lat=…&lon=…&radius=…&limit=50&include=osm.shop.books` ; villes : `/api?q=…`.
+- Appel seulement au toucher. Position arrondie à 2 décimales avant l'envoi. Le livre cherché n'est jamais transmis. Après un refus pour excès : pause d'une minute.
+- 50 lieux au plus ; ni horaires, ni stock. Garder la mention « © OpenStreetMap (ODbL) ».
+- Changer de serveur : `BL.regle({lieux, villes})`.
+
 ## Comportement de l'appli
 1. Titre saisi → les deux sources sont interrogées ; Google en pause 60 s après un 429.
 2. La meilleure fiche est choisie : titre le plus proche, auteur, présence d'une couverture, langue de l'interface.
