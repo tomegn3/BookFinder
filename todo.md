@@ -3,6 +3,7 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## ✅ Terminé
+- Chantier 34 : outils pratiques — bibliothèque en PDF (liste ou document à transmettre), inventaire d'une étagère, déménagement en cartons, import depuis Goodreads, Babelio, StoryGraph, Libib ou un CSV
 - Chantier 33 : envies de lecture, livre oublié, défis, bilan de l'année, date de fin modifiable
 - Chantier 32 : carnet de lecture (impressions, citations, recherche par citation), état du livre, annoté, dédicacé, trésor, à racheter
 - Chantier 31 : questions toutes prêtes et écrites (« Que n'ai-je pas lu ? »), état de lecture (à lire, commencé, lu), écran « Mes lectures »

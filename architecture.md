@@ -125,3 +125,10 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 - `S.defi` : `{an, mo, au, ge, ci}` = but choisi (entier). Propre à l'appareil, non synchronisé ; gardé dans la sauvegarde. Toute autre valeur est ignorée (`deA`).
 - Envies (`HU`) : mots reconnus dans le genre, sinon au moins deux mots différents dans le titre, la collection et le résumé.
 - Livre oublié (`fuOubli`) : rangé, ni lu ni commencé, depuis le plus longtemps sans mouvement ni note ; au moins 5 livres possibles. Le même toute la journée.
+
+## Outils pratiques (chantier 34)
+- Écran `out` (Collection › Outils pratiques), et `pdf`, `inv`, `dem`, `imx`. Liens aussi dans Rangements et Profil › Sauvegarde.
+- `pdf.js` : `BPDF.fait(blocs, pied)` fabrique un PDF A4 sur l'appareil (polices Helvetica intégrées aux lecteurs, codage WinAnsi). Les lettres hors alphabet latin deviennent « ? ». Rien n'est envoyé ; le mot pour les proches n'est pas enregistré.
+- Inventaire : propre à l'appareil, clé `localStorage` `bf3_inv` (`{<id étagère>:{d,ok,ko}, cur:{s,m}}`), hors `bf3`. Il ne change aucun livre, sauf « À racheter » (`ra`).
+- Déménagement : un carton est un meuble `ct:1` (pièce « Cartons », une étagère). Les anciennes versions le voient comme un meuble ordinaire ; le champ est gardé par la synchronisation. Déplacements notés dans l'historique (`move`).
+- Import d'une autre appli : CSV (virgule, point-virgule ou tabulation, 5 Mo et 20 000 lignes au plus), colonnes reconnues par leurs titres et modifiables. Doublons ignorés (ISBN, sinon titre + auteur). Les livres vont dans un nouveau meuble « Livres importés » ; l'import passe par `BF.replace`, donc « Annuler le dernier import » fonctionne. Limite du forfait respectée.
