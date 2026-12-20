@@ -40,6 +40,12 @@ Simples liens, ouverts au toucher : Les Libraires (ISBN exact), Leboncoin, Vinte
 - 50 lieux au plus ; ni horaires, ni stock. Garder la mention « © OpenStreetMap (ODbL) ».
 - Changer de serveur : `BL.regle({lieux, villes})`.
 
+## Nouveautés (`nouveautes.js`, `NV`)
+- **BnF**, API SRU, sans clé. Deux demandes par auteur : livres parus depuis le 1er janvier de l'an dernier, puis existence du même titre avant cette date (réédition : écartée). Auteur très réédité (plus de 50 réponses) : titres vérifiés un par un.
+- Appel à l'ouverture de « Découvrir », 12 auteurs au plus à la fois, un à la fois ; résultats gardés 7 jours. Passe par la file d'attente de la BnF (`FI.bnfL`), sans la retenir plus de 3 s.
+- Écartés : déjà possédés, gros caractères, clubs, coffrets, autres langues, sans ISBN, auteur seulement préfacier ou traducteur.
+- Essayés et non retenus : Open Library (sorties rares et autoédition), recherche par genre à la BnF (revues et rééditions), Google Books (limite quotidienne sans clé).
+
 ## Comportement de l'appli
 1. Titre saisi → les deux sources sont interrogées ; Google en pause 60 s après un 429.
 2. La meilleure fiche est choisie : titre le plus proche, auteur, présence d'une couverture, langue de l'interface.

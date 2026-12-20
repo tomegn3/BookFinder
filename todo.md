@@ -3,6 +3,7 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## ✅ Terminé
+- Chantier 25 : nouveautés des auteurs de la bibliothèque, dans Découvrir (BnF)
 - Chantier 24 : librairies et bibliothèques proches, sur accord, position arrondie
 - Chantier 23 : même profil sur tous les appareils (style, présentation, photo, image de fond), facultatif
 - Chantier 22 : liens du bas en double corrigés sur l'écran Amis
