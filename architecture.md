@@ -54,3 +54,10 @@ Styles complets (`STY` : edito, mini, premium, contemp) : `S.theme` porte leur n
 - Ne jamais ajouter au lien : place, prêts, note, résumé, photo, nom.
 - Les couvertures sont limitées aux catalogues de la liste `CO`, à l'envoi comme à la lecture. Un lien reçu est une donnée inconnue : tout est revérifié et échappé.
 - `liste.html` n'écrit dans `bf3` que si l'on touche « Ajouter à ma wishlist ».
+
+## Écran « Ajouter » (version 2026-12-19-20)
+Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire construit par `vAdd` : elle déplace les champs, elle n'en retire aucun.
+- Les champs facultatifs sont dans `<details id="plus">`. Les identifiants `f_*` restent dans la page : `autofill`, `codeLu` et `sgPick` s'en servent.
+- `#fm` (message) doit rester juste avant le bouton d'enregistrement.
+- La dernière étagère choisie (`derS`) reste en mémoire vive, jamais dans `bf3`.
+- L'écran « Modifier » n'est pas replié.

@@ -1691,6 +1691,36 @@ Lien de la liste|Link to the list|Enlace de la lista|Link zur Liste
 Retour|Back|Volver|Zurück
 Quand vous partagez une liste, son contenu est écrit dans le lien : Bookfinder n'en garde aucune copie. Toute personne qui a le lien peut lire la liste.|When you share a list, its contents are written in the link: Bookfinder keeps no copy. Anyone who has the link can read the list.|Cuando compartes una lista, su contenido va escrito en el enlace: Bookfinder no guarda ninguna copia. Cualquiera que tenga el enlace puede leer la lista.|Wenn Sie eine Liste teilen, steht ihr Inhalt im Link: Bookfinder speichert keine Kopie. Jeder, der den Link hat, kann die Liste lesen.`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
 
+/* ----- Ajout simplifié : scanner ou taper le titre, choisir l'étagère, ranger. Le reste est replié, jamais supprimé.
+   L'écran « Modifier » garde tous ses champs visibles. ----- */
+const MICRO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+let derS=0;/* dernière étagère choisie, tant que la page reste ouverte */
+const skS=setKind;setKind=function(k){skS(k);const a=$('aidT');if(a)a.textContent=k==='book'?'Ou tapez le titre : le reste est cherché.':'Tapez le titre, puis choisissez une étagère.'};
+const vaS=vAdd;vAdd=function(){vaS();const t=$('f_t');if(!t)return;const c=t.closest('.cd');
+ c.querySelectorAll('label').forEach(l=>{const n=l.nextElementSibling,x=n&&(/^(INPUT|SELECT|TEXTAREA)$/.test(n.nodeName)?n:n.querySelector('input'));if(x){if(!x.id)x.id='f_ph';l.htmlFor=x.id}});
+ c.querySelectorAll('.mic').forEach((b,n)=>{b.type='button';b.innerHTML=MICRO;b.setAttribute('aria-label',n?'Dicter le nom':'Dicter le titre')});
+ if(edit)return;
+ c.classList.add('aj');c.querySelectorAll('.kb').forEach(b=>{b.textContent=K[b.dataset.k].l});
+ const s=$('scs');s.className='lk';$('sci').classList.remove('g');s.insertAdjacentHTML('afterend','<p class="mu" id="aidT"></p>');
+ const d=document.createElement('details');d.id='plus';d.innerHTML='<summary>Plus de détails (facultatif)</summary>';
+ const f=$('f_s'),lf=f.previousElementSibling;let n=$('lp');while(n&&n!==lf){const x=n.nextElementSibling;d.append(n);n=x}
+ const o=document.createElement('div'),oi=document.createElement('div');o.className='ouR';lf.before(o);oi.append(lf,f);o.append(d.querySelector('#pv'),oi);
+ const m=$('fm'),go1=m.nextElementSibling;m.setAttribute('role','status');go1.after(d);
+ /* replié : le bouton suit l'étagère ; ouvert : il passe après les champs */
+ d.addEventListener('toggle',()=>{if(d.open)d.after(m,go1);else d.before(m,go1)});
+ const r=shelfById(derS);if(r&&S.fu.some(u=>u.id===r.f)&&free(r)>0)f.value=String(derS);
+ setKind(fk);pv()};
+const siS=saveItem;saveItem=function(){const n=S.it.length,s=!edit&&$('f_s')?+$('f_s').value:0;siS();if(s&&S.it.length>n)derS=s;
+ /* un message sur l'ISBN vise un champ replié : on l'ouvre */
+ const d=$('plus'),m=$('fm');if(d&&m&&m.textContent.startsWith(ISBAD)){d.open=true;$('f_i').focus()}};
+const afS=autofill;autofill=async function(){await afS();const g=$('sg');if(g&&$('plus')&&g.innerHTML)g.scrollIntoView({block:'center'})};
+document.head.insertAdjacentHTML('beforeend','<style>.aj #sci{width:100%;min-height:52px}.aj #scs{display:block;min-height:44px;margin:0 auto}.aj>.chips{margin:0}.aj label{margin-top:6px}#plus label{margin-top:12px}.ouR{display:flex;gap:12px;align-items:flex-end}.ouR>:last-child{flex:1;min-width:0}.aj #pv:empty{display:none}.aj #pv img{display:block;height:66px!important;margin:0!important}.aj #aidT{margin:0}.aj #fm{margin:8px 0 0}.aj #fm+.btn{margin-top:0;width:100%;min-height:52px}#plus{margin-top:16px;padding-bottom:0}#plus summary{min-height:44px;display:flex;align-items:center}#plus summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}#plus[open] summary::after{transform:rotate(225deg)}#plus summary::-webkit-details-marker{display:none}</style>');
+`Ou tapez le titre : le reste est cherché.|Or type the title: we look up the rest.|O escribe el título: el resto se busca solo.|Oder Titel eingeben: Der Rest wird gesucht.
+Tapez le titre, puis choisissez une étagère.|Type the title, then choose a shelf.|Escribe el título y elige un estante.|Geben Sie den Titel ein und wählen Sie ein Regal.
+Plus de détails (facultatif)|More details (optional)|Más detalles (opcional)|Weitere Angaben (freiwillig)
+Dicter le titre|Dictate the title|Dictar el título|Titel diktieren
+Dicter le nom|Dictate the name|Dictar el nombre|Namen diktieren`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
+
 /* ----- Routage et démarrage ----- */
 const EX={au:vAu,pr:vPr,inf:vInf,ser:vSer,cor:vCor};
 const g0=go;

@@ -3,7 +3,8 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## ✅ Terminé
-- Chantier 19 : partager jusqu'à 30 titres par lien, sans compte (à valider, non publié)
+- Chantier 20 : écran Ajouter simplifié, détails repliés
+- Chantier 19 : partager jusqu'à 30 titres par lien, sans compte
 - Chantier 18 : grandes bibliothèques, environ 6 000 livres, synchronisation par lots
 - Chantier 17 : site refait (étagère à essayer, quatre styles), page Tarifs lue dans `offres.json`, page Aide et contact
 - Concept, première version en ligne (GitHub Pages)
@@ -51,4 +52,3 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 12. Connexion Apple (compte développeur payant)
 13. Chatbot intelligent, bibliothèque 3D générée depuis une photo, appli mobile native
 14. Synchroniser le style, la photo, l'image de fond et la biographie
-15. Simplifier le formulaire Ajouter
