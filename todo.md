@@ -3,6 +3,7 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## ✅ Terminé
+- Chantier 22 : liens du bas en double corrigés sur l'écran Amis
 - Chantier 21 : amis sur invitation, cercle privé
 - Chantier 20 : écran Ajouter simplifié, détails repliés
 - Chantier 19 : partager jusqu'à 30 titres par lien, sans compte
