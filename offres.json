@@ -9,7 +9,7 @@
       "places": 30,
       "phrase": {"fr": "Tout ce qui existe aujourd'hui.", "en": "Everything available today.", "es": "Todo lo que existe hoy.", "de": "Alles, was es heute gibt."},
       "inclus": [
-        {"fr": "Meuble, étagère et place de chaque objet", "en": "Furniture, shelf and position of every item", "es": "Mueble, estante y lugar de cada objeto", "de": "Möbel, Regal und Platz für jeden Gegenstand"},
+        {"fr": "Meuble, étagère et place de chaque livre", "en": "Furniture, shelf and position of every book", "es": "Mueble, estante y lugar de cada libro", "de": "Möbel, Regal und Platz für jedes Buch"},
         {"fr": "Scan des codes-barres", "en": "Barcode scanning", "es": "Escaneo de códigos de barras", "de": "Barcode-Scan"},
         {"fr": "Prêts, historique et liste d'envies", "en": "Loans, history and wishlist", "es": "Préstamos, historial y lista de deseos", "de": "Verleih, Verlauf und Wunschliste"},
         {"fr": "Les quatre styles", "en": "All four styles", "es": "Los cuatro estilos", "de": "Alle vier Stile"}

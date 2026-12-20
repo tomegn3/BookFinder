@@ -209,8 +209,8 @@ const ev=(item,k,who,pl)=>S.ev.push({id:uid(),item,k,who:who||'',pl:pl||'',d:new
 const shelfById=id=>S.sh.find(s=>s.id===id);
 const shelvesOf=fid=>S.sh.filter(s=>s.f===fid).sort((a,b)=>a.lv-b.lv);
 const onShelf=id=>S.it.filter(i=>i.status==='in'&&i.shelf===id);
-/* la place d'un objet prêté ou en lecture lui est gardée jusqu'à son retour (donné ou vendu : place rendue).
-   held : place → objet attendu. Si deux objets sortis visent la même place, elle va au dernier parti. « ex » ne compte pas sa propre réservation */
+/* la place d'un livre prêté ou en lecture lui est gardée jusqu'à son retour (donné ou vendu : place rendue).
+   held : place → livre attendu. Si deux livres sortis visent la même place, elle va au dernier parti. « ex » ne compte pas sa propre réservation */
 const isOut=i=>i.status==='lent'||i.status==='reading';
 const held=(id,ex)=>{const s=shelfById(id),u=new Set(onShelf(id).map(i=>i.slot)),m=new Map();
  if(s)S.it.forEach(i=>{if(i.shelf!==id||!isOut(i)||!(i.slot>=1&&i.slot<=s.cap)||u.has(i.slot))return;const p=m.get(i.slot);if(!p||String(i.since||'')>String(p.since||''))m.set(i.slot,i)});
@@ -219,7 +219,7 @@ const hard=s=>Math.max(0,s.cap-onShelf(s.id).length);
 const free=(s,ex)=>Math.max(0,hard(s)-held(s.id,ex).size);
 /* première place ni prise ni gardée ; s'il n'en reste pas, la première place gardée (l'appli demande avant) */
 const nextSlot=(id,ex)=>{const s=shelfById(id),t=new Set(onShelf(id).map(i=>i.slot)),h=held(id,ex);let n=1;while(t.has(n)||h.has(n))n++;if(s&&n>s.cap){n=1;while(t.has(n))n++}return n};
-/* retour d'un objet : son ancienne place si elle est encore à lui ou libre, sinon une place qui n'est gardée pour personne */
+/* retour d'un livre : son ancienne place si elle est encore à lui ou libre, sinon une place qui n'est gardée pour personne */
 const backSlot=(i,sid)=>{const s=shelfById(sid),n=i.slot;return sid===i.shelf&&n>=1&&n<=s.cap&&!onShelf(sid).some(x=>x.slot===n)&&!held(sid,i).has(n)?n:nextSlot(sid,i)};
 const firstFree=()=>{for(const f of S.fu)for(const s of shelvesOf(f.id))if(free(s)>0)return s.id;return 0};
 const freeOr=i=>{const s=shelfById(i.shelf);return s&&free(s,i)>0?s.id:firstFree()};
@@ -240,14 +240,14 @@ const qFull=()=>'Quota atteint ('+BF.quota(S).max+' emplacements).',qLink=TARIFS
 /* compteur du forfait, affiché sur l'accueil et dans « Ajouter » */
 const qLine=()=>{const q=BF.quota(S);return '<p class="mu" id="qt"><span>Emplacements utilisés : '+q.n+' / '+(q.max>=9999?'illimité':q.max)+'</span>'+(q.full?' '+qLink:'')+'</p>'};
 function vHome(){
- if(!S.fu.length){M('<h1>Chaque objet,<br>à sa place.</h1><div class="cd"><h3>Commençons par votre rangement</h3><p class="mu">Décrivez vos meubles une seule fois (étagères et capacité). Ensuite chaque objet aura une place précise, retrouvée en une recherche.</p><button class="btn" onclick="go(\'rg\')">Créer mon premier meuble</button></div>');return}
+ if(!S.fu.length){M('<h1>Chaque livre,<br>à sa place.</h1><div class="cd"><h3>Commençons par votre rangement</h3><p class="mu">Décrivez vos meubles une seule fois (étagères et capacité). Ensuite chaque livre aura une place précise, retrouvée en une recherche.</p><button class="btn" onclick="go(\'rg\')">Créer mon premier meuble</button></div>');return}
  M('<h1>Où est mon livre ?</h1><p class="mu">Tapez un titre : l\'appli vous dit sur quelle étagère il vous attend.</p><input id="hq" class="big" placeholder="Titre, auteur, éditeur…" value="'+esc(hq)+'" oninput="hq=this.value;homeRes()"><div id="hres"></div>');homeRes()}
 function homeRes(){const q=fold(hq.trim()),el=$('hres');
  if(q){const r=S.it.filter(i=>fold([i.title,i.author,i.publisher,i.collection].join(' ')).includes(q));el.innerHTML=r.length?r.map(card).join(''):'<div class="cd mu">Aucun résultat pour « '+esc(hq)+' ».</div>';return}
  const out=S.it.filter(i=>i.status!=='in'),fr=S.sh.reduce((a,s)=>a+free(s),0),n=out.length;
- el.innerHTML=lateCd()+(n?'<div class="cd warn"><h3>🔔 '+n+(n>1?' objets ne sont pas à leur place':' objet n\'est pas à sa place')+'</h3>'+out.map(i=>'<div class="rw" onclick="openItem('+i.id+')"><b>'+esc(i.title)+'</b><span class="mu">'+(i.who?'chez '+esc(i.who):ST[i.status][0])+'</span></div>').join('')+loanBt()+'</div>':'')+
+ el.innerHTML=lateCd()+(n?'<div class="cd warn"><h3>🔔 '+n+(n>1?' livres ne sont pas à leur place':' livre n\'est pas à sa place')+'</h3>'+out.map(i=>'<div class="rw" onclick="openItem('+i.id+')"><b>'+esc(i.title)+'</b><span class="mu">'+(i.who?'chez '+esc(i.who):ST[i.status][0])+'</span></div>').join('')+loanBt()+'</div>':'')+
  '<div class="stats"><div class="cd"><b>'+(S.it.length-n)+'</b>rangés</div><div class="cd"><b>'+n+'</b>sortis</div><div class="cd"><b>'+fr+'</b>places libres</div></div>'+qLine()+
- '<div class="stats">'+Object.keys(K).map(k=>'<div class="cd"><b>'+S.it.filter(i=>i.kind===k).length+'</b>'+K[k].ic+' '+K[k].l+'</div>').join('')+'</div>'}
+ (kV().length>1?'<div class="stats">'+kV().map(k=>'<div class="cd"><b>'+S.it.filter(i=>i.kind===k).length+'</b>'+K[k].ic+' '+K[k].l+'</div>').join('')+'</div>':'')}
 
 /* ---------- Date de retour d'un prêt : toujours facultative (i.due = 'AAAA-MM-JJ', vide ou absente : aucun rappel) ---------- */
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>ymd(new Date());
@@ -274,18 +274,20 @@ function dueEd(id){const i=S.it.find(x=>x.id===id);if(!i)return;const old=dueOf(
 
 /* ---------- Collection ---------- */
 const chip=(k,l)=>'<button class="chip'+(F.kind===k?' on':'')+'" onclick="F.kind=\''+k+'\';vCol()">'+l+'</button>';
-function vCol(){
- const so=[['title','Titre'],['author','Créateur'],['genre','Genre'],['rating','Ma note'],['recent','Ajout récent']];
- M('<h1>Ma collection</h1><input class="big" placeholder="Titre, nom, collection…" value="'+esc(F.q)+'" oninput="F.q=this.value;colList()"><div class="chips">'+chip('','Tout')+Object.keys(K).map(k=>chip(k,K[k].ic+' '+K[k].l)).join('')+'</div>'+
+/* Bookfinder ne propose plus que des livres. Les DVD, disques et jeux déjà enregistrés restent : visibles, modifiables, exportés ; leurs filtres n'apparaissent que s'il y en a. */
+const kV=()=>Object.keys(K).filter(k=>k==='book'||S.it.some(i=>i.kind===k));
+function vCol(){if(F.kind&&!kV().includes(F.kind))F.kind='';
+ const so=[['title','Titre'],['author','Auteur'],['genre','Genre'],['rating','Ma note'],['recent','Ajout récent']];
+ M('<h1>Ma collection</h1><input class="big" placeholder="Titre, nom, collection…" value="'+esc(F.q)+'" oninput="F.q=this.value;colList()"><div class="chips">'+(kV().length>1?chip('','Tout')+kV().map(k=>chip(k,K[k].ic+' '+K[k].l)).join(''):'')+'</div>'+
  '<div class="bar"><select onchange="F.sort=this.value;colList()">'+so.map(s=>'<option value="'+s[0]+'"'+(F.sort===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select>'+
  '<select onchange="F.status=this.value;colList()"><option value="">Tous statuts</option>'+Object.keys(ST).map(k=>'<option value="'+k+'"'+(F.status===k?' selected':'')+'>'+ST[k][0]+'</option>').join('')+'</select>'+
  '<button class="btn g" onclick="F.view=F.view===\'grid\'?\'list\':\'grid\';colList()">▦ ☰</button><button class="btn g" onclick="exportCsv()">⬇ CSV</button></div><p class="mu" id="cn"></p><div id="clist"></div>');colList()}
 function colRows(){const q=fold(F.q.trim());
  const key={title:i=>fold(i.title),author:i=>fold(i.author)||'zzz',genre:i=>fold(i.genre)||'zzz',rating:i=>-(i.rating||0),recent:i=>-i.id}[F.sort];
  return S.it.filter(i=>(!F.kind||i.kind===F.kind)&&(!F.status||i.status===F.status)&&(!q||fold([i.title,i.author,i.publisher,i.collection,i.isbn].join(' ')).includes(q))).sort((a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:0)}
-function colList(){const r=colRows();$('cn').textContent=r.length+' objet'+(r.length>1?'s':'');
+function colList(){const r=colRows();$('cn').textContent=r.length+' livre'+(r.length>1?'s':'');
  $('clist').innerHTML=!r.length?'<div class="cd mu">Rien ici pour l\'instant.</div>':F.view==='grid'?'<div class="grid">'+r.map(i=>'<div class="gi" onclick="openItem('+i.id+')">'+b3(i)+'<b>'+esc(i.title)+'</b><div class="mu">'+esc(i.author||'—')+'</div></div>').join('')+'</div>':r.map(card).join('')}
-function exportCsv(){const r=[['Titre','Type','Créateur','Éditeur','Collection','Genre','Référence','Note','Statut','Personne','Emplacement']].concat(colRows().map(i=>[i.title,K[i.kind].l,i.author,i.publisher,i.collection,i.genre,i.isbn,i.rating||'',ST[i.status][0],i.who,i.status==='in'?placeOf(i.shelf,i.slot):'']));
+function exportCsv(){const r=[['Titre','Type','Auteur','Éditeur','Collection','Genre','Référence','Note','Statut','Personne','Emplacement']].concat(colRows().map(i=>[i.title,K[i.kind].l,i.author,i.publisher,i.collection,i.genre,i.isbn,i.rating||'',ST[i.status][0],i.who,i.status==='in'?placeOf(i.shelf,i.slot):'']));
  dl('\ufeff'+r.map(x=>x.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'ma-collection.csv','text/csv')}
 
 /* ---------- Ajouter / modifier ---------- */
@@ -299,9 +301,9 @@ const pv=()=>{const u=fcov||(fk==='book'&&!fno&&$('f_i')?cvU({isbn:$('f_i').valu
  $('pv').innerHTML=u?'<img src="'+esc(u)+'" style="height:90px;border-radius:8px;margin-top:6px" alt="" onerror="this.remove();$(\'cvx\').style.display=fcov?\'\':\'none\'">':''};
 const setCov=u=>{fcov=u;fno=0;pv()},dropCov=()=>{fcov='';fno=1;$('cvl').innerHTML='';pv()};
 function vAdd(){
- if(!S.sh.length){M('<h1>Ajouter</h1><div class="cd"><p>Créez d\'abord un meuble pour savoir où ranger vos objets.</p><button class="btn" onclick="go(\'rg\')">Créer un meuble</button></div>');return}
+ if(!S.sh.length){M('<h1>Ajouter</h1><div class="cd"><p>Créez d\'abord un meuble pour savoir où ranger vos livres.</p><button class="btn" onclick="go(\'rg\')">Créer un meuble</button></div>');return}
  const e=edit?S.it.find(i=>i.id===edit):null,v=e||{kind:pre.kind||'book',title:pre.title||'',author:pre.author||''};fk=v.kind;fcov=v.cover||'';fno=v.noC?1:0;
- M('<h1>'+(e?'Modifier':'Ajouter un objet')+'</h1><div class="cd"><div class="chips">'+Object.keys(K).map(k=>'<button class="chip kb" data-k="'+k+'" onclick="setKind(\''+k+'\')">'+K[k].ic+' '+K[k].l+'</button>').join('')+'</div><button type="button" class="btn g" id="sci" style="margin-top:12px" onclick="scanI()">Scanner le code-barres</button>'+(e?'':' <button type="button" class="btn g" id="scs" onclick="go(\'ser\')">Scanner plusieurs livres</button>')+
+ M('<h1>'+(e?'Modifier':'Ajouter un livre')+'</h1><div class="cd"><button type="button" class="btn g" id="sci" onclick="scanI()">Scanner le code-barres</button>'+(e?'':' <button type="button" class="btn g" id="scs" onclick="go(\'ser\')">Scanner plusieurs livres</button>')+
  '<label>Titre</label><div class="row"><input id="f_t" value="'+esc(v.title)+'"><button class="btn g mic" onclick="dict(\'f_t\',this)">🎤</button></div>'+
  '<label id="lc"></label><div class="row"><input id="f_a" value="'+esc(v.author)+'"><button class="btn g mic" onclick="dict(\'f_a\',this)">🎤</button></div>'+
  '<label id="lp"></label><input id="f_p" value="'+esc(v.publisher)+'"><label id="lo"></label><input id="f_c" value="'+esc(v.collection)+'">'+
@@ -310,7 +312,7 @@ function vAdd(){
  '<button id="auto" class="btn g" onclick="autofill()">✨ Compléter la fiche</button>'+
  '<label>Photo de couverture (facultatif)</label><input type="file" accept="image/*" onchange="photo(this)"><div id="pv"></div><div class="row w"><button type="button" id="cvs" class="lk" onclick="pickCov()">Choisir une autre couverture</button><button type="button" id="cvx" class="lk" onclick="dropCov()">Retirer la couverture</button></div><div id="cvl"></div>'+
  (e?'<label>Résumé</label><textarea id="f_r" rows="5">'+esc(v.summary)+'</textarea>':'')+(e?'':'<label>Où le ranger ?</label><select id="f_s">'+shelfOpts(firstFree())+'</select>')+
- '<p id="fm" class="mu"></p><button class="btn" onclick="saveItem()">'+(e?'Enregistrer':'Ranger cet objet')+'</button></div>');
+ '<p id="fm" class="mu"></p><button class="btn" onclick="saveItem()">'+(e?'Enregistrer':'Ranger ce livre')+'</button></div>');
  setKind(fk);pv()}
 function dict(id,b){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert('Dictée non disponible sur ce navigateur.');return}
  const r=new R();r.lang='fr-FR';b.classList.add('rec');r.onresult=e=>{const el=$(id);el.value=(el.value+' '+e.results[0][0].transcript).trim()};r.onend=r.onerror=()=>b.classList.remove('rec');r.start()}
@@ -338,7 +340,7 @@ function saveItem(){const t=$('f_t').value.trim();if(!t){$('fm').textContent='Sa
  const it=Object.assign({id:uid(),rating:0,status:'in',shelf:sid,slot:nextSlot(sid),who:'',since:''},d);
  S.it.unshift(it);ev(it.id,'add','',placeOf(sid,it.slot));save();pre={};go('add');$('fm').textContent='✓ Rangé : '+placeOf(sid,it.slot)}
 
-/* ---------- Fiche d'un objet ---------- */
+/* ---------- Fiche d'un livre ---------- */
 function openItem(id){const i=S.it.find(x=>x.id===id);if(!i)return;const out=i.status!=='in',fav=S.favs.includes(id);
  const h=S.ev.filter(e=>e.item===id).sort((a,b)=>b.id-a.id).slice(0,12);
  $('md').innerHTML='<div class="mc"><div class="it" style="cursor:default">'+cov(i)+'<div class="ib"><h2 style="margin:0">'+esc(i.title)+'</h2><div class="mu">'+esc([i.author,i.publisher,i.collection,i.genre].filter(Boolean).join(' · ')||'—')+'</div><div>'+[1,2,3,4,5].map(n=>'<span class="star'+(n<=i.rating?' on':'')+'" onclick="rate('+id+','+n+')">★</span>').join('')+'</div></div></div>'+
@@ -361,10 +363,10 @@ function moveIt(id){const i=S.it.find(x=>x.id===id),sid=+$('mv').value;if(sid===
  const n=nextSlot(sid),x=held(sid).get(n);if(x)askHeld(n,x,fin);else fin()}
 function rate(id,n){const i=S.it.find(x=>x.id===id);i.rating=i.rating===n?0:n;save();openItem(id)}
 function favIt(id){S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):S.favs.concat(id);save();openItem(id)}
-function delIt(id){if(!confirm('Supprimer définitivement cet objet ?'))return;S.it=S.it.filter(i=>i.id!==id);S.favs=S.favs.filter(x=>x!==id);S.ev=S.ev.filter(e=>e.item!==id);save();closeM()}
+function delIt(id){if(!confirm('Supprimer définitivement ce livre ?'))return;S.it=S.it.filter(i=>i.id!==id);S.favs=S.favs.filter(x=>x!==id);S.ev=S.ev.filter(e=>e.item!==id);save();closeM()}
 
 /* ---------- Rangements ---------- */
-function vRg(){M('<h1>Mes rangements</h1><div class="cd"><h3>Ajouter un meuble</h3><label>Pièce</label><input id="r_r" placeholder="Ex. Salon"><label>Nom</label><input id="r_n" placeholder="Ex. Bibliothèque du salon"><div class="row"><div><label>Étagères</label><input id="r_l" type="number" value="4" min="1" max="30"></div><div><label>Objets par étagère</label><input id="r_c" type="number" value="30" min="1" max="500"></div></div><button class="btn" onclick="addFu()">Créer ce meuble</button></div>'+S.fu.map(furCard).join(''))}
+function vRg(){M('<h1>Mes rangements</h1><div class="cd"><h3>Ajouter un meuble</h3><label>Pièce</label><input id="r_r" placeholder="Ex. Salon"><label>Nom</label><input id="r_n" placeholder="Ex. Bibliothèque du salon"><div class="row"><div><label>Étagères</label><input id="r_l" type="number" value="4" min="1" max="30"></div><div><label>Livres par étagère</label><input id="r_c" type="number" value="30" min="1" max="500"></div></div><button class="btn" onclick="addFu()">Créer ce meuble</button></div>'+S.fu.map(furCard).join(''))}
 function furCard(f){const L=shelvesOf(f.id),n=L.reduce((a,s)=>a+onShelf(s.id).length,0);
  return '<div class="cd" id="fu_'+f.id+'"><div class="row" style="justify-content:space-between"><h3>'+esc(f.name)+(f.room?' <span class="mu">· '+esc(f.room)+'</span>':'')+'</h3><span class="mu">'+n+' rangé'+(n>1?'s':'')+'</span></div><p class="mu">'+esc(f.memo||'Aucun repère.')+'</p>'+
  L.map(s=>{const b=onShelf(s.id).sort((a,c)=>a.slot-c.slot),h=[...held(s.id)].sort((a,c)=>a[0]-c[0]);return '<div class="sh"><div class="row" style="justify-content:space-between"><b>'+lvl(s)+'</b><span class="mu">'+b.length+'/'+s.cap+(h.length?' · '+h.length+' réservée'+(h.length>1?'s':''):'')+'</span></div><div class="rowb">'+b.map(x=>'<div class="rb" onclick="openItem('+x.id+')" title="'+esc(x.title)+'">'+b3(x)+'</div>').join('')+'</div>'+h.map(([n,x])=>'<div class="mu sm rsv" onclick="openItem('+x.id+')">🔖 Place n° '+n+' gardée pour « '+esc(x.title)+' »</div>').join('')+'<button class="lk" onclick="capSh('+s.id+')">Changer la capacité</button></div>'}).join('')+
@@ -372,9 +374,9 @@ function furCard(f){const L=shelvesOf(f.id),n=L.reduce((a,s)=>a+onShelf(s.id).le
 function addFu(){const l=Math.min(30,Math.max(1,+$('r_l').value||4)),c=Math.min(500,Math.max(1,+$('r_c').value||30)),f={id:uid(),name:$('r_n').value.trim()||'Meuble '+(S.fu.length+1),memo:'',room:($('r_r')||{value:''}).value.trim()};
  S.fu.push(f);for(let i=1;i<=l;i++)S.sh.push({id:uid(),f:f.id,lv:i,cap:c});save();vRg()}
 function addSh(fid){const L=shelvesOf(fid);if(L.length>=30)return alert('Maximum 30 étagères.');S.sh.push({id:uid(),f:fid,lv:(L.length?L[L.length-1].lv:0)+1,cap:L.length?L[L.length-1].cap:30});save();vRg()}
-function capSh(id){const s=shelfById(id),v=+prompt('Combien d\'objets peut contenir cette étagère ?',s.cap);if(v>=Math.max(1,onShelf(id).length)&&v<=500){s.cap=v;save();vRg()}else if(v)alert('Valeur invalide (elle contient déjà '+onShelf(id).length+' objets).')}
+function capSh(id){const s=shelfById(id),v=+prompt('Combien de livres peut contenir cette étagère ?',s.cap);if(v>=Math.max(1,onShelf(id).length)&&v<=500){s.cap=v;save();vRg()}else if(v)alert('Valeur invalide (elle contient déjà '+onShelf(id).length+' livres).')}
 function memoFu(id){const f=S.fu.find(x=>x.id===id),m=prompt('Repère pour retrouver ce meuble (ex. à gauche de la fenêtre)',f.memo||'');if(m!==null){f.memo=m.trim();save();vRg()}}
-function delFu(id){const ids=shelvesOf(id).map(s=>s.id);if(S.it.some(i=>ids.includes(i.shelf)))return alert('Déplacez ou supprimez d\'abord les objets de ce meuble.');if(!confirm('Retirer ce meuble ?'))return;S.sh=S.sh.filter(s=>s.f!==id);S.fu=S.fu.filter(f=>f.id!==id);save();vRg()}
+function delFu(id){const ids=shelvesOf(id).map(s=>s.id);if(S.it.some(i=>ids.includes(i.shelf)))return alert('Déplacez ou supprimez d\'abord les livres de ce meuble.');if(!confirm('Retirer ce meuble ?'))return;S.sh=S.sh.filter(s=>s.f!==id);S.fu=S.fu.filter(f=>f.id!==id);save();vRg()}
 
 /* ---------- Envies et idées ---------- */
 function vWi(){M('<h1>Mes envies</h1><div class="cd"><label>Titre</label><input id="w_t"><label>Auteur, artiste…</label><input id="w_a"><label>Type</label><select id="w_k">'+Object.keys(K).map(k=>'<option value="'+k+'">'+K[k].l+'</option>').join('')+'</select><button class="btn" onclick="addWi()">Ajouter à mes envies</button></div><div id="wl"></div>'+
@@ -396,7 +398,7 @@ function vPf(){const T=[['papier','Papier et encre','#7a2e39'],['foret','Bibliot
  const fv=S.favs.map(id=>S.it.find(i=>i.id===id)).filter(Boolean);
  M('<h1>Mon profil</h1><div class="cd"><label>Ma bio</label><textarea id="p_b" rows="3" placeholder="Ce que j\'aime lire, voir, écouter…">'+esc(S.bio)+'</textarea><button class="btn g" onclick="S.bio=$(\'p_b\').value;save();this.textContent=\'✓ Enregistrée\'">Enregistrer la bio</button></div>'+
  '<div class="cd"><h3>Apparence</h3><div class="chips">'+T.map(t=>'<button class="chip'+(S.theme===t[0]?' on':'')+'" onclick="S.theme=\''+t[0]+'\';save();go(\'pf\')"><i class="dot" style="background:'+t[2]+'"></i>'+t[1]+'</button>').join('')+'</div></div>'+
- '<div class="cd"><h3>Mes favoris</h3>'+(fv.length?fv.map(card).join(''):'<p class="mu">Épinglez un objet depuis sa fiche (☆ Favori).</p>')+'</div>'+
+ '<div class="cd"><h3>Mes favoris</h3>'+(fv.length?fv.map(card).join(''):'<p class="mu">Épinglez un livre depuis sa fiche (☆ Favori).</p>')+'</div>'+
  '<div class="cd"><h3>Sauvegarde</h3><p class="mu">Vos données restent sur cet appareil. Exportez-les pour les transférer (Mac ↔ iPhone) ou les protéger.</p><div class="row w"><button class="btn g" onclick="BF.exportNow(S)">⬇ Exporter</button><label class="btn g">⬆ Importer<input type="file" accept=".json" hidden onchange="imp(this)"></label></div>'+BF.status(S)+'</div>')}
 
 go('home');
@@ -413,8 +415,8 @@ const TH=[['auto','Automatique','linear-gradient(90deg,#fff 50%,#0a0a0a 50%)',0]
 const FAQ=[
 ['Comment retrouver un livre ?',"Créez vos meubles et étagères, ajoutez vos livres, puis tapez un titre dans la recherche : l'appli indique le meuble, l'étagère et la place.",'retrouver livre chercher trouver emplacement'],
 ['Mes données sont-elles sauvegardées ?',"Elles restent sur votre appareil, sauf si vous activez la synchronisation. Exportez-les depuis Profil pour les sauvegarder ou les transférer.",'données sauvegarde export transférer perdre'],
-['Combien coûte Bookfinder ?',"Bookfinder est gratuit, jusqu'à 30 objets par appareil. Un compte de synchronisation lève cette limite.",'prix tarif abonnement coût payer combien'],
-['Puis-je prêter un livre ?',"Oui : sur la fiche, choisissez « Prêter » et indiquez à qui. Il reste dans la liste des objets sortis jusqu'à son retour.",'prêt prêter emprunt'],
+['Combien coûte Bookfinder ?',"Bookfinder est gratuit, jusqu'à 30 livres par appareil. Un compte de synchronisation lève cette limite.",'prix tarif abonnement coût payer combien'],
+['Puis-je prêter un livre ?',"Oui : sur la fiche, choisissez « Prêter » et indiquez à qui. Il reste dans la liste des livres sortis jusqu'à son retour.",'prêt prêter emprunt'],
 ['Comment changer de thème ?',"Dans Profil › Apparence. « Automatique » suit le réglage clair ou sombre de votre appareil.",'thème couleur apparence sombre noir'],
 ['Comment utiliser Bookfinder sans Internet ?',"Ouvrez l'appli une première fois avec Internet. Ensuite, vos livres et leurs places restent consultables sans connexion. La recherche de nouvelles fiches demande Internet.",'internet hors connexion réseau avion'],
 ["J'ai supprimé un livre par erreur, que faire ?","Ouvrez Profil › Corbeille sur l'appareil où vous l'avez supprimé, puis touchez « Récupérer ». Vous avez 30 jours."],
@@ -430,7 +432,8 @@ const ref=()=>{if(S.ref)return S.ref;const r=Math.random().toString(36).slice(2,
 function hdr(){let h=$('bfh');if(!h){h=document.createElement('header');h.id='bfh';document.body.prepend(h)}
  h.innerHTML='<a class="br" href="index.html" style="display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none"><svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="9" fill="#0b0b0f"/><rect x="7" y="9" width="4" height="15" rx="1" fill="#fff"/><rect x="13" y="6" width="4" height="18" rx="1" fill="#fff"/><rect x="19" y="11" width="4" height="13" rx="1" fill="#fff" transform="rotate(8 21 17)"/><circle cx="25" cy="8" r="3.2" fill="#ff5a36"/></svg>Bookfinder</a>'+(TARIFS?'<button class="btn g" onclick="location.href=\'index.html#pricing\'">'+tr('plans')+'</button>':'')+lgMenu()+'<button class="btn" onclick="go(\'pf\')">'+(S.user?'👤 '+esc(S.user.name):tr('pf'))+'</button>'}
 const LNK=[['legal','Mentions légales'],['cgu','Conditions d\'utilisation'],['priv','Confidentialité'],['ck','Cookies'],['faq','Aide']];
-const ftr=()=>{const v=$('pdp');if(v)v.remove();$('app').insertAdjacentHTML('beforeend','<p id="pdp" class="mu" style="margin-top:30px;text-align:center">'+LNK.map(l=>'<a href="#" onclick="info(\''+l[0]+'\');return false">'+l[1]+'</a>').join(' · ')+'</p>')};/* jamais deux pieds de page */
+/* liens légaux et aide : au bas du Profil seulement */
+const ftr=()=>{const v=$('pdp');if(v)v.remove();if(tab!=='pf')return;$('app').insertAdjacentHTML('beforeend','<p id="pdp" class="mu" style="margin-top:30px;text-align:center">'+LNK.map(l=>'<a href="#" onclick="info(\''+l[0]+'\');return false">'+l[1]+'</a>').join(' · ')+'</p>')};/* jamais deux pieds de page */
 function info(k){go('inf');setTimeout(()=>{const e=$('i_'+k);if(e){e.open=true;e.scrollIntoView()}},0)}
 const det=(k,t,b)=>'<details id="i_'+k+'"><summary>'+t+'</summary>'+b+'</details>';
 
@@ -456,7 +459,7 @@ function setTh(k){const t=TH.find(x=>x[0]===k);if(t[3]&&!paid()){alert('Ce thèm
 function vInf(){M('<h1>Aide et informations</h1><div class="cd">'+
  det('how',tr('how'),'<ol><li>Créez un meuble et ses étagères (Rangements).</li><li>Ajoutez vos livres avec leur code-barres, à la main ou à la voix.</li><li>Tapez un titre : l\'emplacement exact s\'affiche.</li></ol><p class="mu">Exemple : « Le Voleur d\'art » → Salon · étagère du haut · place n° 4.</p>')+
  det('faq','Questions fréquentes',FAQ.map(f=>'<p><b>'+f[0]+'</b><br>'+f[1]+'</p>').join(''))+
- det('about','À propos','<p>Bookfinder aide à retrouver ses livres (et DVD, disques, jeux) chez soi, puis à partager ses découvertes.</p>')+
+ det('about','À propos','<p>Bookfinder aide à retrouver ses livres chez soi, puis à partager ses découvertes.</p>')+
  det('legal','Mentions légales','<p>Bookfinder est un site personnel et gratuit, édité par un particulier à titre non professionnel.</p><p>Hébergeur : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p><p><a href="https://github.com/tomegn3/BookFinder/issues" target="_blank" rel="noopener">Écrire à l\'éditeur sur GitHub</a></p><p class="mu">Il faut un compte GitHub. Les messages sont publics : n\'y écrivez aucune information personnelle.</p>')+
  det('cgu','Conditions d\'utilisation','<p>Bookfinder est fourni pour un usage personnel et gratuit. Le service est fourni « en l\'état » ; pensez à exporter vos données.</p>')+
  det('priv','Politique de confidentialité','<p>Lorsque vous scannez un code-barres, l’image de la caméra est lue sur votre appareil : elle n’est ni enregistrée ni envoyée. Seul le numéro du livre est cherché dans des catalogues de livres.</p><p>'+(BFS.on()?'Sans synchronisation, vos livres et votre profil restent dans votre navigateur. Si vous activez la synchronisation, vos livres, meubles, prêts (avec les noms saisis), historique, favoris et wishlist, ainsi que votre adresse e-mail, sont aussi enregistrés chez Firebase, un service de Google.':'Actuellement, vos livres, votre profil et votre compte sont stockés uniquement dans votre navigateur ; aucune donnée n\'est envoyée à nos serveurs.')+'</p><p>Pour compléter une fiche, le titre, l\'auteur ou le numéro du livre est envoyé à Google Books, Open Library, la BnF, Inventaire et Apple Books, qui fournissent aussi des couvertures. « Trouver près de chez moi » ouvre un autre site, qui a ses propres règles. Comme tout site consulté, ces services et l\'hébergeur GitHub voient l\'adresse IP de votre appareil.</p><p>Durée : vos livres restent sur votre appareil jusqu\'à ce que vous les supprimiez, puis 30 jours dans sa corbeille, sauf si vous la videz. Les données synchronisées sont gardées tant que le compte de synchronisation existe.</p><p>Quand vous partagez une liste, son contenu est écrit dans le lien : Bookfinder n\'en garde aucune copie. Toute personne qui a le lien peut lire la liste.</p><p>Si vous activez les amis, votre pseudo, les livres que vous choisissez, vos liens d\'amitié, vos invitations, vos blocages et vos signalements sont aussi enregistrés chez Firebase. Vos amis voient seulement votre pseudo et ces livres. « Quitter et tout effacer » les supprime, sauf les signalements, gardés le temps de les traiter. Cette fonction est réservée aux adultes.</p><p>Si vous activez « Même profil partout », le style choisi, votre présentation, votre photo de profil et votre image de fond sont aussi enregistrés chez Firebase, pour vous seul. « Arrêter partout » efface cette copie.</p><p>Si vous cherchez des librairies proches, votre position n\'est demandée qu\'après votre accord. Elle est arrondie à environ 1 km, puis envoyée à Photon, un service de komoot fondé sur OpenStreetMap. Si vous tapez une ville, c\'est elle qui est envoyée. Bookfinder n\'enregistre pas votre position et ne transmet pas le livre cherché. Photon voit l\'adresse IP de votre appareil et l\'adresse du site. La carte affichée vient d\'OpenStreetMap, qui voit aussi la zone regardée. « Voir sur Google Maps » transmet à Google le lieu choisi.</p><p>Pour « Découvrir », Bookfinder cherche les nouveautés de vos auteurs dès l’ouverture de l’appli : leurs noms sont envoyés au catalogue de la Bibliothèque nationale de France (BnF), sans votre bibliothèque ni votre identité. La BnF voit l\'adresse IP de votre appareil. Les numéros (ISBN) de ces nouveautés servent à demander leurs couvertures à Inventaire, Google Books et Open Library. Les résultats restent sur cet appareil.</p><p>Vos droits : vous pouvez consulter et corriger vos données dans l\'appli, les récupérer avec « Exporter » et demander la suppression de votre compte de synchronisation (contact dans les mentions légales). Vous pouvez aussi vous adresser à la CNIL.</p>')+
@@ -491,7 +494,7 @@ vHome=function(){vh0();const a=$('app'),h=a.querySelector('h1');h.textContent=tr
 /* ----- Wishlist : cœur et magasins proches ----- */
 const vw0=vWi;
 vWi=function(){vw0();const h=$('app').querySelector('h1');h.textContent='❤️ Wishlist';
- h.insertAdjacentHTML('afterend','<div class="row w"><button class="btn g" onclick="prOuvre(\'\')">'+prPos+'Librairies près de moi</button><a class="btn g" style="text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=magasin%20jeux%20vid%C3%A9o">'+prPos+'Jeux vidéo près de moi</a></div>')};
+ h.insertAdjacentHTML('afterend','<div class="row w"><button class="btn g" onclick="prOuvre(\'\')">'+prPos+'Librairies près de moi</button></div>')};
 /* ----- Quota et favoris (5 max) ----- */
 const si0=saveItem;
 saveItem=function(){if(!edit&&BF.quota(S).full){$('fm').innerHTML=qFull()+' '+qLink;return}si0()};
@@ -504,7 +507,7 @@ vPf=function(){const fv=S.favs.map(id=>S.it.find(i=>i.id===id)).filter(Boolean),
  M('<h1>'+tr('pf')+'</h1><div class="cd"><div class="row"><div style="flex:none;width:72px">'+(S.photo?'<img src="'+esc(S.photo)+'" style="width:72px;height:72px;border-radius:50%;object-fit:cover" alt="">':'<div class="av">👤</div>')+'</div><div><b>'+esc(u?u.name:'Lecteur invité')+'</b><div class="mu">'+esc(u?u.email:'')+'</div></div></div>'+
  '<label>Photo de profil</label><input type="file" accept="image/*" onchange="pph(this)">'+(u?'<label>Pseudo</label><input id="p_n" value="'+esc(u.name)+'">':'')+
  '<label>Biographie</label><textarea id="p_b" rows="3" placeholder="Ce que j\'aime lire…">'+esc(S.bio)+'</textarea><button class="btn" onclick="psave(this)">Modifier mon profil</button></div>'+
- '<div class="cd"><h3>Mes 5 favoris</h3>'+(fv.length?fv.map(card).join(''):'<p class="mu">Épinglez jusqu\'à 5 objets depuis leur fiche (☆ Favori).</p>')+'<button class="btn g" onclick="shareP()">Partager mon profil</button></div>'+
+ '<div class="cd"><h3>Mes 5 favoris</h3>'+(fv.length?fv.map(card).join(''):'<p class="mu">Épinglez jusqu\'à 5 livres depuis leur fiche (☆ Favori).</p>')+'<button class="btn g" onclick="shareP()">Partager mon profil</button></div>'+
  '<div class="cd"><h3>Apparence</h3><div class="chips">'+T+'</div>'+(TARIFS?'<p class="mu">Thèmes 🔒 : réservés aux offres payantes.</p>':'')+'</div>'+
  (TARIFS?'<div class="cd"><h3>Parrainage</h3><p class="mu">Chaque ami qui s\'abonne vous offre 10 emplacements (comptabilisé quand le serveur sera branché).</p><b>Votre code : '+(ref()||'—')+'</b><br><button class="btn g" onclick="cpRef()">Copier mon lien</button></div>':'')+
  '<div class="cd"><h3>Sauvegarde</h3><p class="mu">Vos données restent sur cet appareil.</p><div class="row w"><button class="btn g" onclick="BF.exportNow(S)">⬇ Exporter</button><label class="btn g">⬆ Importer<input type="file" accept=".json" hidden onchange="imp(this)"></label></div>'+BF.status(S)+'</div>'+
@@ -524,7 +527,7 @@ openItem=function(id){oi0(id);const i=S.it.find(x=>x.id===id),m=$('md').querySel
 const TD={};
 `Titre, auteur, éditeur…|Title, author, publisher…|Título, autor, editorial…|Titel, Autor, Verlag…
 Commençons par votre rangement|Let's start with your storage|Empecemos por tu almacenamiento|Beginnen wir mit Ihrer Aufbewahrung
-Décrivez vos meubles une seule fois (étagères et capacité). Ensuite chaque objet aura une place précise, retrouvée en une recherche.|Describe your furniture just once (shelves and capacity). Then each item gets a precise spot, found with one search.|Describe tus muebles una sola vez (estantes y capacidad). Luego cada objeto tendrá un lugar preciso, que encontrarás con una búsqueda.|Beschreiben Sie Ihre Möbel nur einmal (Regale und Kapazität). Danach hat jeder Gegenstand einen genauen Platz, den Sie mit einer Suche finden.
+Décrivez vos meubles une seule fois (étagères et capacité). Ensuite chaque livre aura une place précise, retrouvée en une recherche.|Describe your furniture just once (shelves and capacity). Then each book gets a precise spot, found with one search.|Describe tus muebles una sola vez (estantes y capacidad). Luego cada libro tendrá un lugar preciso, que encontrarás con una búsqueda.|Beschreiben Sie Ihre Möbel nur einmal (Regale und Kapazität). Danach hat jedes Buch einen genauen Platz, den Sie mit einer Suche finden.
 Créer mon premier meuble|Create my first piece of furniture|Crear mi primer mueble|Mein erstes Möbel anlegen
 rangés|stored|guardados|eingeräumt
 sortis|out|fuera|ausgeräumt
@@ -558,7 +561,7 @@ En lecture|Reading|Leyendo|Wird gelesen
 Prêté|Lent|Prestado|Verliehen
 Donné|Given|Regalado|Verschenkt
 Vendu|Sold|Vendido|Verkauft
-Ajouter un objet|Add an item|Añadir un objeto|Gegenstand hinzufügen
+Ajouter un livre|Add a book|Añadir un libro|Buch hinzufügen
 Modifier|Edit|Editar|Bearbeiten
 Auteur|Author|Autor|Autor
 Éditeur|Publisher|Editorial|Verlag
@@ -572,7 +575,7 @@ Ce livre est déjà dans votre bibliothèque.|This book is already in your libra
 Compléter la fiche|Complete the record|Completar la ficha|Eintrag ergänzen
 Photo de couverture (facultatif)|Cover photo (optional)|Foto de portada (opcional)|Coverfoto (optional)
 Où le ranger ?|Where to store it?|¿Dónde guardarlo?|Wohin damit?
-Ranger cet objet|Store this item|Guardar este objeto|Diesen Gegenstand einräumen
+Ranger ce livre|Store this book|Guardar este libro|Dieses Buch einräumen
 Enregistrer|Save|Guardar|Speichern
 Saisissez au moins le titre.|Enter at least the title.|Escribe al menos el título.|Geben Sie mindestens den Titel ein.
 Choisissez une étagère.|Choose a shelf.|Elige un estante.|Wählen Sie ein Regal.
@@ -582,7 +585,7 @@ Rien trouvé : complétez à la main.|Nothing found: fill in by hand.|No se enco
 Fiche complétée : vérifiez avant de ranger.|Details completed: check before storing.|Ficha completada: revisa antes de guardar.|Angaben ergänzt: vor dem Einräumen prüfen.
 Recherche indisponible (connexion ?).|Search unavailable (connection?).|Búsqueda no disponible (¿conexión?).|Suche nicht verfügbar (Verbindung?).
 Dictée non disponible sur ce navigateur.|Dictation not available in this browser.|Dictado no disponible en este navegador.|Diktat in diesem Browser nicht verfügbar.
-Créez d'abord un meuble pour savoir où ranger vos objets.|First create a piece of furniture so you know where to store your items.|Crea primero un mueble para saber dónde guardar tus objetos.|Legen Sie zuerst ein Möbel an, um zu wissen, wo Ihre Sachen hinkommen.
+Créez d'abord un meuble pour savoir où ranger vos livres.|First create a piece of furniture so you know where to store your books.|Crea primero un mueble para saber dónde guardar tus libros.|Legen Sie zuerst ein Möbel an, um zu wissen, wo Ihre Sachen hinkommen.
 Créer un meuble|Create furniture|Crear un mueble|Möbel anlegen
 Est-ce bien ce livre ? Touchez pour valider :|Is this the right book? Tap to confirm:|¿Es este el libro? Toca para confirmar:|Ist es dieses Buch? Zum Bestätigen tippen:
 Livre validé : vérifiez les champs puis rangez-le.|Book confirmed: check the fields, then store it.|Libro confirmado: revisa los campos y guárdalo.|Buch bestätigt: Felder prüfen, dann einräumen.
@@ -616,7 +619,7 @@ Ajouter un meuble|Add furniture|Añadir un mueble|Möbel hinzufügen
 Nom|Name|Nombre|Name
 Pièce|Room|Habitación|Raum
 Étagères|Shelves|Estantes|Regale
-Objets par étagère|Items per shelf|Objetos por estante|Gegenstände pro Regal
+Livres par étagère|Books per shelf|Libros por estante|Bücher pro Regal
 Créer ce meuble|Create this furniture|Crear este mueble|Dieses Möbel anlegen
 Aucun repère.|No landmark.|Sin referencia.|Kein Anhaltspunkt.
 Changer la capacité|Change capacity|Cambiar la capacidad|Kapazität ändern
@@ -634,7 +637,7 @@ Remplacer|Replace|Reemplazar|Ersetzen
 À qui l'avez-vous vendu ?|Who did you sell it to?|¿A quién se lo vendiste?|An wen haben Sie es verkauft?
 Nom (facultatif)|Name (optional)|Nombre (opcional)|Name (optional)
 Capacité de l'étagère|Shelf capacity|Capacidad del estante|Regalkapazität
-Nombre d'objets|Number of items|Número de objetos|Anzahl der Gegenstände
+Nombre de livres|Number of books|Número de libros|Anzahl der Bücher
 Valeur invalide.|Invalid value.|Valor no válido.|Ungültiger Wert.
 Maximum 30 étagères.|Maximum 30 shelves.|Máximo 30 estantes.|Höchstens 30 Regale.
 Modifier le meuble|Edit furniture|Editar el mueble|Möbel bearbeiten
@@ -644,12 +647,11 @@ Déplacer vers|Move to|Mover a|Verschieben nach
 Déplacer puis retirer|Move, then remove|Mover y luego quitar|Verschieben, dann entfernen
 Tout supprimer|Delete everything|Eliminar todo|Alles löschen
 Pas assez de place sur cette étagère.|Not enough room on this shelf.|No hay espacio suficiente en este estante.|Nicht genug Platz auf diesem Regal.
-Supprimer cet objet ?|Delete this item?|¿Eliminar este objeto?|Diesen Gegenstand löschen?
+Supprimer ce livre ?|Delete this book?|¿Eliminar este libro?|Dieses Buch löschen?
 Remplacer les données actuelles ?|Replace current data?|¿Reemplazar los datos actuales?|Aktuelle Daten ersetzen?
 Le contenu de ce fichier remplacera votre bibliothèque.|The contents of this file will replace your library.|El contenido de este archivo reemplazará tu biblioteca.|Der Inhalt dieser Datei ersetzt Ihre Bibliothek.
 Fichier invalide.|Invalid file.|Archivo no válido.|Ungültige Datei.
 Librairies près de moi|Bookshops near me|Librerías cerca de mí|Buchläden in meiner Nähe
-Jeux vidéo près de moi|Video game shops near me|Tiendas de videojuegos cerca de mí|Videospielläden in meiner Nähe
 Un auteur|An author|Un autor|Ein Autor
 Un titre|A title|Un título|Ein Titel
 Un genre|A genre|Un género|Ein Genre
@@ -675,7 +677,7 @@ Ce que j'aime lire…|What I like to read…|Lo que me gusta leer…|Was ich ger
 Modifier mon profil|Edit my profile|Editar mi perfil|Mein Profil bearbeiten
 Profil enregistré|Profile saved|Perfil guardado|Profil gespeichert
 Mes 5 favoris|My 5 favorites|Mis 5 favoritos|Meine 5 Favoriten
-Épinglez jusqu'à 5 objets depuis leur fiche (☆ Favori).|Pin up to 5 items from their page (☆ Favorite).|Fija hasta 5 objetos desde su ficha (☆ Favorito).|Pinnen Sie bis zu 5 Gegenstände auf der Detailseite (☆ Favorit).
+Épinglez jusqu'à 5 livres depuis leur fiche (☆ Favori).|Pin up to 5 books from their page (☆ Favorite).|Fija hasta 5 libros desde su ficha (☆ Favorito).|Pinnen Sie bis zu 5 Bücher auf der Detailseite (☆ Favorit).
 Partager mon profil|Share my profile|Compartir mi perfil|Mein Profil teilen
 Apparence|Appearance|Apariencia|Darstellung
 Blanc|White|Blanco|Weiß
@@ -696,9 +698,9 @@ Profil copié.|Profile copied.|Perfil copiado.|Profil kopiert.
 Voir les tarifs|See pricing|Ver precios|Preise ansehen`.split('\n').forEach(l=>{const a=l.split('|');TD[a[0]]=a.slice(1)});
 ['Roman|Novel|Novela|Roman','Policier|Crime|Policíaco|Krimi','Science-fiction|Science fiction|Ciencia ficción|Science-Fiction','Histoire|History|Historia|Geschichte','Biographie|Biography|Biografía|Biografie','BD et manga|Comics and manga|Cómic y manga|Comics und Manga','Jeunesse|Young readers|Juvenil|Jugend','Poésie|Poetry|Poesía|Lyrik','Cuisine|Cooking|Cocina|Kochen'].forEach(l=>{const a=l.split('|');TD[a[0]]=a.slice(1)});
 const PT=[
-[/^(\d+) objets?$/,['$1 item(s)','$1 objeto(s)','$1 Objekt(e)']],
-[/^(\d+) objets? ne sont pas à leur place$/,['$1 items are out of place','$1 objetos fuera de su sitio','$1 Gegenstände nicht am Platz']],
-[/^(\d+) objet n'est pas à sa place$/,['$1 item is out of place','$1 objeto fuera de su sitio','$1 Gegenstand nicht am Platz']],
+[/^(\d+) livres?$/,['$1 book(s)','$1 libro(s)','$1 Buch/Bücher']],
+[/^(\d+) livres? ne sont pas à leur place$/,['$1 books are out of place','$1 libros fuera de su sitio','$1 Bücher nicht am Platz']],
+[/^(\d+) livre n'est pas à sa place$/,['$1 book is out of place','$1 libro fuera de su sitio','$1 Buch nicht am Platz']],
 [/^chez (.+)$/,['with $1','con $1','bei $1']],
 [/^Aucun résultat pour « (.*) »\.$/,['No results for “$1”.','Sin resultados para «$1».','Keine Ergebnisse für „$1“.']],
 [/^(\d+) rangés?$/,['$1 stored','$1 guardado(s)','$1 eingeräumt']],
@@ -713,7 +715,7 @@ const PT=[
 [/^Emplacements utilisés : (\d+) \/ (\d+)$/,['Spots used: $1 / $2','Lugares usados: $1 / $2','Belegte Plätze: $1 / $2']],
 [/^Emplacements utilisés : (\d+) \/ illimité$/,['Spots used: $1 / unlimited','Lugares usados: $1 / ilimitado','Belegte Plätze: $1 / unbegrenzt']],
 [/^Couvertures trouvées : (\d+)$/,['Covers found: $1','Portadas encontradas: $1','Gefundene Cover: $1']],
-[/^Ce meuble contient (\d+) objets?\.$/,['This furniture contains $1 item(s).','Este mueble contiene $1 objeto(s).','Dieses Möbel enthält $1 Gegenstand/Gegenstände.']],
+[/^Ce meuble contient (\d+) livres?\.$/,['This furniture contains $1 book(s).','Este mueble contiene $1 libro(s).','Dieses Möbel enthält $1 Buch/Bücher.']],
 [/^Ce livre est déjà dans votre bibliothèque : (.+)\. L'ajouter quand même \?$/,['This book is already in your library: $1. Add it anyway?','Este libro ya está en tu biblioteca: $1. ¿Añadirlo igualmente?','Dieses Buch ist schon in Ihrer Bibliothek: $1. Trotzdem hinzufügen?']]];
 function trS(s){const li={en:0,es:1,de:2}[S.lang];if(li==null)return s;
  const m=/^([^\p{L}\p{N}]*)([\s\S]*?)(\s*)$/u.exec(s);if(!m||!m[2])return s;const c=m[2];let o=c;
@@ -740,9 +742,9 @@ function askd(title,fields,ok,btn){const o=dg('<h3>'+title+'</h3>'+fields.map(f=
 function sured(title,text,ok,btn){const o=dg('<h3>'+title+'</h3>'+(text?'<p class="mu">'+text+'</p>':'')+'<div class="row" style="margin-top:14px"><button class="btn g" style="margin:0" onclick="dgx()">Annuler</button><button class="btn" style="margin:0" id="d_ok">'+(btn||'Valider')+'</button></div>');o.querySelector('#d_ok').onclick=()=>{dgx();ok()}}
 
 /* ----- meubles : modifier, capacité, retirer (même style partout) ----- */
-function capSh(id){const s=shelfById(id),n=onShelf(id).length,was=s.cap;askd("Capacité de l'étagère",[{id:'c',l:"Nombre d'objets",v:s.cap,t:'number'}],v=>{BF.sync(S);if(!S.sh.includes(s)){toast(BF.t(18,S));return false}const c=+v.c;if(c===+was)return;if(!(c>=Math.max(1,n)&&c<=500)){toast('Valeur invalide.');return false}
+function capSh(id){const s=shelfById(id),n=onShelf(id).length,was=s.cap;askd("Capacité de l'étagère",[{id:'c',l:"Nombre de livres",v:s.cap,t:'number'}],v=>{BF.sync(S);if(!S.sh.includes(s)){toast(BF.t(18,S));return false}const c=+v.c;if(c===+was)return;if(!(c>=Math.max(1,n)&&c<=500)){toast('Valeur invalide.');return false}
   const lost=[...held(id)].filter(([n])=>n>c).length;if(!lost){s.cap=c;save();vRg();return}
-  sured('Réduire cette étagère ?',lost>1?lost+' places réservées disparaîtront. Ces objets recevront une autre place à leur retour.':'1 place réservée disparaîtra. Cet objet recevra une autre place à son retour.',()=>{BF.sync(S);if(!S.sh.includes(s)||c<onShelf(id).length)return toast(BF.t(18,S));s.cap=c;save();vRg()},'Réduire');return false})}
+  sured('Réduire cette étagère ?',lost>1?lost+' places réservées disparaîtront. Ces livres recevront une autre place à leur retour.':'1 place réservée disparaîtra. Ce livre recevra une autre place à son retour.',()=>{BF.sync(S);if(!S.sh.includes(s)||c<onShelf(id).length)return toast(BF.t(18,S));s.cap=c;save();vRg()},'Réduire');return false})}
 function addSh(fid){BF.sync(S);if(!S.fu.some(f=>f.id===fid)){toast(BF.t(18,S));return vRg()}const L=shelvesOf(fid);if(L.length>=30)return toast('Maximum 30 étagères.');S.sh.push({id:uid(),f:fid,lv:(L.length?L[L.length-1].lv:0)+1,cap:L.length?L[L.length-1].cap:30});save();vRg()}
 function editFu(id){const f=S.fu.find(x=>x.id===id),was={n:f.name,r:f.room||'',m:f.memo||''};askd('Modifier le meuble',[{id:'n',l:'Nom',v:f.name},{id:'r',l:'Pièce',v:f.room||'',p:'Ex. Salon'},{id:'m',l:'Repère',v:f.memo||''}],v=>{BF.sync(S);if(!S.fu.includes(f)){toast(BF.t(18,S));return false}if(v.n!==was.n)f.name=v.n.trim()||f.name;if(v.r!==was.r)f.room=v.r.trim();if(v.m!==was.m)f.memo=v.m.trim();save();vRg()},'Enregistrer')}
 const optsEx=ex=>S.fu.filter(f=>f.id!==ex).map(f=>{const L=shelvesOf(f.id);return L.length?'<optgroup label="'+esc(f.name)+'">'+L.map(s=>'<option value="'+s.id+'">'+lvl(s)+' · '+spots(s)+'</option>').join('')+'</optgroup>':''}).join('');
@@ -751,18 +753,18 @@ function delFu(id){const f=S.fu.find(x=>x.id===id),ids=shelvesOf(id).map(s=>s.id
  const fin=()=>{S.sh=S.sh.filter(s=>s.f!==id);S.fu=S.fu.filter(x=>x.id!==id);save();dgx();vRg()};
  if(!its.length)return sured('Retirer ce meuble ?','Cette action est définitive.',()=>{if(stale())return;S.sh=S.sh.filter(s=>s.f!==id);S.fu=S.fu.filter(x=>x.id!==id);save();vRg()},'Retirer');
  const tg=S.sh.some(s=>!ids.includes(s.id));
- const o=dg('<h3>'+esc(f.name)+'</h3><p class="mu">Ce meuble contient '+its.length+' objet'+(its.length>1?'s':'')+'.</p>'+(tg?'<label>Déplacer vers</label><select id="d_t">'+optsEx(id)+'</select><button class="btn" style="width:100%" id="d_mv">Déplacer puis retirer</button>':'')+'<button class="btn g" style="width:100%" id="d_rm">Tout supprimer</button><p class="mu">Les objets supprimés restent 30 jours dans la corbeille.</p><button class="btn g" style="width:100%" onclick="dgx()">Annuler</button>');
+ const o=dg('<h3>'+esc(f.name)+'</h3><p class="mu">Ce meuble contient '+its.length+' livre'+(its.length>1?'s':'')+'.</p>'+(tg?'<label>Déplacer vers</label><select id="d_t">'+optsEx(id)+'</select><button class="btn" style="width:100%" id="d_mv">Déplacer puis retirer</button>':'')+'<button class="btn g" style="width:100%" id="d_rm">Tout supprimer</button><p class="mu">Les livres supprimés restent 30 jours dans la corbeille.</p><button class="btn g" style="width:100%" onclick="dgx()">Annuler</button>');
  const mv=o.querySelector('#d_mv');
  if(mv)mv.onclick=()=>{if(stale())return;const t=+o.querySelector('#d_t').value,s=shelfById(t),A=its.filter(i=>i.status==='in'),O=its.filter(isOut);
   if(hard(s)<A.length)return toast('Pas assez de place sur cette étagère.');
-  /* les objets rangés d'abord, puis une place gardée pour chaque objet sorti ; faute de place, il en recevra une à son retour */
+  /* les livres rangés d'abord, puis une place gardée pour chaque livre sorti ; faute de place, il en recevra une à son retour */
   const mvA=()=>{A.forEach(i=>{i.slot=nextSlot(t);i.shelf=t});O.forEach(i=>{const n=free(s)>0?nextSlot(t):s.cap+1;i.slot=n;i.shelf=t});its.forEach(i=>{i.shelf=t});fin()};
   if(free(s)>=A.length+O.length)return mvA();
-  sured('Pas assez de place pour tout garder.','Certains objets sortis n\'auront plus de place réservée. Continuer ?',()=>{if(stale())return;if(!S.sh.includes(s)||hard(s)<A.length)return toast('Pas assez de place sur cette étagère.');mvA()},'Continuer')};
- o.querySelector('#d_rm').onclick=()=>{if(stale())return;dgx();jette(its,()=>{S.sh=S.sh.filter(s=>s.f!==id);S.fu=S.fu.filter(x=>x.id!==id)},g=>{vRg();if(g)toast('Objets mis à la corbeille : '+its.length)})}}
+  sured('Pas assez de place pour tout garder.','Certains livres sortis n\'auront plus de place réservée. Continuer ?',()=>{if(stale())return;if(!S.sh.includes(s)||hard(s)<A.length)return toast('Pas assez de place sur cette étagère.');mvA()},'Continuer')};
+ o.querySelector('#d_rm').onclick=()=>{if(stale())return;dgx();jette(its,()=>{S.sh=S.sh.filter(s=>s.f!==id);S.fu=S.fu.filter(x=>x.id!==id)},g=>{vRg();if(g)toast('Livres mis à la corbeille : '+its.length)})}}
 
-/* ----- objets : supprimer, statut, import, doublon (plus de fenêtres natives) ----- */
-delIt=function(id){sured('Supprimer cet objet ?','Vous pourrez le récupérer pendant 30 jours dans Profil › Corbeille.',()=>{const i=S.it.find(x=>x.id===id);if(i)jette([i],null,g=>{closeM();if(g)toastA('Objet supprimé.','Annuler',()=>remet(id));else toast('Objet supprimé.')})},'Supprimer')};
+/* ----- livres : supprimer, statut, import, doublon (plus de fenêtres natives) ----- */
+delIt=function(id){sured('Supprimer ce livre ?','Vous pourrez le récupérer pendant 30 jours dans Profil › Corbeille.',()=>{const i=S.it.find(x=>x.id===id);if(i)jette([i],null,g=>{closeM();if(g)toastA('Livre supprimé.','Annuler',()=>remet(id));else toast('Livre supprimé.')})},'Supprimer')};
 act=function(id,k){const i=S.it.find(x=>x.id===id);
  const fin=(w,due)=>{BF.sync(S);if(!S.it.includes(i)){toast(BF.t(20,S));return}i.status=k;i.who=(w||'').trim();if(due||i.due)i.due=due||'';i.since=new Date().toISOString();ev(id,k,i.who,placeOf(i.shelf,i.slot));save();closeM()};
  if(k==='back'){const sid=+$('mb').value;if(!sid)return;
@@ -807,7 +809,7 @@ async function fixCovers(force){const L=S.it.filter(i=>i.kind==='book'&&!cvU(i)&
 const vc0=vCol;
 vCol=function(){vc0();const b=document.querySelector('.bar');if(b)b.insertAdjacentHTML('afterend','<button class="lk" onclick="fixCovers(true)">Récupérer les couvertures</button>')};
 let wm='author',gv=[];
-vWi=function(){M('<h1>'+tr('wi')+'</h1><div class="row w"><button class="btn g" onclick="prOuvre(\'\')">'+prPos+'Librairies près de moi</button><a class="btn g" style="text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=magasin%20jeux%20vid%C3%A9o">'+prPos+'Jeux vidéo près de moi</a></div><div class="cd"><div class="chips">'+
+vWi=function(){M('<h1>'+tr('wi')+'</h1><div class="row w"><button class="btn g" onclick="prOuvre(\'\')">'+prPos+'Librairies près de moi</button></div><div class="cd"><div class="chips">'+
  [['author','Un auteur'],['title','Un titre'],['genre','Un genre']].map(m=>'<button class="chip'+(wm===m[0]?' on':'')+'" onclick="wm=\''+m[0]+'\';vWi()">'+m[1]+'</button>').join('')+'</div>'+
  (wm==='genre'?'<div class="chips">'+GEN.map(g=>'<button class="chip" onclick="wGo(\''+g[1]+'\')">'+g[0]+'</button>').join('')+'</div>':'<input id="w_q" placeholder="'+(wm==='author'?'Ex. Stephen King':'Ex. Dune')+'" onkeydown="if(event.key===\'Enter\')wGo()"><button class="btn" onclick="wGo()">Rechercher</button>')+
  '</div><div id="wr"></div><h2>Ma wishlist</h2><div id="wl"></div>');wlist()};
@@ -869,9 +871,9 @@ PAL.splice(0,PAL.length,'#8c7b6b','#6f7f6a','#a3715a','#7d6b82','#5f7d82','#9a66
 `Sa place n'est plus disponible : il en recevra une autre.|Its spot is no longer available: it will get another one.|Su lugar ya no está disponible: recibirá otro.|Sein Platz ist nicht mehr verfügbar: Er bekommt einen anderen.`,
 `Il ne reste que des places réservées.|Only reserved spots are left.|Solo quedan lugares reservados.|Es sind nur noch reservierte Plätze übrig.`,`Utiliser cette place|Use this spot|Usar este lugar|Diesen Platz nutzen`,
 `Réduire cette étagère ?|Reduce this shelf?|¿Reducir este estante?|Dieses Regal verkleinern?`,`Réduire|Reduce|Reducir|Verkleinern`,`Continuer|Continue|Continuar|Weiter`,
-`1 place réservée disparaîtra. Cet objet recevra une autre place à son retour.|1 reserved spot will disappear. This item will get another spot when it returns.|Desaparecerá 1 lugar reservado. Este objeto recibirá otro lugar a su regreso.|1 reservierter Platz entfällt. Dieser Gegenstand bekommt bei der Rückkehr einen anderen Platz.`,
+`1 place réservée disparaîtra. Ce livre recevra une autre place à son retour.|1 reserved spot will disappear. This book will get another spot when it returns.|Desaparecerá 1 lugar reservado. Este libro recibirá otro lugar a su regreso.|1 reservierter Platz entfällt. Dieses Buch bekommt bei der Rückkehr einen anderen Platz.`,
 `Pas assez de place pour tout garder.|Not enough room to keep every spot.|No hay sitio para guardar todos los lugares.|Nicht genug Platz, um alles freizuhalten.`,
-`Certains objets sortis n'auront plus de place réservée. Continuer ?|Some items that are out will lose their reserved spot. Continue?|Algunos objetos fuera perderán su lugar reservado. ¿Continuar?|Einige entnommene Gegenstände verlieren ihren reservierten Platz. Fortfahren?`].forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+`Certains livres sortis n'auront plus de place réservée. Continuer ?|Some books that are out will lose their reserved spot. Continue?|Algunos libros fuera perderán su lugar reservado. ¿Continuar?|Einige entnommene Bücher verlieren ihren reservierten Platz. Fortfahren?`].forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
 [`Mes prêts|My loans|Mis préstamos|Meine Verleihungen`,`Aucun prêt en cours.|No loans right now.|Ningún préstamo en curso.|Derzeit nichts verliehen.`,`sans date de retour|no return date|sin fecha de devolución|ohne Rückgabedatum`,`à rendre aujourd'hui|due today|para devolver hoy|heute fällig`,
 `Retour prévu (facultatif)|Expected return (optional)|Devolución prevista (opcional)|Rückgabe geplant (optional)`,`Pas de date|No date|Sin fecha|Kein Datum`,`Dans 2 semaines|In 2 weeks|En 2 semanas|In 2 Wochen`,`Dans 1 mois|In 1 month|En 1 mes|In 1 Monat`,`Choisir une date|Choose a date|Elegir una fecha|Datum wählen`,`Date de retour|Return date|Fecha de devolución|Rückgabedatum`,
 `Pas de date de retour.|No return date.|Sin fecha de devolución.|Kein Rückgabedatum.`,`Changer la date|Change the date|Cambiar la fecha|Datum ändern`,`Ajouter une date de retour|Add a return date|Añadir una fecha de devolución|Rückgabedatum hinzufügen`,
@@ -880,7 +882,7 @@ PT.push([/^Voir mes prêts \((\d+)\)$/,['See my loans ($1)','Ver mis préstamos 
 PT.push([/^(\d+) réservées?$/,['$1 reserved','$1 reservado(s)','$1 reserviert']],[/^Réservée : (.+)$/,['Reserved: $1','Reservado: $1','Reserviert: $1']],
 [/^Place n° (\d+) gardée pour « (.*) »$/,['Spot $1 kept for “$2”','Lugar $1 reservado para «$2»','Platz $1 freigehalten für „$2“']],
 [/^La place n° (\d+) est gardée pour « (.*) »\. L'utiliser quand même \?$/,['Spot $1 is kept for “$2”. Use it anyway?','El lugar $1 está reservado para «$2». ¿Usarlo igualmente?','Platz $1 wird für „$2“ freigehalten. Trotzdem nutzen?']],
-[/^(\d+) places réservées disparaîtront\. Ces objets recevront une autre place à leur retour\.$/,['$1 reserved spots will disappear. These items will get another spot when they return.','Desaparecerán $1 lugares reservados. Estos objetos recibirán otro lugar a su regreso.','$1 reservierte Plätze entfallen. Diese Gegenstände bekommen bei der Rückkehr einen anderen Platz.']]);
+[/^(\d+) places réservées disparaîtront\. Ces livres recevront une autre place à leur retour\.$/,['$1 reserved spots will disappear. These books will get another spot when they return.','Desaparecerán $1 lugares reservados. Estos libros recibirán otro lugar a su regreso.','$1 reservierte Plätze entfallen. Diese Bücher bekommen bei der Rückkehr einen anderen Platz.']]);
 PT.push([/^Fiches complétées : (\d+)$/,['Records completed: $1','Fichas completadas: $1','Ergänzte Einträge: $1']],[/^Parce que vous avez (.+)$/,['Because you have $1','Porque tienes $1','Weil Sie $1 haben']],[/^Dans vos genres préférés : (.+)$/,['In your favorite genres: $1','En tus géneros favoritos: $1','In Ihren Lieblingsgenres: $1']]);
 const gmap=c=>{c=String(c||'');return/mystery|detective|thriller|crime/i.test(c)?'Policier':/science fiction/i.test(c)?'Science-fiction':/fantasy/i.test(c)?'Fantasy':/juvenile|young adult|children/i.test(c)?'Jeunesse':/comic|graphic/i.test(c)?'BD et manga':/biograph/i.test(c)?'Biographie':/histor/i.test(c)?'Histoire':/poetry/i.test(c)?'Poésie':/cook/i.test(c)?'Cuisine':/travel/i.test(c)?'Voyage':/philosoph|social science|political|religion|essay/i.test(c)?'Essai':/science|nature|mathem/i.test(c)?'Sciences':/\bart\b/i.test(c)?'Art':/fiction|literar|novel/i.test(c)?'Roman':''};
 const okT=(a,b)=>{a=fold(a);b=fold(b);return!!a&&!!b&&(a.includes(b)||b.includes(a))};
@@ -1081,7 +1083,7 @@ const si9=saveItem;saveItem=function(){if(!$('f_t'))return;BF.sync(S);const msg=
  if(!edit){const sel=$('f_s');if(sel&&+sel.value){const sh=S.sh.find(x=>x.id===+sel.value);if(!sh||!S.fu.some(f=>f.id===sh.f)){sel.innerHTML=shelfOpts(firstFree());return msg(BF.t(18,S))}
   const n=nextSlot(sh.id),x=held(sh.id).get(n);if(x&&resOk!==sh.id&&$('f_t').value.trim()&&!BF.quota(S).full)return askHeld(n,x,()=>{resOk=sh.id;saveItem()})}return si9()}
  const now=readForm(),it=S.it.find(i=>i.id===edit);
- if(!it){edit=null;snap=null;if(!$('f_s'))$('fm').insertAdjacentHTML('beforebegin','<select id="f_s">'+shelfOpts(firstFree())+'</select>');$('fm').nextElementSibling.textContent='Ranger cet objet';return msg(BF.t(16,S))}
+ if(!it){edit=null;snap=null;if(!$('f_s'))$('fm').insertAdjacentHTML('beforebegin','<select id="f_s">'+shelfOpts(firstFree())+'</select>');$('fm').nextElementSibling.textContent='Ranger ce livre';return msg(BF.t(16,S))}
  if(!now.f_t)return msg('Saisissez au moins le titre.');
  const val=k=>String(it[FM[k]]||'').trim(),changed=Object.keys(now).filter(k=>now[k]!==snap[k]),clash=changed.filter(k=>val(k)!==snap[k]&&val(k)!==now[k]);
  if(clash.length){const a=clash.map(k=>FM[k]+(k==='cover'||k==='nocov'?'':' « '+(val(k).length>60?val(k).slice(0,60)+'…':val(k))+' »')).join(', ');clash.forEach(k=>snap[k]=val(k));return msg(BF.t(17,S).replace('{a}',a))}
@@ -1098,7 +1100,7 @@ const dl9=delIt;delIt=function(id){const was=seen[id]||sig9(id);dl9(id);const b=
  b.onclick=()=>{BF.sync(S);if(sig9(id)!==was){dgx();closeM();toast(BF.t(20,S));return}run()}};
 const ac9=act;act=function(id,k){BF.sync(S);if(!S.it.some(i=>i.id===id)){closeM();return toast(BF.t(20,S))}
  if(k==='back'){const sh=S.sh.find(x=>x.id===+$('mb').value);if($('mb').value&&!sh)return toast(BF.t(18,S));
-  /* un objet donné ou vendu qui revient reprend un emplacement du forfait */
+  /* un livre donné ou vendu qui revient reprend un emplacement du forfait */
   if(BF.gone(S.it.find(i=>i.id===id))&&BF.quota(S).full)return toast(qFull())}ac9(id,k)};
 
 /* ----- Synchronisation facultative : écrans (le travail est dans synchro.js) ----- */
@@ -1115,14 +1117,14 @@ async function syOubli(){const m=$('sy_e').value.trim(),r=$('sy_r');if(!m){r.tex
 const syOut=()=>sured('Se déconnecter ?','Vos livres restent sur cet appareil et sur votre compte.',()=>{BFS.sortir();syDraw()},'Se déconnecter');
 const syAvant=()=>sured('Revenir à cette copie ?','Cet appareil sera déconnecté et reprendra ses livres d\'avant. Votre compte ne change pas.',async()=>{if(!await BFS.avant())toast(BF.t(14,S))},'Revenir');
 function syAsk(){const c=BFS.etat().choix;if(!c)return;const P=a=>a.map(x=>'<p class="mu" style="margin:4px 0">'+x+'</p>').join(''),q={
- envoyer:['Envoyer vos livres sur votre compte ?',['Objets sur cet appareil : '+c.n,'Votre compte est vide.'],'Envoyer'],
- prendre:['Afficher ici les livres de votre compte ?',['Objets sur votre compte : '+c.r,'Cet appareil n\'en a aucun.'],'Afficher'],
- reunir:['Réunir vos deux bibliothèques ?',['Objets sur cet appareil : '+c.n,'Objets sur votre compte : '+c.r,'Reconnus comme identiques : '+c.m,'Après la réunion : '+c.tot,'Une copie de cet appareil est gardée avant.'],'Réunir'],
- vider:['Beaucoup d\'objets ont disparu ici.',['Objets sur cet appareil : '+c.n,'Objets sur votre compte : '+c.r],'Les remettre ici']}[c.t];
+ envoyer:['Envoyer vos livres sur votre compte ?',['Livres sur cet appareil : '+c.n,'Votre compte est vide.'],'Envoyer'],
+ prendre:['Afficher ici les livres de votre compte ?',['Livres sur votre compte : '+c.r,'Cet appareil n\'en a aucun.'],'Afficher'],
+ reunir:['Réunir vos deux bibliothèques ?',['Livres sur cet appareil : '+c.n,'Livres sur votre compte : '+c.r,'Reconnus comme identiques : '+c.m,'Après la réunion : '+c.tot,'Une copie de cet appareil est gardée avant.'],'Réunir'],
+ vider:['Beaucoup de livres ont disparu ici.',['Livres sur cet appareil : '+c.n,'Livres sur votre compte : '+c.r],'Les remettre ici']}[c.t];
  const o=dg('<h3>'+q[0]+'</h3>'+P(q[1])+'<div class="row w" style="margin-top:14px"><button class="btn" style="margin:0" id="d_ok">'+q[2]+'</button>'+(c.t==='vider'?'<button class="btn g" style="margin:0" id="d_tout">Supprimer partout</button>':'')+'<button class="btn g" style="margin:0" onclick="dgx()">Plus tard</button></div>');
  o.querySelector('#d_ok').onclick=()=>{dgx();BFS.lance(c.t==='vider'?{t:'rendre'}:c)};const t=o.querySelector('#d_tout');if(t)t.onclick=()=>{dgx();BFS.lance({t:'vider'})}}
 const syLibre=()=>!document.querySelector('#dg.open,#md.open,#prdg.open')&&tab!=='add'&&tab!=='ser';
-function syNotes(){const n=BFS.notes();if(!n.length||!syLibre())return;dg('<h3>Places modifiées</h3><p class="mu">Deux objets avaient la même place. Vérifiez ceux-ci :</p>'+n.map(x=>{const i=S.it.find(y=>y.id===x.id);return i?'<div class="rw" onclick="dgx();openItem('+i.id+')"><div><b>'+esc(i.title)+'</b><div class="mu">'+esc(placeOf(i.shelf,i.slot))+'</div></div></div>':''}).join('')+'<button class="btn" style="width:100%" onclick="dgx()">OK</button>');BFS.lu()}
+function syNotes(){const n=BFS.notes();if(!n.length||!syLibre())return;dg('<h3>Places modifiées</h3><p class="mu">Deux livres avaient la même place. Vérifiez ceux-ci :</p>'+n.map(x=>{const i=S.it.find(y=>y.id===x.id);return i?'<div class="rw" onclick="dgx();openItem('+i.id+')"><div><b>'+esc(i.title)+'</b><div class="mu">'+esc(placeOf(i.shelf,i.slot))+'</div></div></div>':''}).join('')+'<button class="btn" style="width:100%" onclick="dgx()">OK</button>');BFS.lu()}
 /* réception : ce qui est ouvert s'actualise tout de suite, sauf si l'utilisateur est en train de saisir */
 const loS=loans;loans=function(){loS();$('dg').querySelector('h3').id='pretsL'};
 let syP=0;
@@ -1139,10 +1141,10 @@ const vpS=vPf;vPf=function(){vpS();if(!BFS.on())return;const c=[...$('app').quer
 `Il faut un compte de synchronisation. Les inscriptions sont fermées pour le moment.|You need a sync account. Sign-ups are closed for now.|Necesitas una cuenta de sincronización. Los registros están cerrados por ahora.|Sie benötigen ein Synchronisierungskonto. Registrierungen sind derzeit geschlossen.`,`Adresse e-mail|Email address|Correo electrónico|E-Mail-Adresse`,`Mot de passe|Password|Contraseña|Passwort`,`Se connecter|Sign in|Iniciar sesión|Anmelden`,`Mot de passe oublié ?|Forgot password?|¿Olvidaste la contraseña?|Passwort vergessen?`,`En attente de votre choix.|Waiting for your choice.|Esperando tu elección.|Wartet auf Ihre Auswahl.`,`Synchronisation en cours…|Syncing…|Sincronizando…|Wird synchronisiert…`,`Changements à envoyer.|Changes to send.|Cambios por enviar.|Änderungen zu senden.`,`Pas encore synchronisé.|Not synced yet.|Aún sin sincronizar.|Noch nicht synchronisiert.`,`Choisir|Choose|Elegir|Auswählen`,`Synchroniser maintenant|Sync now|Sincronizar ahora|Jetzt synchronisieren`,`Se déconnecter|Sign out|Cerrar sesión|Abmelden`,`Se déconnecter ?|Sign out?|¿Cerrar sesión?|Abmelden?`,
 `Vos livres restent sur cet appareil et sur votre compte.|Your books stay on this device and in your account.|Tus libros se quedan en este dispositivo y en tu cuenta.|Ihre Bücher bleiben auf diesem Gerät und in Ihrem Konto.`,`Revenir à cette copie ?|Go back to this copy?|¿Volver a esta copia?|Zu dieser Kopie zurückkehren?`,`Revenir|Go back|Volver|Zurückkehren`,`Cet appareil sera déconnecté et reprendra ses livres d'avant. Votre compte ne change pas.|This device will be signed out and get its earlier books back. Your account does not change.|Este dispositivo cerrará sesión y recuperará sus libros anteriores. Tu cuenta no cambia.|Dieses Gerät wird abgemeldet und erhält seine früheren Bücher zurück. Ihr Konto ändert sich nicht.`,
 `Remplissez l'adresse et le mot de passe.|Fill in the address and password.|Rellena el correo y la contraseña.|Bitte Adresse und Passwort eingeben.`,`Tapez d'abord votre adresse e-mail.|Enter your email address first.|Escribe primero tu correo.|Geben Sie zuerst Ihre E-Mail-Adresse ein.`,`Si ce compte existe, un e-mail vient d'être envoyé.|If this account exists, an email has been sent.|Si la cuenta existe, se ha enviado un correo.|Falls das Konto existiert, wurde eine E-Mail gesendet.`,
-`Envoyer vos livres sur votre compte ?|Send your books to your account?|¿Enviar tus libros a tu cuenta?|Ihre Bücher an Ihr Konto senden?`,`Votre compte est vide.|Your account is empty.|Tu cuenta está vacía.|Ihr Konto ist leer.`,`Envoyer|Send|Enviar|Senden`,`Afficher ici les livres de votre compte ?|Show your account's books here?|¿Mostrar aquí los libros de tu cuenta?|Bücher Ihres Kontos hier anzeigen?`,`Cet appareil n'en a aucun.|This device has none.|Este dispositivo no tiene ninguno.|Dieses Gerät hat keine.`,`Afficher|Show|Mostrar|Anzeigen`,`Réunir vos deux bibliothèques ?|Merge your two libraries?|¿Unir tus dos bibliotecas?|Ihre beiden Bibliotheken zusammenführen?`,`Une copie de cet appareil est gardée avant.|A copy of this device is kept first.|Antes se guarda una copia de este dispositivo.|Zuvor wird eine Kopie dieses Geräts gespeichert.`,`Réunir|Merge|Unir|Zusammenführen`,`Beaucoup d'objets ont disparu ici.|Many items have disappeared here.|Han desaparecido muchos objetos aquí.|Hier sind viele Gegenstände verschwunden.`,`Les remettre ici|Put them back here|Recuperarlos aquí|Hier wiederherstellen`,`Supprimer partout|Delete everywhere|Eliminar en todas partes|Überall löschen`,
-`Places modifiées|Spots changed|Lugares modificados|Geänderte Plätze`,`Deux objets avaient la même place. Vérifiez ceux-ci :|Two items had the same spot. Check these:|Dos objetos tenían el mismo lugar. Revisa estos:|Zwei Gegenstände hatten denselben Platz. Bitte prüfen:`,`Gardez aussi un export de temps en temps.|Also keep an export from time to time.|Guarda también una exportación de vez en cuando.|Bewahren Sie ab und zu auch einen Export auf.`,
+`Envoyer vos livres sur votre compte ?|Send your books to your account?|¿Enviar tus libros a tu cuenta?|Ihre Bücher an Ihr Konto senden?`,`Votre compte est vide.|Your account is empty.|Tu cuenta está vacía.|Ihr Konto ist leer.`,`Envoyer|Send|Enviar|Senden`,`Afficher ici les livres de votre compte ?|Show your account's books here?|¿Mostrar aquí los libros de tu cuenta?|Bücher Ihres Kontos hier anzeigen?`,`Cet appareil n'en a aucun.|This device has none.|Este dispositivo no tiene ninguno.|Dieses Gerät hat keine.`,`Afficher|Show|Mostrar|Anzeigen`,`Réunir vos deux bibliothèques ?|Merge your two libraries?|¿Unir tus dos bibliotecas?|Ihre beiden Bibliotheken zusammenführen?`,`Une copie de cet appareil est gardée avant.|A copy of this device is kept first.|Antes se guarda una copia de este dispositivo.|Zuvor wird eine Kopie dieses Geräts gespeichert.`,`Réunir|Merge|Unir|Zusammenführen`,`Beaucoup de livres ont disparu ici.|Many books have disappeared here.|Han desaparecido muchos libros aquí.|Hier sind viele Bücher verschwunden.`,`Les remettre ici|Put them back here|Recuperarlos aquí|Hier wiederherstellen`,`Supprimer partout|Delete everywhere|Eliminar en todas partes|Überall löschen`,
+`Places modifiées|Spots changed|Lugares modificados|Geänderte Plätze`,`Deux livres avaient la même place. Vérifiez ceux-ci :|Two books had the same spot. Check these:|Dos libros tenían el mismo lugar. Revisa estos:|Zwei Bücher hatten denselben Platz. Bitte prüfen:`,`Gardez aussi un export de temps en temps.|Also keep an export from time to time.|Guarda también una exportación de vez en cuando.|Bewahren Sie ab und zu auch einen Export auf.`,
 `Adresse ou mot de passe incorrect.|Wrong address or password.|Correo o contraseña incorrectos.|Adresse oder Passwort falsch.`,`Trop d'essais : attendez quelques minutes.|Too many attempts: wait a few minutes.|Demasiados intentos: espera unos minutos.|Zu viele Versuche: Bitte einige Minuten warten.`,`Ce compte n'a pas accès à la synchronisation.|This account cannot use sync.|Esta cuenta no tiene acceso a la sincronización.|Dieses Konto hat keinen Zugriff auf die Synchronisierung.`,`Le service ne répond pas. Nouvel essai automatique.|The service is not responding. Retrying automatically.|El servicio no responde. Se reintentará solo.|Der Dienst antwortet nicht. Neuer Versuch folgt automatisch.`,`Pas d'Internet : vos changements partiront au retour du réseau.|No internet: your changes will be sent when you are back online.|Sin internet: tus cambios se enviarán al volver la red.|Kein Internet: Ihre Änderungen werden später gesendet.`,`Limite gratuite du jour atteinte. Nouvel essai plus tard.|Today's free limit reached. Retrying later.|Límite gratuito del día alcanzado. Se reintentará más tarde.|Kostenloses Tageslimit erreicht. Späterer Versuch folgt.`,`Votre connexion a expiré : reconnectez-vous.|Your session has expired: sign in again.|Tu sesión ha caducado: vuelve a iniciarla.|Ihre Sitzung ist abgelaufen: Bitte erneut anmelden.`,`Mémoire du navigateur pleine : synchronisation arrêtée, vos livres restent ici.|Browser storage full: sync stopped, your books stay here.|Memoria del navegador llena: sincronización detenida, tus libros siguen aquí.|Browserspeicher voll: Synchronisierung gestoppt, Ihre Bücher bleiben hier.`,`Bibliothèque trop grande pour la synchronisation : vos livres restent ici.|Library too large to sync: your books stay here.|Biblioteca demasiado grande para sincronizar: tus libros siguen aquí.|Bibliothek zu groß für die Synchronisierung: Ihre Bücher bleiben hier.`,`Ces données viennent d'une version plus récente : rechargez cette page.|This data comes from a newer version: reload this page.|Estos datos son de una versión más reciente: recarga esta página.|Diese Daten stammen aus einer neueren Version: Seite neu laden.`,`Les données du compte sont illisibles. Rien n'a été modifié ici.|The account data cannot be read. Nothing was changed here.|No se pueden leer los datos de la cuenta. Aquí no ha cambiado nada.|Die Kontodaten sind nicht lesbar. Hier wurde nichts geändert.`,`Les données de cet appareil sont illisibles. Rien n'a été envoyé.|This device's data cannot be read. Nothing was sent.|No se pueden leer los datos de este dispositivo. No se ha enviado nada.|Die Daten dieses Geräts sind nicht lesbar. Nichts wurde gesendet.`].forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
-PT.push([/^À jour : (.+)$/,['Up to date: $1','Al día: $1','Aktuell: $1']],[/^Revenir à la copie du (.+)$/,['Go back to the copy from $1','Volver a la copia del $1','Zurück zur Kopie vom $1']],[/^Objets sur cet appareil : (\d+)$/,['Items on this device: $1','Objetos en este dispositivo: $1','Gegenstände auf diesem Gerät: $1']],[/^Objets sur votre compte : (\d+)$/,['Items in your account: $1','Objetos en tu cuenta: $1','Gegenstände in Ihrem Konto: $1']],[/^Reconnus comme identiques : (\d+)$/,['Recognised as the same: $1','Reconocidos como iguales: $1','Als identisch erkannt: $1']],[/^Après la réunion : (\d+)$/,['After merging: $1','Tras la unión: $1','Nach dem Zusammenführen: $1']]);
+PT.push([/^À jour : (.+)$/,['Up to date: $1','Al día: $1','Aktuell: $1']],[/^Revenir à la copie du (.+)$/,['Go back to the copy from $1','Volver a la copia del $1','Zurück zur Kopie vom $1']],[/^Livres sur cet appareil : (\d+)$/,['Books on this device: $1','Libros en este dispositivo: $1','Bücher auf diesem Gerät: $1']],[/^Livres sur votre compte : (\d+)$/,['Books in your account: $1','Libros en tu cuenta: $1','Bücher in Ihrem Konto: $1']],[/^Reconnus comme identiques : (\d+)$/,['Recognised as the same: $1','Reconocidos como iguales: $1','Als identisch erkannt: $1']],[/^Après la réunion : (\d+)$/,['After merging: $1','Tras la unión: $1','Nach dem Zusammenführen: $1']]);
 
 /* ----- Scan en série : une étagère choisie une fois, puis un livre après l'autre ----- */
 let ser={sh:0,cur:null,done:[]};
@@ -1160,20 +1162,20 @@ function serOk(suite){const c=ser.cur,m=x=>{$('s_m').textContent=x;$('s_m').scro
  const b=c.b||{},it={id:uid(),rating:0,status:'in',shelf:sh.id,slot:nextSlot(sh.id),who:'',since:'',kind:'book',title:t,author:(c.b?b.author:c.a||'').trim(),publisher:b.publisher||'',collection:'',genre:c.b?genreOf(b):'',isbn:c.isbn,cover:b.cover||'',nv:1};
  S.it.unshift(it);ev(it.id,'add','',placeOf(it.shelf,it.slot));save();ser.done.unshift(it.id);ser.cur=null;vSer();if(suite)serScan(1);else fixCovers()}
 
-/* ----- Déplacer plusieurs objets à la fois ----- */
+/* ----- Déplacer plusieurs livres à la fois ----- */
 let selOn=false;const sel=new Set(),selFin=()=>{selOn=false;sel.clear()};
-const cl7=colList;colList=function(){if(!selOn)return cl7();const r=colRows();$('cn').textContent=r.length+' objet'+(r.length>1?'s':'');
+const cl7=colList;colList=function(){if(!selOn)return cl7();const r=colRows();$('cn').textContent=r.length+' livre'+(r.length>1?'s':'');
  $('clist').innerHTML=r.map(i=>{const ok=i.status==='in',on=sel.has(i.id);return'<div class="cd it sl'+(on?' on':'')+(ok?'':' no')+'" role="checkbox" tabindex="0" aria-checked="'+on+'"'+(ok?' onclick="selT('+i.id+')" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();selT('+i.id+')}"':' aria-disabled="true"')+' data-s="'+i.id+'"><span class="ck">'+(on?'✓':'')+'</span>'+cov(i)+'<div class="ib"><b>'+esc(i.title)+'</b>'+stat(i)+'</div></div>'}).join('')+
  '<div class="cd sel"><b id="s_n"></b><select id="s_v" aria-label="Déplacer vers" style="margin-top:8px">'+shelfOpts(selSh||firstFree())+'</select><div class="row w"><button class="btn" id="s_d" onclick="selMv()">Déplacer</button><button class="btn g" onclick="selTout()">Tout cocher</button><button class="btn g" onclick="selFin();vCol()">Annuler</button></div></div>';$('s_v').onchange=e=>{selSh=+e.target.value};selN()};
-let selSh=0;const selN=()=>{const n=sel.size;$('s_n').textContent=n+(n>1?' objets cochés':' objet coché');$('s_d').disabled=!n};
+let selSh=0;const selN=()=>{const n=sel.size;$('s_n').textContent=n+(n>1?' livres cochés':' livre coché');$('s_d').disabled=!n};
 function selT(id){const on=!sel.has(id);on?sel.add(id):sel.delete(id);const e=document.querySelector('[data-s="'+id+'"]');if(e){e.classList.toggle('on',on);e.setAttribute('aria-checked',on);e.querySelector('.ck').textContent=on?'✓':''}selN()}
 function selTout(){const r=colRows().filter(i=>i.status==='in'),tous=r.every(i=>sel.has(i.id));r.forEach(i=>tous?sel.delete(i.id):sel.add(i.id));const y=scrollY;colList();scrollTo(0,y)}
 function selMv(){const sid=+$('s_v').value;
  const prend=()=>{BF.sync(S);const s=shelfById(sid);if(!s){toast(BF.t(18,S));return null}const L=S.it.filter(i=>sel.has(i.id)&&i.status==='in'&&i.shelf!==sid).sort((a,b)=>{const x=shelfById(a.shelf)||{f:0,lv:0},y=shelfById(b.shelf)||{f:0,lv:0};return x.f-y.f||x.lv-y.lv||a.slot-b.slot});
-  if(!L.length){toast('Ces objets sont déjà sur cette étagère.');return null}if(free(s)<L.length){toast('Pas assez de place sur cette étagère.');return null}return L};
+  if(!L.length){toast('Ces livres sont déjà sur cette étagère.');return null}if(free(s)<L.length){toast('Pas assez de place sur cette étagère.');return null}return L};
  const L=prend();if(!L)return;
- sured('Déplacer '+L.length+' objet'+(L.length>1?'s':'')+' ?',esc((f=>(f.room?f.room+' · ':'')+f.name)(S.fu.find(f=>f.id===shelfById(sid).f)||{name:'Meuble'})+' · '+lvl(shelfById(sid))),()=>{const L=prend();if(!L)return;L.forEach(i=>{const n=nextSlot(sid);i.shelf=sid;i.slot=n;ev(i.id,'move','',placeOf(sid,n))});save();selFin();vCol();toast('Objets déplacés : '+L.length)},'Déplacer')}
-const vc7=vCol;vCol=function(){vc7();const b=document.querySelector('.bar');if(!b)return;b.insertAdjacentHTML('afterend','<div class="row w">'+(selOn||!S.it.length?'':'<button class="btn g" id="selB" onclick="selOn=true;vCol()">Déplacer plusieurs objets</button>')+'<button class="btn g" onclick="go(\'wi\')">'+tr('wi')+'</button></div>')};
+ sured('Déplacer '+L.length+' livre'+(L.length>1?'s':'')+' ?',esc((f=>(f.room?f.room+' · ':'')+f.name)(S.fu.find(f=>f.id===shelfById(sid).f)||{name:'Meuble'})+' · '+lvl(shelfById(sid))),()=>{const L=prend();if(!L)return;L.forEach(i=>{const n=nextSlot(sid);i.shelf=sid;i.slot=n;ev(i.id,'move','',placeOf(sid,n))});save();selFin();vCol();toast('Livres déplacés : '+L.length)},'Déplacer')}
+const vc7=vCol;vCol=function(){vc7();const b=document.querySelector('.bar');if(!b)return;b.insertAdjacentHTML('afterend','<div class="row w">'+(selOn||!S.it.length?'':'<button class="btn g" id="selB" onclick="selOn=true;vCol()">Déplacer plusieurs livres</button>')+'<button class="btn g" onclick="go(\'wi\')">'+tr('wi')+'</button></div>')};
 
 /* ----- Étiquettes QR : chaque meuble a la sienne, elle ouvre ses étagères ----- */
 const qrU=id=>location.origin+location.pathname+'#meuble-'+id;
@@ -1198,9 +1200,9 @@ addEventListener('offline',()=>toast('Hors connexion : vos livres restent consul
 Collection|Collection|Colección|Sammlung
 Automatique|Automatic|Automático|Automatisch
 Lever la limite avec la synchronisation|Lift the limit with sync|Quitar el límite con la sincronización|Limit mit Synchronisierung aufheben
-Déplacer plusieurs objets|Move several items|Mover varios objetos|Mehrere Gegenstände verschieben
+Déplacer plusieurs livres|Move several books|Mover varios libros|Mehrere Bücher verschieben
 Tout cocher|Select all|Seleccionar todo|Alle auswählen
-Ces objets sont déjà sur cette étagère.|These items are already on this shelf.|Estos objetos ya están en este estante.|Diese Gegenstände stehen schon auf diesem Regal.
+Ces livres sont déjà sur cette étagère.|These books are already on this shelf.|Estos libros ya están en este estante.|Diese Bücher stehen schon auf diesem Regal.
 Scanner plusieurs livres|Scan several books|Escanear varios libros|Mehrere Bücher scannen
 Étagère pour tous ces livres|Shelf for all these books|Estante para todos estos libros|Regal für alle diese Bücher
 Scanner le premier livre|Scan the first book|Escanear el primer libro|Erstes Buch scannen
@@ -1242,9 +1244,9 @@ Créez vos meubles et étagères, ajoutez vos livres, puis tapez un titre dans l
 Mes données sont-elles sauvegardées ?|Is my data saved?|¿Se guardan mis datos?|Werden meine Daten gespeichert?
 Elles restent sur votre appareil, sauf si vous activez la synchronisation. Exportez-les depuis Profil pour les sauvegarder ou les transférer.|It stays on your device, unless you turn on sync. Export it from Profile to back it up or move it.|Se quedan en tu dispositivo, salvo si activas la sincronización. Expórtalos desde Perfil para guardarlos o moverlos.|Sie bleiben auf Ihrem Gerät, außer Sie aktivieren die Synchronisierung. Exportieren Sie sie im Profil, um sie zu sichern oder zu übertragen.
 Combien coûte Bookfinder ?|How much does Bookfinder cost?|¿Cuánto cuesta Bookfinder?|Was kostet Bookfinder?
-Bookfinder est gratuit, jusqu'à 30 objets par appareil. Un compte de synchronisation lève cette limite.|Bookfinder is free, up to 30 items per device. A sync account lifts this limit.|Bookfinder es gratis, hasta 30 objetos por dispositivo. Una cuenta de sincronización quita este límite.|Bookfinder ist kostenlos, bis zu 30 Gegenstände pro Gerät. Ein Synchronisierungskonto hebt dieses Limit auf.
+Bookfinder est gratuit, jusqu'à 30 livres par appareil. Un compte de synchronisation lève cette limite.|Bookfinder is free, up to 30 books per device. A sync account lifts this limit.|Bookfinder es gratis, hasta 30 libros por dispositivo. Una cuenta de sincronización quita este límite.|Bookfinder ist kostenlos, bis zu 30 Bücher pro Gerät. Ein Synchronisierungskonto hebt dieses Limit auf.
 Puis-je prêter un livre ?|Can I lend a book?|¿Puedo prestar un libro?|Kann ich ein Buch verleihen?
-Oui : sur la fiche, choisissez « Prêter » et indiquez à qui. Il reste dans la liste des objets sortis jusqu'à son retour.|Yes: on the book's page, choose “Lend” and say to whom. It stays in the list of items that are out until it returns.|Sí: en la ficha, elige «Prestar» e indica a quién. Permanece en la lista de objetos fuera hasta que vuelva.|Ja: Wählen Sie auf der Detailseite „Verleihen“ und geben Sie an, an wen. Das Buch bleibt bis zur Rückgabe in der Liste der entnommenen Gegenstände.
+Oui : sur la fiche, choisissez « Prêter » et indiquez à qui. Il reste dans la liste des livres sortis jusqu'à son retour.|Yes: on the book's page, choose “Lend” and say to whom. It stays in the list of books that are out until it returns.|Sí: en la ficha, elige «Prestar» e indica a quién. Permanece en la lista de libros fuera hasta que vuelva.|Ja: Wählen Sie auf der Detailseite „Verleihen“ und geben Sie an, an wen. Das Buch bleibt bis zur Rückgabe in der Liste der entnommenen Bücher.
 Comment changer de thème ?|How do I change the theme?|¿Cómo cambio el tema?|Wie ändere ich das Thema?
 Dans Profil › Apparence. « Automatique » suit le réglage clair ou sombre de votre appareil.|In Profile › Appearance. “Automatic” follows your device's light or dark setting.|En Perfil › Apariencia. «Automático» sigue el ajuste claro u oscuro de tu dispositivo.|Unter Profil › Darstellung. „Automatisch“ folgt der hellen oder dunklen Einstellung Ihres Geräts.
 Comment utiliser Bookfinder sans Internet ?|How do I use Bookfinder offline?|¿Cómo uso Bookfinder sin internet?|Wie nutze ich Bookfinder ohne Internet?
@@ -1252,7 +1254,7 @@ Ouvrez l'appli une première fois avec Internet. Ensuite, vos livres et leurs pl
 À quoi servent les étiquettes QR ?|What are the QR labels for?|¿Para qué sirven las etiquetas QR?|Wozu dienen die QR-Etiketten?
 Dans Rangements, imprimez l'étiquette d'un meuble et collez-la dessus. En la visant avec l'appareil photo du téléphone, vous ouvrez directement ses étagères.|In Shelves, print a piece of furniture's label and stick it on. Point your phone's camera at it to open its shelves directly.|En Estantes, imprime la etiqueta de un mueble y pégala en él. Al apuntarla con la cámara del teléfono, abres directamente sus estantes.|Drucken Sie unter Regale das Etikett eines Möbels und kleben Sie es auf. Richten Sie die Handykamera darauf, öffnen sich direkt seine Regale.
 À propos|About|Acerca de|Über Bookfinder
-Bookfinder aide à retrouver ses livres (et DVD, disques, jeux) chez soi, puis à partager ses découvertes.|Bookfinder helps you find your books (and DVDs, records, games) at home, then share your discoveries.|Bookfinder te ayuda a encontrar tus libros (y DVD, discos, juegos) en casa y a compartir tus descubrimientos.|Bookfinder hilft Ihnen, Ihre Bücher (sowie DVDs, Platten und Spiele) zu Hause zu finden und Entdeckungen zu teilen.
+Bookfinder aide à retrouver ses livres chez soi, puis à partager ses découvertes.|Bookfinder helps you find your books at home, then share your discoveries.|Bookfinder te ayuda a encontrar tus libros en casa y a compartir tus descubrimientos.|Bookfinder hilft Ihnen, Ihre Bücher zu Hause zu finden und Entdeckungen zu teilen.
 Bookfinder est un site personnel et gratuit, édité par un particulier à titre non professionnel.|Bookfinder is a free personal site, published by a private individual on a non-professional basis.|Bookfinder es un sitio personal y gratuito, publicado por un particular sin carácter profesional.|Bookfinder ist eine kostenlose private Website, die von einer Privatperson nicht gewerblich betrieben wird.
 Hébergeur : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.|Host: GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States.|Alojamiento: GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, Estados Unidos.|Hosting: GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA.
 Écrire à l'éditeur sur GitHub|Write to the publisher on GitHub|Escribir al editor en GitHub|Dem Herausgeber auf GitHub schreiben
@@ -1266,7 +1268,7 @@ Pour compléter une fiche, le titre, l'auteur ou le numéro du livre est envoyé
 Durée : vos livres restent sur votre appareil jusqu'à ce que vous les supprimiez, puis 30 jours dans sa corbeille, sauf si vous la videz. Les données synchronisées sont gardées tant que le compte de synchronisation existe.|Retention: your books stay on your device until you delete them, then 30 days in its trash unless you empty it. Synced data is kept as long as the sync account exists.|Duración: tus libros permanecen en tu dispositivo hasta que los elimines, y después 30 días en su papelera, salvo que la vacíes. Los datos sincronizados se conservan mientras exista la cuenta de sincronización.|Speicherdauer: Ihre Bücher bleiben auf Ihrem Gerät, bis Sie sie löschen, danach 30 Tage in dessen Papierkorb, sofern Sie ihn nicht leeren. Synchronisierte Daten werden gespeichert, solange das Synchronisierungskonto besteht.
 Vos droits : vous pouvez consulter et corriger vos données dans l'appli, les récupérer avec « Exporter » et demander la suppression de votre compte de synchronisation (contact dans les mentions légales). Vous pouvez aussi vous adresser à la CNIL.|Your rights: you can view and correct your data in the app, retrieve it with “Export”, and ask for your sync account to be deleted (contact in the legal notice). You can also contact the CNIL, the French data protection authority.|Tus derechos: puedes consultar y corregir tus datos en la app, recuperarlos con «Exportar» y pedir la eliminación de tu cuenta de sincronización (contacto en el aviso legal). También puedes dirigirte a la CNIL, la autoridad francesa de protección de datos.|Ihre Rechte: Sie können Ihre Daten in der App einsehen und berichtigen, sie mit „Exportieren“ abrufen und die Löschung Ihres Synchronisierungskontos verlangen (Kontakt im Impressum). Sie können sich auch an die CNIL wenden, die französische Datenschutzbehörde.
 Bookfinder n'utilise ni cookie publicitaire ni mesure d'audience. L'appli garde seulement vos livres, les couvertures déjà vues et ses propres fichiers dans votre navigateur, pour fonctionner.|Bookfinder uses no advertising cookies and no audience measurement. The app only keeps your books, the covers you have seen and its own files in your browser, in order to work.|Bookfinder no usa cookies publicitarias ni medición de audiencia. La app solo guarda tus libros, las portadas ya vistas y sus propios archivos en tu navegador, para funcionar.|Bookfinder verwendet weder Werbe-Cookies noch Reichweitenmessung. Die App speichert nur Ihre Bücher, bereits angezeigte Cover und ihre eigenen Dateien in Ihrem Browser, um zu funktionieren.`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
-PT.push([/^(\d+) objets? cochés?$/,['$1 item(s) selected','$1 objeto(s) seleccionado(s)','$1 ausgewählt']],[/^Déplacer (\d+) objets? \?$/,['Move $1 item(s)?','¿Mover $1 objeto(s)?','$1 Gegenstand/Gegenstände verschieben?']],[/^Objets déplacés : (\d+)$/,['Items moved: $1','Objetos movidos: $1','Verschobene Gegenstände: $1']]);
+PT.push([/^(\d+) livres? cochés?$/,['$1 book(s) selected','$1 libro(s) seleccionado(s)','$1 ausgewählt']],[/^Déplacer (\d+) livres? \?$/,['Move $1 book(s)?','¿Mover $1 libro(s)?','$1 Buch/Bücher verschieben?']],[/^Livres déplacés : (\d+)$/,['Books moved: $1','Libros movidos: $1','Verschobene Bücher: $1']]);
 
 /* ----- Catalogue : BnF et Inventaire complètent une fiche trouvée par ISBN, sans jamais remplacer (voir fiches.js) ----- */
 const bi1=byIsbn;byIsbn=async function(v){let b=null,er=null;try{b=await bi1(v)}catch(e){er=e}
@@ -1458,23 +1460,23 @@ Voir les propositions|See suggestions|Ver propuestas|Vorschläge ansehen
 Voir sur Apple Books ↗|View on Apple Books ↗|Ver en Apple Books ↗|In Apple Books ansehen ↗`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
 PT.push([/^Apple Books : (.+)$/,['Apple Books: $1','Apple Books: $1','Apple Books: $1']]);
 
-/* ----- Corbeille : un objet supprimé reste 30 jours dans S.cor, sur cet appareil seulement (synchro.js l'ignore).
-   Une entrée : { id, d : date, i : l'objet, e : son historique, f : favori, p : sa place en toutes lettres } ----- */
+/* ----- Corbeille : un livre supprimé reste 30 jours dans S.cor, sur cet appareil seulement (synchro.js l'ignore).
+   Une entrée : { id, d : date, i : le livre, e : son historique, f : favori, p : sa place en toutes lettres } ----- */
 const COR_J=30,corJ=x=>{const t=Date.parse(x.d);return isNaN(t)?COR_J:Math.min(COR_J,COR_J-Math.floor((Date.now()-t)/864e5))};
 const corT=()=>Array.isArray(S.cor)?S.cor:[];
 /* lisible, pas expirée, et pas déjà revenue dans la bibliothèque (autre onglet, synchronisation) */
 const corOk=x=>!!x&&Number.isFinite(x.id)&&!!x.i&&x.i.id===x.id&&typeof x.i.title==='string'&&!!ST[x.i.status]&&corJ(x)>0&&!S.it.some(i=>i.id===x.id);
 const corL=()=>corT().filter(corOk).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
-/* supprime des objets (reste : ce qui part avec eux, par exemple le meuble) ; sans place pour la corbeille, on demande avant d'effacer */
+/* supprime des livres (reste : ce qui part avec eux, par exemple le meuble) ; sans place pour la corbeille, on demande avant d'effacer */
 function jette(L,reste,apres){const ids=new Set(L.map(i=>i.id)),d=new Date().toISOString();
  const fait=garde=>{if(garde)S.cor=corT().filter(x=>x&&!ids.has(x.id)).concat(L.map(i=>({id:i.id,d,i,e:S.ev.filter(e=>e.item===i.id),f:S.favs.includes(i.id)?1:0,p:placeOf(i.shelf,i.slot)})));
   S.it=S.it.filter(i=>!ids.has(i.id));S.favs=S.favs.filter(x=>!ids.has(x));S.ev=S.ev.filter(e=>!ids.has(e.item));if(reste)reste();save()};
  try{fait(1)}catch(e){if(e.message!=='BF_SAVE')throw e;return sured('Supprimer définitivement ?','Il n\'y a plus de place pour la corbeille : vous ne pourrez pas revenir en arrière.',()=>{BF.sync(S);fait(0);apres(0)},'Supprimer')}
  apres(1)}
 function toastA(m,label,fn){document.querySelectorAll('.toast.ann').forEach(e=>e.remove());const e=document.createElement('div'),b=document.createElement('button');e.className='toast ann';e.setAttribute('role','status');e.append(trS(m));b.textContent=trS(label);b.onclick=()=>{e.remove();fn()};e.append(b);document.body.append(e);setTimeout(()=>e.remove(),8000)}
-/* remet un objet : à sa place si elle est libre, sinon ailleurs sur son étagère, sinon on demande où */
+/* remet un livre : à sa place si elle est libre, sinon ailleurs sur son étagère, sinon on demande où */
 function remet(id,sid){document.querySelectorAll('.toast.ann').forEach(e=>e.remove());BF.sync(S);const x=corL().find(x=>x.id===id),vue=()=>{if(tab==='cor'||tab==='col'||tab==='rg'||tab==='home'||tab==='pf')go(tab)};
- if(!x){toast('Cet objet n\'est plus dans la corbeille.');return vue()}
+ if(!x){toast('Ce livre n\'est plus dans la corbeille.');return vue()}
  if(!BF.gone(x.i)&&BF.quota(S).full)return toast(qFull());
  if(!S.sh.length)return toast('Créez d\'abord un meuble dans Rangements.');
  const i=Object.assign({},x.i),s=shelfById(sid||i.shelf),de=i.shelf+'/'+i.slot;
@@ -1483,40 +1485,40 @@ function remet(id,sid){document.querySelectorAll('.toast.ann').forEach(e=>e.remo
  S.it.push(i);const la=new Set(S.ev.map(e=>e.id));(Array.isArray(x.e)?x.e:[]).forEach(e=>{if(e&&e.item===id&&!la.has(e.id))S.ev.push(e)});
  if(x.f&&S.favs.length<5&&!S.favs.includes(id))S.favs=S.favs.concat(id);
  if(i.status==='in'&&i.shelf+'/'+i.slot!==de)ev(id,'move','',placeOf(i.shelf,i.slot));
- S.cor=corT().filter(y=>y&&y.id!==id);save();vue();toast(i.status==='in'?'Rangé : '+placeOf(i.shelf,i.slot):'Objet récupéré.')}
+ S.cor=corT().filter(y=>y&&y.id!==id);save();vue();toast(i.status==='in'?'Rangé : '+placeOf(i.shelf,i.slot):'Livre récupéré.')}
 function corOu(id,s){const t=firstFree();if(!t)return toast('Aucune étagère n\'a de place libre.');
- const o=dg('<h3>Où ranger cet objet ?</h3><p class="mu">'+(s?'Son étagère est pleine.':'Son étagère n\'existe plus.')+'</p><label>Étagère</label><select id="d_s">'+shelfOpts(t)+'</select><div class="row" style="margin-top:14px"><button class="btn g" style="margin:0" onclick="dgx()">Annuler</button><button class="btn" style="margin:0" id="d_ok">Récupérer</button></div>');
+ const o=dg('<h3>Où ranger ce livre ?</h3><p class="mu">'+(s?'Son étagère est pleine.':'Son étagère n\'existe plus.')+'</p><label>Étagère</label><select id="d_s">'+shelfOpts(t)+'</select><div class="row" style="margin-top:14px"><button class="btn g" style="margin:0" onclick="dgx()">Annuler</button><button class="btn" style="margin:0" id="d_ok">Récupérer</button></div>');
  o.querySelector('#d_ok').onclick=()=>{const v=+o.querySelector('#d_s').value;dgx();remet(id,v)}}
 const oteCor=(q,titre)=>sured(titre,'Cette action est définitive.',()=>{BF.sync(S);const ids=new Set(q);S.cor=corT().filter(x=>x&&!ids.has(x.id));save();go('cor')},'Supprimer');
 function corVide(){oteCor(corT().filter(Boolean).map(x=>x.id),'Vider la corbeille ?')}
-function vCor(){const L=corL();M('<h1>Corbeille</h1><p class="mu">Les objets supprimés sur cet appareil restent ici 30 jours, puis s\'effacent.</p>'+
+function vCor(){const L=corL();M('<h1>Corbeille</h1><p class="mu">Les livres supprimés sur cet appareil restent ici 30 jours, puis s\'effacent.</p>'+
  (L.length?L.map(x=>{const j=corJ(x),t=new Date(x.d);return'<div class="cd it" style="cursor:default" data-c="'+x.id+'">'+cov(x.i)+'<div class="ib"><b>'+esc(x.i.title)+'</b>'+(x.i.author?'<div class="mu">'+esc(x.i.author)+'</div>':'')+(x.p?'<div class="pl">'+esc(x.p)+'</div>':'')+'<div class="mu">'+(isNaN(t)?'':'Supprimé le '+frD(t)+' · ')+(j>1?'encore '+j+' jours':'dernier jour')+'</div><div class="row w" style="margin-top:8px"><button class="btn" style="margin:0" onclick="remet('+x.id+')">Récupérer</button><button class="btn g" style="margin:0" onclick="oteCor(['+x.id+'],\'Supprimer définitivement ?\')">Supprimer</button></div></div></div>'}).join('')+'<button class="btn g" onclick="corVide()">Vider la corbeille</button>':'<div class="cd"><p>La corbeille est vide.</p></div>')+
  ' <button class="btn g" onclick="go(\'pf\')">Retour au profil</button>')}
 const vpC=vPf;vPf=function(){vpC();const c=[...$('app').querySelectorAll('.cd')].find(e=>{const h=e.querySelector('h3');return h&&h.textContent==='Sauvegarde'});if(!c||BF.unreadable())return;const n=corL().length;
- c.insertAdjacentHTML('afterend','<div class="cd" id="corb"><h3>Corbeille</h3><p class="mu">'+(n?n+' objet'+(n>1?'s':'')+' à récupérer si besoin':'La corbeille est vide.')+'</p><button class="btn g" onclick="go(\'cor\')">Ouvrir</button></div>')};
+ c.insertAdjacentHTML('afterend','<div class="cd" id="corb"><h3>Corbeille</h3><p class="mu">'+(n?n+' livre'+(n>1?'s':'')+' à récupérer si besoin':'La corbeille est vide.')+'</p><button class="btn g" onclick="go(\'cor\')">Ouvrir</button></div>')};
 `Corbeille|Trash|Papelera|Papierkorb
 Vous pourrez le récupérer pendant 30 jours dans Profil › Corbeille.|You can get it back for 30 days in Profile › Trash.|Podrás recuperarlo durante 30 días en Perfil › Papelera.|Sie können ihn 30 Tage lang unter Profil › Papierkorb wiederherstellen.
-Les objets supprimés restent 30 jours dans la corbeille.|Deleted items stay in the trash for 30 days.|Los objetos eliminados permanecen 30 días en la papelera.|Gelöschte Gegenstände bleiben 30 Tage im Papierkorb.
-Les objets supprimés sur cet appareil restent ici 30 jours, puis s'effacent.|Items deleted on this device stay here for 30 days, then disappear.|Los objetos eliminados en este dispositivo permanecen aquí 30 días y luego desaparecen.|Auf diesem Gerät gelöschte Gegenstände bleiben 30 Tage hier und verschwinden dann.
-Objet supprimé.|Item deleted.|Objeto eliminado.|Gegenstand gelöscht.
-Objet récupéré.|Item restored.|Objeto recuperado.|Gegenstand wiederhergestellt.
+Les livres supprimés restent 30 jours dans la corbeille.|Deleted books stay in the trash for 30 days.|Los libros eliminados permanecen 30 días en la papelera.|Gelöschte Bücher bleiben 30 Tage im Papierkorb.
+Les livres supprimés sur cet appareil restent ici 30 jours, puis s'effacent.|Books deleted on this device stay here for 30 days, then disappear.|Los libros eliminados en este dispositivo permanecen aquí 30 días y luego desaparecen.|Auf diesem Gerät gelöschte Bücher bleiben 30 Tage hier und verschwinden dann.
+Livre supprimé.|Book deleted.|Libro eliminado.|Buch gelöscht.
+Livre récupéré.|Book restored.|Libro recuperado.|Buch wiederhergestellt.
 Récupérer|Restore|Recuperar|Wiederherstellen
 La corbeille est vide.|The trash is empty.|La papelera está vacía.|Der Papierkorb ist leer.
 Vider la corbeille|Empty trash|Vaciar la papelera|Papierkorb leeren
 Vider la corbeille ?|Empty the trash?|¿Vaciar la papelera?|Papierkorb leeren?
 Supprimer définitivement ?|Delete permanently?|¿Eliminar definitivamente?|Endgültig löschen?
 Il n'y a plus de place pour la corbeille : vous ne pourrez pas revenir en arrière.|There is no space left for the trash: you will not be able to undo this.|No queda espacio para la papelera: no podrás deshacerlo.|Für den Papierkorb ist kein Platz mehr: Dies kann nicht rückgängig gemacht werden.
-Cet objet n'est plus dans la corbeille.|This item is no longer in the trash.|Este objeto ya no está en la papelera.|Dieser Gegenstand ist nicht mehr im Papierkorb.
+Ce livre n'est plus dans la corbeille.|This book is no longer in the trash.|Este libro ya no está en la papelera.|Dieses Buch ist nicht mehr im Papierkorb.
 Créez d'abord un meuble dans Rangements.|First create a piece of furniture in Shelves.|Crea primero un mueble en Estantes.|Erstellen Sie zuerst ein Möbel unter Regale.
 Aucune étagère n'a de place libre.|No shelf has a free spot.|Ningún estante tiene sitio libre.|Kein Regal hat einen freien Platz.
-Où ranger cet objet ?|Where should this item go?|¿Dónde guardar este objeto?|Wohin mit diesem Gegenstand?
+Où ranger ce livre ?|Where should this book go?|¿Dónde guardar este libro?|Wohin mit diesem Buch?
 Son étagère est pleine.|Its shelf is full.|Su estante está lleno.|Sein Regal ist voll.
 Son étagère n'existe plus.|Its shelf no longer exists.|Su estante ya no existe.|Sein Regal existiert nicht mehr.
 dernier jour|last day|último día|letzter Tag
 Retour au profil|Back to profile|Volver al perfil|Zurück zum Profil
 J'ai supprimé un livre par erreur, que faire ?|I deleted a book by mistake, what can I do?|He eliminado un libro por error, ¿qué hago?|Ich habe versehentlich ein Buch gelöscht, was tun?
 Ouvrez Profil › Corbeille sur l'appareil où vous l'avez supprimé, puis touchez « Récupérer ». Vous avez 30 jours.|Open Profile › Trash on the device where you deleted it, then tap “Restore”. You have 30 days.|Abre Perfil › Papelera en el dispositivo donde lo eliminaste y toca «Recuperar». Tienes 30 días.|Öffnen Sie Profil › Papierkorb auf dem Gerät, auf dem Sie es gelöscht haben, und tippen Sie auf „Wiederherstellen“. Sie haben 30 Tage Zeit.`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
-PT.push([/^Supprimé le (.+)$/,['Deleted on $1','Eliminado el $1','Gelöscht am $1']],[/^encore (\d+) jours$/,['$1 days left','quedan $1 días','noch $1 Tage']],[/^(\d+) objets? à récupérer si besoin$/,['$1 item(s) you can restore','$1 objeto(s) recuperable(s)','$1 Gegenstand/Gegenstände wiederherstellbar']],[/^Objets mis à la corbeille : (\d+)$/,['Items moved to trash: $1','Objetos enviados a la papelera: $1','In den Papierkorb verschoben: $1']]);
+PT.push([/^Supprimé le (.+)$/,['Deleted on $1','Eliminado el $1','Gelöscht am $1']],[/^encore (\d+) jours$/,['$1 days left','quedan $1 días','noch $1 Tage']],[/^(\d+) livres? à récupérer si besoin$/,['$1 book(s) you can restore','$1 libro(s) recuperable(s)','$1 Buch/Bücher wiederherstellbar']],[/^Livres mis à la corbeille : (\d+)$/,['Books moved to trash: $1','Libros enviados a la papelera: $1','In den Papierkorb verschoben: $1']]);
 
 /* ----- Chantier 15 : retrouver un livre tout de suite ----- */
 /* liste affichée par lots : des milliers de livres sans bloquer l'écran */
@@ -1537,7 +1539,7 @@ const IXM=new WeakMap(),ixDe=i=>{const k=[i.title,i.author,i.publisher,i.collect
 const mots=s=>s.split(/[^\p{L}\p{N}]+/u).filter(Boolean),debut=(s,q)=>{let p=s.indexOf(q);while(p>0&&/[\p{L}\p{N}]/u.test(s[p-1]))p=s.indexOf(q,p+1);return p>=0};
 /* une lettre fausse, en trop, oubliée ou deux lettres inversées */
 const proche=(a,b)=>{if(a===b)return true;const d=a.length-b.length;if(d>1||d<-1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||(x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2))};
-/* rend les objets du plus au moins probable ; « lieu » : pièce ou meuble ; « flou » : faute de frappe */
+/* rend les livres du plus au moins probable ; « lieu » : pièce ou meuble ; « flou » : faute de frappe */
 function cherche(v){const q=fold(String(v).trim()).replace(/\s+/g,' ');if(!q)return{r:S.it.slice(),flou:false};
  const T=q.split(' '),num=q.replace(/[\s-]/g,''),isb=/^\d{4,13}x?$/.test(num)?num:'',L=new Map();
  S.sh.forEach(s=>{const f=S.fu.find(x=>x.id===s.f);if(f)L.set(s.id,fold((f.room||'')+' '+f.name))});
@@ -1555,7 +1557,7 @@ colRows=function(){const key={title:i=>ixDe(i).t,author:i=>ixDe(i).a||'zzz',genr
 /* murs de couvertures : image nette à plat, titre et couleur en attendant */
 const vign=i=>'<div class="gi" role="button" tabindex="0" onclick="openItem('+i.id+')" onkeydown="if(event.key===\'Enter\')openItem('+i.id+')">'+cov(i,'big')+'<b>'+esc(i.title)+'</b><div class="mu">'+esc(i.author||'—')+'</div></div>';
 const clC=colList;colList=function(){if(selOn){if(flO)flO.disconnect();document.querySelectorAll('.suite').forEach(e=>e.remove());return clC()}
- const r=colRows(),z=$('clist');$('cn').textContent=r.length+' objet'+(r.length>1?'s':'');
+ const r=colRows(),z=$('clist');$('cn').textContent=r.length+' livre'+(r.length>1?'s':'');
  if(!r.length){flot(z,[],card);z.innerHTML='<div class="cd mu">Rien ici pour l\'instant.</div>';return}
  if(F.view==='grid'){z.innerHTML='<div class="grid"></div>';flot(z.firstChild,r,i=>'<div class="gi" onclick="openItem('+i.id+')">'+b3(i)+'<b>'+esc(i.title)+'</b><div class="mu">'+esc(i.author||'—')+'</div></div>')}else{z.innerHTML='';flot(z,r,card)}};
 
@@ -1605,7 +1607,7 @@ const renT=renderNav;renderNav=t=>{renT({col:'home',cor:'pf',inf:'pf',ser:'add',
 const vwD=vWi;vWi=function(){vwD();const h=$('app').querySelector('h1');h.textContent=tr('dec');const w=$('wl'),t=w&&w.previousElementSibling;if(t)t.insertAdjacentHTML('beforebegin','<div id="reco"></div>');recoInto()};
 const vhR=vHome;vHome=function(){vhR();const r=$('reco');if(r)r.remove()};
 
-const colS=colList;colList=function(){if(selOn||!styl()||F.view!=='grid')return colS();const r=colRows(),z=$('clist');if(!r.length)return colS();$('cn').textContent=r.length+' objet'+(r.length>1?'s':'');z.innerHTML='<div class="grid mur"></div>';flot(z.firstChild,r,vign)};
+const colS=colList;colList=function(){if(selOn||!styl()||F.view!=='grid')return colS();const r=colRows(),z=$('clist');if(!r.length)return colS();$('cn').textContent=r.length+' livre'+(r.length>1?'s':'');z.innerHTML='<div class="grid mur"></div>';flot(z.firstChild,r,vign)};
 /* Rangements : les meubles d'abord, le formulaire ensuite */
 const vrM=vRg;vRg=function(){vrM();const c=$('app').querySelector('.cd'),h=c&&c.querySelector('h3');if(!S.fu.length||!h||h.textContent!=='Ajouter un meuble')return;c.id='nvm';$('app').append(c);$('app').querySelector('h1').insertAdjacentHTML('afterend','<button class="btn g" onclick="$(\'nvm\').scrollIntoView({block:\'center\'});$(\'nvm\').querySelector(\'input\').focus()">Ajouter un meuble</button>')};
 /* Éditorial : un livre à la une, celui en cours de lecture sinon le dernier ajouté */
@@ -1659,10 +1661,10 @@ Impossible de lire cette image.|This image cannot be read.|No se puede leer esta
 /* ----- Partager une liste par lien (partage.js) ----- */
 const PD="Partager des livres";let parMot='';
 const parL=()=>S.it.filter(i=>sel.has(i.id));
-const clP=colList;colList=function(){if(selOn!=='p'&&selOn!=='a')return clP();const r=colRows();$('cn').textContent=r.length+' objet'+(r.length>1?'s':'');
+const clP=colList;colList=function(){if(selOn!=='p'&&selOn!=='a')return clP();const r=colRows();$('cn').textContent=r.length+' livre'+(r.length>1?'s':'');
  $('clist').innerHTML=r.map(i=>{const on=sel.has(i.id);return'<div class="cd it sl'+(on?' on':'')+'" role="checkbox" tabindex="0" aria-checked="'+on+'" onclick="parT('+i.id+')" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();parT('+i.id+')}" data-s="'+i.id+'"><span class="ck">'+(on?'✓':'')+'</span>'+cov(i)+'<div class="ib"><b>'+esc(i.title)+'</b><div class="mu sm">'+esc(i.author)+'</div></div></div>'}).join('')+
  '<div class="cd sel"><b id="s_n" role="status"></b><div class="row w"><button class="btn" id="p_v" onclick="'+(selOn==='a'?'amEnvoi()">Continuer':'parVoir()">Voir la liste')+'</button><button class="btn g" onclick="'+(selOn==='a'?'go(\'ami\')':'selFin();vCol()')+'">Annuler</button></div></div>';parN()};
-const parN=()=>{const n=parL().length;$('s_n').textContent=n?n+(n>1?' objets cochés':' objet coché'):selOn==='a'?'Cochez les livres que vos amis verront':'Cochez les livres à partager';$('p_v').disabled=!n&&selOn!=='a'};
+const parN=()=>{const n=parL().length;$('s_n').textContent=n?n+(n>1?' livres cochés':' livre coché'):selOn==='a'?'Cochez les livres que vos amis verront':'Cochez les livres à partager';$('p_v').disabled=!n&&selOn!=='a'};
 function parT(id){if(!sel.has(id)&&parL().length>=(selOn==='a'?BA.MAXL:BP.MAX)){toast(selOn==='a'?'200 livres au maximum.':'30 livres au maximum par liste.');return}const on=!sel.has(id);on?sel.add(id):sel.delete(id);
  const e=document.querySelector('[data-s="'+id+'"]');if(e){e.classList.toggle('on',on);e.setAttribute('aria-checked',on);e.querySelector('.ck').textContent=on?'✓':''}parN()}
 const parU=()=>BP.lien(parL(),parMot,new URL('liste.html',location.href).href.split(/[?#]/)[0]);

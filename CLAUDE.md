@@ -1,7 +1,7 @@
 # Bookfinder : consignes pour l'assistant
 
 ## Le projet
-Bookfinder aide à retrouver un livre (ou un DVD, un disque, un jeu) chez soi : **pièce › meuble › étagère › place**.
+Bookfinder aide à retrouver un livre chez soi : **pièce › meuble › étagère › place**.
 Le site est **statique** (HTML + JavaScript, aucune étape de compilation) et publié par GitHub Pages à la racine du dépôt.
 
 ## Fichiers

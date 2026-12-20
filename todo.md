@@ -3,6 +3,7 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## ✅ Terminé
+- Chantier 29 : Bookfinder ne parle plus que de livres (anciens DVD, disques et jeux conservés) ; liens légaux et aide au bas du Profil seulement
 - Chantier 28 : couvertures des nouveautés bien plus complètes (Inventaire d'abord, puis BnF, Google Books, Open Library)
 - Chantier 27 : nouveautés bien plus rapides (demandes groupées, préparées à l'ouverture)
 - Chantier 26 : couvertures plus rapides, auteurs disparus écartés, fiche au toucher, carte des librairies, lien vers le stock

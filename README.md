@@ -1,6 +1,6 @@
 # Bookfinder
 
-Retrouvez chaque livre (et DVD, disque, jeu) chez vous en un clic : pièce, meuble, étagère, place.
+Retrouvez chaque livre chez vous en un clic : pièce, meuble, étagère, place.
 
 ## Les pages
 - **`index.html`** : page d'accueil et démonstration. Les tarifs sont masqués (`TARIFS=false`, ici et dans `app.html`) tant que le paiement n'existe pas.
