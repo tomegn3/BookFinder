@@ -1,7 +1,7 @@
 /* Bookfinder hors connexion. Toujours Internet d'abord : la copie locale ne sert que sans réseau.
    Ne lit et n'écrit aucune donnée de la bibliothèque. Le numéro doit suivre version.json. */
-const V='bookfinder-2026-12-20-25';
-const F=['./','index.html','app.html','recherche.html','tarifs.html','aide.html','liste.html','site.css','site.js','offres.json','storage.js','fiches.js','synchro.js','scan.js','qr.js','partage.js','amis.js','profil.js','proches.js','nouveautes.js','auto-refresh.js','manifest.webmanifest','icone-180.png','icone-192.png','icone-512.png'];
+const V='bookfinder-2026-12-20-26';
+const F=['./','index.html','app.html','recherche.html','tarifs.html','aide.html','liste.html','site.css','site.js','offres.json','storage.js','fiches.js','synchro.js','scan.js','qr.js','partage.js','amis.js','profil.js','proches.js','nouveautes.js','carte.js','auto-refresh.js','manifest.webmanifest','icone-180.png','icone-192.png','icone-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('bookfinder-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 /* Couvertures d'Open Library : chaque image passe par deux détours (2 à 3 s). Une fois vue, elle est gardée ici.
@@ -16,7 +16,13 @@ async function prend1(k){const p=await fetch(k,{mode:'cors',credentials:'omit'})
 async function couv(e,r){try{const m=await (await caches.open(C)).match(r.url);
   if(m){const age=Date.now()-(+m.headers.get('x-d')||0);if(!m.headers.get('x-n')){if(age>30*J)e.waitUntil(prend(r.url).catch(()=>{}));return m}if(age<7*J)return new Response('',{status:404})}
   return await prend(r.url)}catch(x){return fetch(r)}}
+/* Couvertures réduites de la BnF (nouveautés) : gardées 30 jours, 40 au plus, pour ne pas la solliciter à chaque ouverture.
+   La réponse est opaque : l'appli efface elle-même une image illisible. */
+const CB='couvertures-bnf-1',DB='couvertures-bnf-dates';
+async function couvB(r){const c=await caches.open(CB),d=await caches.open(DB),m=await c.match(r.url),t=m&&await d.match(r.url),age=t?Date.now()-(+await t.text()):1/0;if(m&&age<30*J)return m;
+ const p=await fetch(r);try{await c.put(r.url,p.clone());await d.put(r.url,new Response(String(Date.now())));const L=await c.keys();for(const q of L.slice(0,Math.max(0,L.length-40))){await c.delete(q);await d.delete(q)}}catch(e){}return p}
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);
+ if(r.method==='GET'&&u.hostname==='catalogue.bnf.fr'&&u.pathname==='/couverture'&&u.searchParams.has('largeur')){e.respondWith(couvB(r).catch(()=>fetch(r)));return}
  if(r.method==='GET'&&u.hostname==='covers.openlibrary.org'&&u.protocol==='https:'){e.respondWith(couv(e,r));return}
  if(r.method!=='GET'||u.origin!==location.origin||/\/version\.json$/.test(u.pathname))return;
  const cle=u.origin+u.pathname,garde=F.some(x=>new URL(x,location).href===cle);

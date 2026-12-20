@@ -86,5 +86,10 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 
 ## Nouveautés des auteurs (chantier 25)
 - `nouveautes.js` (`NV`) : auteurs, recherche, tri ; aucun affichage. L'écran est la couche « Nouveautés de vos auteurs » de `app.html`, bloc `#nouv` au-dessus de `#reco`, traduit sur place et ignoré par `trRun`.
-- Mémoire locale `bf3nouv` (par auteur, 7 jours), jamais synchronisée ni exportée ; peut être effacée sans perte.
+- Mémoire locale `bf3nouv` (par auteur, 14 jours), jamais synchronisée ni exportée ; peut être effacée sans perte.
 - Quitter l'écran arrête la recherche ; ce qui est déjà trouvé est gardé.
+
+## Fiche d'un livre pas encore à soi, carte (chantier 26)
+- `bkV(b)` (app.html) : fenêtre ouverte depuis les nouveautés, les suggestions et la wishlist. Résumé cherché à l'ouverture, rien n'est enregistré dans `bf3`.
+- `carte.js` (`CT.pose`) : carte sans bibliothèque, dans la fenêtre des librairies ; la position de la personne est dessinée sur l'appareil, jamais envoyée.
+- `bf3nouv` passe en `v:2` : l'ancienne mémoire des nouveautés est recalculée.

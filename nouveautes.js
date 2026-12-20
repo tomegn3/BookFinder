@@ -2,10 +2,10 @@
    - Deux demandes par auteur : ses livres parus depuis le 1er janvier de l'an dernier, puis ceux qui existaient déjà avant.
      Un titre déjà paru avant est une réédition : il n'est pas proposé. Sans la deuxième réponse, on ne propose rien.
    - Part à la BnF : le nom de l'auteur et les titres parus. Jamais la bibliothèque ni un identifiant.
-   - Résultats gardés 7 jours sur cet appareil (bf3nouv), jamais synchronisés. Textes À ÉCHAPPER à l'affichage. */
+   - Résultats gardés 14 jours sur cet appareil (bf3nouv), jamais synchronisés. Textes À ÉCHAPPER à l'affichage. */
 (function(){
-const CLE='bf3nouv',JOUR=864e5,DUREE=7*JOUR,LOT=12,PAR=6;let cours=null;
-const n=s=>FI.norm(s),lit=()=>{try{const c=JSON.parse(localStorage.getItem(CLE));return c&&c.v===1&&c.a&&typeof c.a==='object'&&!Array.isArray(c.a)?c:{v:1,a:{}}}catch(e){return{v:1,a:{}}}},ecrit=c=>{try{localStorage.setItem(CLE,JSON.stringify(c))}catch(e){}};
+const CLE='bf3nouv',JOUR=864e5,DUREE=14*JOUR,LOT=8,PAR=6;let cours=null;
+const n=s=>FI.norm(s),lit=()=>{try{const c=JSON.parse(localStorage.getItem(CLE));return c&&c.v===2&&c.a&&typeof c.a==='object'&&!Array.isArray(c.a)?c:{v:2,a:{}}}catch(e){return{v:2,a:{}}}},ecrit=c=>{try{localStorage.setItem(CLE,JSON.stringify(c))}catch(e){}};
 const depuis=()=>new Date().getFullYear()-1;
 /* « Goscinny, Uderzo » : le premier ; « King, Stephen » reste entier */
 function nom(a){const P=String(a||'').split(/\s*(?:,|;|&|\/|\bet\b|\band\b)\s*/).filter(Boolean);if(!P.length)return'';return(P.length===2&&/,/.test(a)&&!/\s/.test(P[0])&&!/[\s]/.test(P[1].replace(/-/g,''))?P[1]+' '+P[0]:P[0]).trim()}
@@ -18,8 +18,10 @@ const complet=b=>[b.title,b.tome,b.part].filter(Boolean).join(' ');
 const sien=(a,b)=>{const L=b.list.length?b.list:[b.author];return FI.author(a,L)===2&&(n(a).includes(' ')||L.some(x=>n(x)===n(a)))};
 const candidat=(a,b)=>b.isbn&&+b.year>=depuis()&&+b.year<=depuis()+2&&(!b.lang||b.lang==='fre')&&sien(a,b)&&!GROS.test(n(b.publisher))&&!REED.test(n(b.edi))&&!/coffret/i.test(b.forme)&&!FI.adulte(b);
 const memeL=(x,y)=>FI.title(complet(x),complet(y))>=2;
+/* auteur disparu : la BnF donne ses dates, « 1802-1885 » ; « 1947-.... » pour un vivant. En cas d'homonymes, la majorité l'emporte */
+function mort(a,L){let m=0,v=0;L.forEach(b=>(b.vies||[]).forEach(p=>{if(FI.author(a,[p.n])!==2)return;if(/\d{3,4}\??\s*-\s*\d{3,4}/.test(p.f))m++;else if(p.f)v++}));return m>v}
 async function unAuteur(a,vif){const an=depuis(),q='bib.author all "'+n(a)+'" and bib.doctype any "a" and bib.publicationdate ';
- const L=await FI.bnfL(q+'>= "'+an+'"',50,vif);if(!L)return null;
+ const L=await FI.bnfL(q+'>= "'+an+'"',30,vif);if(!L)return null;if(mort(a,L))return'mort';
  const C=[];L.filter(b=>candidat(a,b)).sort((x,y)=>x.year-y.year).forEach(b=>{if(!C.some(c=>memeL(b,c)))C.push(b)});if(!C.length)return[];C.sort((x,y)=>y.year-x.year);
  const T=C.slice(0,12),avant=B=>FI.bnfL(q+'< "'+an+'" and ('+[...new Set(B.map(b=>FI.mots(b.title).slice(0,6).join(' ')).filter(Boolean))].map(t=>'bib.title all "'+t+'"').join(' or ')+')',50,vif),deja=(b,V)=>V.some(v=>sien(a,v)&&memeL(b,v));
  const V=await avant(T);if(!V)return null;let N=T.filter(b=>!deja(b,V)).slice(0,PAR+2);
@@ -30,14 +32,17 @@ async function unAuteur(a,vif){const an=depuis(),q='bib.author all "'+n(a)+'" an
 function cherche(it,vif,etape){if(cours)return cours.then(()=>vif()?cherche(it,vif,etape):'arret');
  cours=(async()=>{let c=lit();const A=auteurs(it),K=new Set(A.map(x=>x.k));Object.keys(c.a).forEach(k=>{if(!K.has(k))delete c.a[k]});
   for(const x of A.filter(x=>perime(c.a[x.k])).slice(0,LOT)){if(!vif())return'arret';const L=await unAuteur(x.a,vif);if(!L)return vif()?'panne':'arret';
+   if(L==='mort'){c.a[x.k]={t:Date.now(),l:[],m:1};ecrit(c);etape();continue}
    c.a[x.k]={t:Date.now(),l:L.map(b=>{const o=((c.a[x.k]||{}).l||[]).find(o=>o.isbn===b.isbn);return o&&o.cover!=null?{...b,cover:o.cover}:b})};ecrit(c);etape()}return'ok'})().catch(()=>'panne').finally(()=>{cours=null});return cours}
-const perime=e=>!e||!Array.isArray(e.l)||!(Date.now()-e.t<DUREE)||e.t>Date.now()+JOUR;
+const perime=e=>!e||!Array.isArray(e.l)||!(Date.now()-e.t<(e.m?13:1)*DUREE)||e.t>Date.now()+JOUR;
 /* à montrer : les plus récents d'abord, un livre par auteur avant le deuxième du même ; jamais un livre déjà possédé */
 function liste(it){const c=lit(),A=auteurs(it),R=[],own=(it||[]).filter(i=>i.kind==='book');let fait=0;A.forEach((x,r)=>{const e=c.a[x.k];if(!e||!Array.isArray(e.l))return;if(!perime(e))fait++;
   e.l.filter(b=>b&&b.title&&+b.year>=depuis()&&!own.some(i=>(i.isbn&&FI.isbn(i.isbn).v===b.isbn)||FI.title(i.title,b.title)>=2)).forEach((b,j)=>R.push({b,r,j}))});
  return{L:R.sort((x,y)=>x.j-y.j||y.b.year-x.b.year||x.r-y.r).map(x=>x.b),fait,total:A.length}}
-/* couverture : une adresse, ou '' si aucune ; retenue avec le livre */
-async function couv(b){if(b.cover!=null)return b.cover;const u=await FI.couv({title:b.vt||b.title,isbn:b.isbn,ark:b.ark,couv:b.couv,src:'b'}).catch(()=>'');if(!u&&FI.enPause())return'';
+/* image réduite de la BnF (environ 20 Ko au lieu de 300), affichée sans vérification préalable ; '' si la BnF n'en a pas */
+const image=b=>b.couv&&b.ark?'https://catalogue.bnf.fr/couverture?appName=NE&idArk='+b.ark+'&couverture=1&largeur=300&hauteur=450':b.cover||'';
+/* autres sources, quand la BnF n'a pas d'image : une adresse, ou '' si aucune ; retenue avec le livre */
+async function couv(b){if(b.cover!=null)return b.cover;const u=await FI.couv({title:b.vt||b.title,isbn:b.isbn,ark:b.ark,couv:false,src:'b'}).catch(()=>'');if(!u&&FI.enPause())return'';
  const c=lit();Object.values(c.a).forEach(e=>(e.l||[]).forEach(x=>{if(x.isbn===b.isbn)x.cover=u||''}));ecrit(c);b.cover=u||'';return b.cover}
-window.NV={auteurs,cherche,liste,couv,depuis,nom,enCours:()=>!!cours};
+window.NV={auteurs,cherche,liste,image,couv,depuis,nom,enCours:()=>!!cours};
 })();
