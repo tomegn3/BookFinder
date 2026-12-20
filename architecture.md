@@ -87,6 +87,7 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 ## Nouveautés des auteurs (chantier 25)
 - `nouveautes.js` (`NV`) : auteurs, recherche, tri ; aucun affichage. L'écran est la couche « Nouveautés de vos auteurs » de `app.html`, bloc `#nouv` au-dessus de `#reco`, traduit sur place et ignoré par `trRun`.
 - Mémoire locale `bf3nouv` (par auteur, 14 jours), jamais synchronisée ni exportée ; peut être effacée sans perte.
+- Préparé 4 s après l'ouverture de l'appli (`nvPret`), page visible seulement ; « Découvrir » s'affiche alors sans attente.
 - Quitter l'écran arrête la recherche ; ce qui est déjà trouvé est gardé.
 
 ## Fiche d'un livre pas encore à soi, carte (chantier 26)

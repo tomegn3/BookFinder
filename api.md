@@ -41,8 +41,8 @@ Simples liens, ouverts au toucher : Les Libraires (ISBN exact), Leboncoin, Vinte
 - Changer de serveur : `BL.regle({lieux, villes})`.
 
 ## Nouveautés (`nouveautes.js`, `NV`)
-- **BnF**, API SRU, sans clé. Deux demandes par auteur : livres parus depuis le 1er janvier de l'an dernier, puis existence du même titre avant cette date (réédition : écartée). Auteur très réédité (plus de 50 réponses) : titres vérifiés un par un.
-- Appel à l'ouverture de « Découvrir », 8 auteurs au plus par visite, un à la fois ; résultats gardés 14 jours. Passe par la file d'attente de la BnF (`FI.bnfL`), sans la retenir plus de 3 s.
+- **BnF**, API SRU, sans clé. Deux demandes pour 8 auteurs : livres parus depuis le 1er janvier de l'an dernier, puis existence du même titre avant cette date (réédition : écartée). Auteur très réédité (plus de 50 réponses) : titres vérifiés un par un.
+- Appel à l'ouverture de « Découvrir », 24 auteurs au plus par visite, 8 par demande (chantier 27 : deux demandes groupées au lieu de seize) ; résultats gardés 14 jours. Passe par la file d'attente de la BnF (`FI.bnfL`), sans la retenir plus de 3 s.
 - Écartés : déjà possédés, gros caractères, clubs, coffrets, autres langues, sans ISBN, auteur seulement préfacier ou traducteur.
 - Essayés et non retenus : Open Library (sorties rares et autoédition), recherche par genre à la BnF (revues et rééditions), Google Books (limite quotidienne sans clé).
 
@@ -61,7 +61,7 @@ Livres rares ou éditions peu courantes : fiche incomplète possible. Résumés 
 
 ### Chantier 26
 - Image réduite : ajouter `&largeur=300&hauteur=450` (les **deux**, sinon image de 6 px). Environ 20 Ko au lieu de 300.
-- La BnF **coupe toute connexion** (connexion réinitialisée, quelques minutes) quand les demandes sont trop nombreuses, constaté le 20/12/2026. D'où : une image à la fois, 0,7 s entre deux départs, 8 auteurs par visite, résultats gardés 14 jours, images gardées 30 jours par `sw.js`.
+- La BnF **coupe toute connexion** (connexion réinitialisée, quelques minutes) quand les demandes sont trop nombreuses, constaté le 20/12/2026. D'où : une image à la fois, 0,7 s entre deux départs, demandes groupées, résultats gardés 14 jours, images gardées 30 jours par `sw.js`.
 - Auteur disparu : zone 700/701/702, `$f` « 1802-1885 » (« 1947-.... » pour un vivant). Pas de nouveautés, relu après 6 mois environ.
 
 ## Carte (`carte.js`, `CT`)
