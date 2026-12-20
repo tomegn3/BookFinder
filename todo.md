@@ -3,6 +3,7 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## ✅ Terminé
+- Chantier 23 : même profil sur tous les appareils (style, présentation, photo, image de fond), facultatif
 - Chantier 22 : liens du bas en double corrigés sur l'écran Amis
 - Chantier 21 : amis sur invitation, cercle privé
 - Chantier 20 : écran Ajouter simplifié, détails repliés
@@ -53,4 +54,3 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 11. 5 interviews de lecteurs ; tester trois applis proches avec 100 à 200 livres
 12. Connexion Apple (compte développeur payant)
 13. Chatbot intelligent, bibliothèque 3D générée depuis une photo, appli mobile native
-14. Synchroniser le style, la photo, l'image de fond et la biographie

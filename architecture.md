@@ -31,7 +31,7 @@ Chaque couche **redéfinit** des fonctions de la précédente : en ajouter une n
 
 `cherche(texte)` est la recherche unique (accueil et collection) ; `flot(zone, liste, rendu)` affiche une liste par lots.
 
-Styles complets (`STY` : edito, mini, premium, contemp) : `S.theme` porte leur nom, `<html>` reçoit `data-t` (couleurs) et `data-sty` (formes et disposition). Les anciens thèmes n'ont pas `data-sty`. `S.photo` et `S.fond` sont des images réduites, propres à l'appareil.
+Styles complets (`STY` : edito, mini, premium, contemp) : `S.theme` porte leur nom, `<html>` reçoit `data-t` (couleurs) et `data-sty` (formes et disposition). Les anciens thèmes n'ont pas `data-sty`. `S.photo` et `S.fond` sont des images réduites, propres à l'appareil sauf si « Même profil partout » est activé (voir plus bas).
 
 ## Pages et données partagées
 `index.html` écrit `user`, `plan`, `lang` ; `recherche.html` ajoute des livres ; `app.html` lit et écrit tout. Toujours relire `bf3` avant d'écrire.
@@ -70,3 +70,10 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 - La liste réutilise le format de `partage.js` (`BP.rang`, `BP.lis`), 200 livres au maximum. Ne jamais y ajouter : place, prêts, note, résumé, photo, e-mail.
 - Après une synchronisation réussie, `BFS.apres` met la liste à jour si un livre choisi a changé. Le choix est relu sur le compte avant d'écrire. Repère local : `bf3_amis`, effacé à la déconnexion.
 - Les signalements se lisent seulement dans la console Firebase.
+
+## Même profil partout (chantier 23)
+- `profil.js` (`BR`), facultatif et désactivé au départ, à activer sur chaque appareil. Suit : `S.theme`, `S.bio`, `S.photo`, `S.fond`. Jamais : langue, pseudo, forfait, clé Google.
+- Sur le compte : `biblio/{uid}/photos/profil` (style, texte, empreintes des images), `photos/profil-photo` et `photos/profil-fond` (images, relues seulement si l'empreinte change). Mêmes règles Firebase que la bibliothèque : rien à changer.
+- Comparaison à trois par champ avec le repère local `bf3_profil`, effacé à la déconnexion. Même champ changé des deux côtés : question, rien n'est écrasé.
+- Passage après une synchronisation réussie (`BFS.apres`), au plus une fois par minute si rien n'a changé ici.
+- Un style inconnu de la version installée est ignoré et n'est jamais écrasé sur le compte.

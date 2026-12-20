@@ -169,12 +169,12 @@ function lance(ok){if(!CFG.key||!etat().rt)return Promise.resolve('arret');if(en
  if(r==='ok')rate=0;if(encore){encore=false;plus(500)}else if((r==='reseau'||r==='panne')&&rate<4)plus([2000,4000,8000,15000][rate++]);return r});return encours}
 let minu=null,rate=0;const plus=ms=>{clearTimeout(minu);minu=setTimeout(()=>{if(choix)return;const e=etat();if(!e.rt)return;lance()},ms)};
 const change=()=>{try{const e=etat();if(e.rt&&e.bi&&!e.base)return true;return!!(e.rt&&e.base&&!pareil(e.base,serre(pj(get(K))||{})))}catch(e){return false}};
-function sortir(){const e=etat();jeton=null;choix=null;mem={};vus=new Map();dernier={};del(ST);del('bf3_amis');if(e.bi)grand.ote(e.bi).catch(()=>{});return e}
+function sortir(){const e=etat();jeton=null;choix=null;mem={};vus=new Map();dernier={};del(ST);del('bf3_amis');del('bf3_profil');if(e.bi)grand.ote(e.bi).catch(()=>{});return e}
 async function grandAvant(){let raw=null;try{raw=await grand.lit('avant-synchro')}catch(x){}if(typeof raw!=='string'||!pj(raw))return false;sortir();if(!set(K,raw))return false;location.reload();return true}
 function avant(){const a=pj(get(AV));if(!a&&get(AVI)!==null)return grandAvant();if(!a||typeof a.raw!=='string')return false;sortir();if(!set(K,a.raw))return false;location.reload();return true}
 window.BFS={on:()=>!!CFG.key,etat:()=>{const e=etat();return{email:e.email||'',ok:!!e.rt,pb:e.pb||'',last:e.last||'',etape,choix,attente:change(),avant:(pj(get(AV))||pj(get(AVI))||{}).d||''}},connecte,oubli,lance,sortir,avant,notes:()=>etat().notes||[],lu:()=>{const e=etat();delete e.notes;if(e.uid)garde(e)},reunir3,premier,serre,pareil,decoupe,lots,apres:()=>{},
- /* pour amis.js : même connexion, mêmes messages d'erreur */
- api:{fs,uid:()=>{const e=etat();return e.rt?e.uid:''},racine:()=>'projects/'+CFG.project+'/databases/(default)/documents'}};
+ /* pour amis.js et profil.js : même connexion, mêmes messages d'erreur */
+ api:{fs,h96,uid:()=>{const e=etat();return e.rt?e.uid:''},racine:()=>'projects/'+CFG.project+'/databases/(default)/documents'}};
 
 /* ----- écran (app.html seulement) ----- */
 let affiche=()=>{},demande=()=>{},notes=()=>{},vue=()=>{};
