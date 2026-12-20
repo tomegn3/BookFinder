@@ -118,3 +118,10 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 - `et` : `neuf`, `bon`, `abime` ou vide. `an` (annoté), `de` (dédicacé), `tr` (trésor), `ra` (à racheter) : 1 ou vide.
 - Les anciennes versions conservent ces champs sans les afficher. Ils ne partent ni chez les amis, ni dans un lien partagé ; ils suivent la synchronisation, la sauvegarde et la corbeille.
 - Recherche par citation : `caCher` (phrase exacte, sinon au moins 3 mots dont 7 sur 10). Écran `car`, « Mon carnet ».
+
+## Envies, livre oublié, défis et bilan (chantier 33)
+- Tout est calculé sur l'appareil, sans réseau. Écrans `def` (défis), `bil` (bilan), `dat` (dates à indiquer) ; le reste est en haut de « Découvrir ».
+- `luD` peut maintenant être saisie par la personne (`fuDate`), jamais dans le futur. Un livre « Lu » sans date n'est compté dans aucune année.
+- `S.defi` : `{an, mo, au, ge, ci}` = but choisi (entier). Propre à l'appareil, non synchronisé ; gardé dans la sauvegarde. Toute autre valeur est ignorée (`deA`).
+- Envies (`HU`) : mots reconnus dans le genre, sinon au moins deux mots différents dans le titre, la collection et le résumé.
+- Livre oublié (`fuOubli`) : rangé, ni lu ni commencé, depuis le plus longtemps sans mouvement ni note ; au moins 5 livres possibles. Le même toute la journée.

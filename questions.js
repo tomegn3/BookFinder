@@ -1,7 +1,7 @@
 /* Questions écrites comme on parle (« Quels policiers n'ai-je pas lus ? »), comprises sur l'appareil, en quatre langues.
    Aucun appel réseau, aucune intelligence artificielle : des mots reconnus, rien d'autre.
    BQ.lis(texte) rend null ou {t, g, r, o, q} :
-   t : idee, tr (trésor), de (dédicacé), an (annoté), abime, ra (à racheter), carnet, retard, pret, non, cours, oui, fav, ou (« où est… ») ou '' ; g : mots du genre ; r : ce qui reste à chercher ; o : après « où est », le titre tel qu'il est écrit ; q : tourné comme une question. */
+   t : idee, oubli, tr (trésor), de (dédicacé), an (annoté), abime, ra (à racheter), carnet, retard, pret, non, cours, oui, fav, ou (« où est… ») ou '' ; g : mots du genre ; r : ce qui reste à chercher ; o : après « où est », le titre tel qu'il est écrit ; q : tourné comme une question. */
 (function(){
 const plat=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const Q=/^(a qui|ou|quels?|quelles?|que|quoi|qu|qui|combien|est ce|montre\w*|trouve\w*|donne\w*|where|which|what|who|whom|show|find|have i|donde|cual\w*|quien\w*|a quien\w*|muestra\w*|wo|welche\w*|was|wem|wer|zeig\w*|hab\w* ich) /;
@@ -9,6 +9,7 @@ const OU=/^(ou|where|donde|wo) (est ce que |j ai |ai je )?(est|sont|se trouvent?
 const DEB=/^(il |elle |ils |elles )?((mon|ma|mes|le|la|les|l|un|une|my|the|mi|mis|el|los|las|mein\w*|der|die|das) )?((livres?|bouquins?|books?|libros?|buch|bucher|roman|romans) )?((de|d|du|des|by|von|del) )?/;
 const T=[
 ['idee',/\b(conseill\w*|recommand\w*|recommend\w*|suggest\w*|recomiend\w*|empfiehl\w*|empfehl\w*|(que|quoi) lire|what (should|can|could) i read( next| now)?|what to read( next| now)?|que (leer|leo)( ahora)?|was (soll|kann|konnte) ich( jetzt| nun)? lesen|was lesen)\b/],
+['oubli',/\b(oubliee?s?|forgotten|olvidad[oa]s?|vergessen\w*)\b/],
 ['tr',/\b(tresors?|treasures?|tesoros?|schatze?)\b/],
 ['de',/\b(dedicacee?s?|signed|dedicad[oa]s?|signiert\w*)\b/],
 ['an',/\b(annotee?s?|annotated|anotad[oa]s?)\b/],

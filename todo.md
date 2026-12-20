@@ -3,6 +3,7 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## ✅ Terminé
+- Chantier 33 : envies de lecture, livre oublié, défis, bilan de l'année, date de fin modifiable
 - Chantier 32 : carnet de lecture (impressions, citations, recherche par citation), état du livre, annoté, dédicacé, trésor, à racheter
 - Chantier 31 : questions toutes prêtes et écrites (« Que n'ai-je pas lu ? »), état de lecture (à lire, commencé, lu), écran « Mes lectures »
 - Chantier 30 : messages entre amis, envoi d'un livre, demande de prêt acceptée ou refusée

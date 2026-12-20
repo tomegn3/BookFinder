@@ -287,7 +287,7 @@ function colRows(){const q=fold(F.q.trim());
  return S.it.filter(i=>(!F.kind||i.kind===F.kind)&&(!F.status||i.status===F.status)&&(!q||fold([i.title,i.author,i.publisher,i.collection,i.isbn].join(' ')).includes(q))).sort((a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:0)}
 function colList(){const r=colRows();$('cn').textContent=r.length+' livre'+(r.length>1?'s':'');
  $('clist').innerHTML=!r.length?'<div class="cd mu">Rien ici pour l\'instant.</div>':F.view==='grid'?'<div class="grid">'+r.map(i=>'<div class="gi" onclick="openItem('+i.id+')">'+b3(i)+'<b>'+esc(i.title)+'</b><div class="mu">'+esc(i.author||'—')+'</div></div>').join('')+'</div>':r.map(card).join('')}
-function exportCsv(){const r=[['Titre','Type','Auteur','Éditeur','Collection','Genre','Référence','Note','Statut','Personne','Emplacement','Lecture','État','Carnet']].concat(colRows().map(i=>[i.title,K[i.kind].l,i.author,i.publisher,i.collection,i.genre,i.isbn,i.rating||'',ST[i.status][0],i.who,i.status==='in'?placeOf(i.shelf,i.slot):'',luDe(i)?LU[luDe(i)]:'',etTx(i).join(', '),caDe(i).map(x=>(x.e.k==='c'?'« '+x.e.x+' »':x.e.x)+(caP(x.e)?' (page '+caP(x.e)+')':'')).join(' | ')]));
+function exportCsv(){const r=[['Titre','Type','Auteur','Éditeur','Collection','Genre','Référence','Note','Statut','Personne','Emplacement','Lecture','État','Carnet','Fini le']].concat(colRows().map(i=>[i.title,K[i.kind].l,i.author,i.publisher,i.collection,i.genre,i.isbn,i.rating||'',ST[i.status][0],i.who,i.status==='in'?placeOf(i.shelf,i.slot):'',luDe(i)?LU[luDe(i)]:'',etTx(i).join(', '),caDe(i).map(x=>(x.e.k==='c'?'« '+x.e.x+' »':x.e.x)+(caP(x.e)?' (page '+caP(x.e)+')':'')).join(' | '),luDe(i)==='oui'&&dayOf(i.luD)?i.luD:'']));
  dl('\ufeff'+r.map(x=>x.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'ma-collection.csv','text/csv')}
 
 /* ---------- Ajouter / modifier ---------- */
@@ -422,7 +422,8 @@ const FAQ=[
 ["J'ai supprimé un livre par erreur, que faire ?","Ouvrez Profil › Corbeille sur l'appareil où vous l'avez supprimé, puis touchez « Récupérer ». Vous avez 30 jours."],
 ['À quoi servent les étiquettes QR ?',"Dans Rangements, imprimez l'étiquette d'un meuble et collez-la dessus. En la visant avec l'appareil photo du téléphone, vous ouvrez directement ses étagères.",'étiquette qr code meuble'],
 ['Quelles questions puis-je poser ?',"Dans la recherche, écrivez par exemple « Où est mon livre de Victor Hugo ? », « Quels policiers n'ai-je pas lus ? » ou « Qu'ai-je prêté ? ». Pour de bonnes réponses, indiquez vos lectures sur la fiche de chaque livre ou dans Collection › Mes lectures.",'question demander lu lire lecture'],
-['Comment retrouver un livre par une citation ?',"Gardez vos passages préférés dans « Mon carnet », sur la fiche du livre. Tapez ensuite quelques mots du passage dans la recherche. Seules les citations que vous avez notées sont cherchées.",'citation passage phrase carnet impression']];
+['Comment retrouver un livre par une citation ?',"Gardez vos passages préférés dans « Mon carnet », sur la fiche du livre. Tapez ensuite quelques mots du passage dans la recherche. Seules les citations que vous avez notées sont cherchées.",'citation passage phrase carnet impression'],
+['Comment sont comptés mes défis et mon année ?',"Un livre compte quand il est marqué « Lu » avec une date de fin. La date se met seule quand vous terminez un livre commencé ; sinon, indiquez-la sur la fiche du livre. Bookfinder ne la devine jamais.",'defi annee bilan date fini objectif']];
 let amode='in',fxT='';
 const paid=()=>!TARIFS||(S.plan||'free')!=='free';
 const quota=()=>BF.quota(S).max;
@@ -2269,7 +2270,7 @@ const luBt=(i,f)=>'<div class="lub" role="group" aria-label="Lecture">'+Object.k
 const luMaj=(b,n)=>b.parentNode.querySelectorAll('.chip').forEach((x,k)=>{const on=Object.keys(LU)[k]===n;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
 /* fiche du livre */
 const luFi=(id,v,b)=>{const n=luMet(id,v);if(n===false)return closeM();luMaj(b,n);luJour(id)};
-const luJour=id=>{const i=S.it.find(x=>x.id===id),e=$('lu_j');if(e)e.textContent=i&&luDe(i)==='oui'&&dayOf(i.luD)?'Terminé le '+frD(dayOf(i.luD)):''};
+const luJour=id=>{const i=S.it.find(x=>x.id===id),e=$('lu_j');if(!e)return;const l=i&&luDe(i)==='oui',d=l&&dayOf(i.luD);e.innerHTML=l?(d?'<span>Terminé le '+frD(d)+'</span>':'')+'<button class="lk" onclick="fuDate('+id+')">'+(d?'Changer la date':'Indiquer la date')+'</button>':''};
 const oiL=openItem;openItem=function(id){oiL(id);const i=S.it.find(x=>x.id===id),e=$('md')&&$('md').querySelector('.mc>.it');if(!i||!e||!luA(i))return;e.insertAdjacentHTML('afterend','<div id="lu_f">'+luBt(i,'luFi')+'<span class="mu sm" id="lu_j"></span></div>');luJour(id)};
 /* sortir un livre pour le lire le marque « Commencé » ; au retour, on propose de le marquer « Lu » */
 const acL=act;act=function(id,k){const i=S.it.find(x=>x.id===id),av=i&&i.status;if(i&&k==='reading'&&luA(i)&&luDe(i)!=='oui')i.lu='cours';acL(id,k);
@@ -2291,11 +2292,12 @@ const QP=['Que lire maintenant ?',"Que n'ai-je pas lu ?","Qu'ai-je commencé ?",
 const quoi=k=>{hq=trS(QP[k]);quG=Math.random();const e=$('hq');e.value=hq;homeRes();const r=$('hres');if(r){r.tabIndex=-1;r.focus({preventScroll:true})}};
 /* un titre ou un auteur écrit tel quel passe toujours avant la question */
 function quLis(){const q=fold(hq.trim()).replace(/\s+/g,' ');if(!q||!S.it.length)return null;const Q=BQ.lis(hq);if(!Q||S.it.some(i=>ixDe(i).f.includes(q)||ixDe(i).f.includes(q.replace(/\s*\?$/,''))))return null;return Q}
-const quTi={pret:['livre prêté','livres prêtés'],retard:['prêt en retard','prêts en retard'],non:['livre pas encore lu','livres pas encore lus'],cours:['livre commencé','livres commencés'],oui:['livre lu','livres lus'],fav:['livre favori','livres favoris'],tr:['trésor','trésors'],de:['livre dédicacé','livres dédicacés'],an:['livre annoté','livres annotés'],abime:['livre abîmé','livres abîmés'],ra:['livre à racheter','livres à racheter'],carnet:['livre avec notes ou citations','livres avec notes ou citations'],'':['livre trouvé','livres trouvés']};
+const quTi={pret:['livre prêté','livres prêtés'],retard:['prêt en retard','prêts en retard'],non:['livre pas encore lu','livres pas encore lus'],cours:['livre commencé','livres commencés'],oui:['livre lu','livres lus'],fav:['livre favori','livres favoris'],tr:['trésor','trésors'],de:['livre dédicacé','livres dédicacés'],an:['livre annoté','livres annotés'],abime:['livre abîmé','livres abîmés'],ra:['livre à racheter','livres à racheter'],oubli:['livre oublié','livres oubliés'],carnet:['livre avec notes ou citations','livres avec notes ou citations'],'':['livre trouvé','livres trouvés']};
 function quRep(Q){let L=S.it.filter(i=>i.kind==='book');const t=Q.t;
  if(t==='pret'||t==='retard')L=lent().filter(i=>t==='pret'||lateOf(i));
  else if(t==='non'||t==='idee'){const o={non:0,cours:1,'':2};L=L.filter(i=>luA(i)&&luDe(i)!=='oui'&&(t==='non'||i.status==='in'&&luDe(i)!=='cours')).sort((a,b)=>o[luDe(a)]-o[luDe(b)]||(ixDe(a).t<ixDe(b).t?-1:1))}
  else if(t==='cours'||t==='oui')L=L.filter(i=>luDe(i)===t||t==='cours'&&i.status==='reading'&&luDe(i)!=='oui').sort((a,b)=>(b.luD||'')>(a.luD||'')?1:(b.luD||'')<(a.luD||'')?-1:ixDe(a).t<ixDe(b).t?-1:1);
+ else if(t==='oubli')L=fuOubli().map(x=>x.i);
  else if(CF[t])L=L.filter(i=>caF(i,t));
  else if(t==='fav')L=S.it.filter(i=>S.favs.includes(i.id));
  if(Q.g)L=L.filter(i=>{const g=fold(i.genre);return Q.g.some(m=>g.includes(m))});
@@ -2308,7 +2310,7 @@ const hrL=homeRes;homeRes=function(){const c=$('qs');if(c)c.hidden=!!hq.trim();c
  if(Q.t==='ou'||ex||(!Q.t&&!Q.g)){const v=hq;hq=ex?Q.o:Q.r||Q.o;try{hrL()}finally{hq=v}return}
  const el=$('hres'),re=$('reco');if(!el)return;if(re)re.style.display='none';let L=quRep(Q),s='';const n=L.length,sa=L.some(i=>!luDe(i));
  if(Q.t==='idee'){const x=quIdee(L);L=x.l;s=!x.n?'Aucun livre à vous proposer.':x.a?'Au hasard parmi vos livres à lire':'Au hasard parmi vos livres sans indication de lecture'}
- else s=n?n+' '+quTi[Q.t][n>1?1:0]:{pret:'Aucun livre prêté.',retard:'Aucun prêt en retard.',cours:'Aucun livre commencé.',oui:'Aucun livre lu.',non:'Aucun livre à lire.',fav:'Aucun favori.',tr:'Aucun trésor.',de:'Aucun livre dédicacé.',an:'Aucun livre annoté.',abime:'Aucun livre abîmé.',ra:'Aucun livre à racheter.',carnet:'Aucune note ni citation.','':'Aucun livre trouvé.'}[Q.t];
+ else s=n?n+' '+quTi[Q.t][n>1?1:0]:{pret:'Aucun livre prêté.',retard:'Aucun prêt en retard.',cours:'Aucun livre commencé.',oui:'Aucun livre lu.',non:'Aucun livre à lire.',fav:'Aucun favori.',tr:'Aucun trésor.',de:'Aucun livre dédicacé.',an:'Aucun livre annoté.',abime:'Aucun livre abîmé.',ra:'Aucun livre à racheter.',carnet:'Aucune note ni citation.',oubli:'Aucun livre oublié.','':'Aucun livre trouvé.'}[Q.t];
  el.innerHTML='<h2 class="qu" role="status">'+s+'</h2>'+(n&&sa&&Q.t==='non'?'<p class="mu">Les livres sans indication de lecture sont à la fin.</p>':'')+'<div id="rs"></div>'+(Q.t==='idee'&&n>3?'<button class="btn g" onclick="quG=Math.random();homeRes()">D\'autres idées</button>':'')+(['non','cours','oui','idee'].includes(Q.t)&&luReste().length?'<button class="btn g" onclick="go(\'lec\')">Indiquer mes lectures</button>':'')+(Q.t==='pret'&&n?'<button class="btn g" onclick="loans()">Voir les dates de retour</button>':'');
  flot($('rs'),L,card)};
 const vhL=vHome;vHome=function(){vhL();const d=$('app').querySelector('.rq');if(!d||!S.it.length)return;d.insertAdjacentHTML('afterend','<div class="chips qs" id="qs" role="group" aria-label="Questions"'+(hq.trim()?' hidden':'')+'>'+QP.map((q,k)=>'<button class="chip" onclick="quoi('+k+')">'+q+'</button>').join('')+'</div>')};
@@ -2440,8 +2442,132 @@ Comment retrouver un livre par une citation ?|How do I find a book by a quote?|�
 Gardez vos passages préférés dans « Mon carnet », sur la fiche du livre. Tapez ensuite quelques mots du passage dans la recherche. Seules les citations que vous avez notées sont cherchées.|Keep your favourite passages in “My notebook”, on the book's page. Then type a few words of the passage in the search box. Only the quotes you have saved are searched.|Guarda tus pasajes favoritos en «Mi cuaderno», en la ficha del libro. Luego escribe algunas palabras del pasaje en la búsqueda. Solo se busca en las citas que has guardado.|Speichern Sie Ihre Lieblingsstellen unter „Mein Notizbuch“ auf der Seite des Buches. Geben Sie dann einige Wörter in die Suche ein. Es werden nur Ihre gespeicherten Zitate durchsucht.`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
 PT.push([/^page (.+)$/,['page $1','página $1','Seite $1']],[/^(\d+) trésors?$/,['$1 treasure(s)','$1 tesoro(s)','$1 Schatz/Schätze']],[/^(\d+) livres? dédicacés?$/,['$1 signed book(s)','$1 libro(s) dedicado(s)','$1 signierte(s) Buch/Bücher']],[/^(\d+) livres? annotés?$/,['$1 annotated book(s)','$1 libro(s) anotado(s)','$1 Buch/Bücher mit Notizen']],[/^(\d+) livres? abîmés?$/,['$1 damaged book(s)','$1 libro(s) dañado(s)','$1 beschädigte(s) Buch/Bücher']],[/^(\d+) livres? à racheter$/,['$1 book(s) to rebuy','$1 libro(s) para recomprar','$1 Buch/Bücher nachzukaufen']],[/^(\d+) livres? avec notes ou citations$/,['$1 book(s) with notes or quotes','$1 libro(s) con notas o citas','$1 Buch/Bücher mit Notizen oder Zitaten']]);
 
+/* ----- Chantier 33 : envies, livre oublié, défis, bilan de l'année -----
+   Tout est calculé sur l'appareil, à partir de ce que la personne a indiqué. Un livre « Lu » sans date (i.luD) n'est jamais compté dans une année : on le dit, on ne devine pas.
+   S.defi = {an:12,…} : défis choisis et leur but, propres à l'appareil. L'avancée vient des livres. */
+const fuLus=()=>S.it.filter(i=>i.kind==='book'&&luDe(i)==='oui'),fuFin=y=>fuLus().filter(i=>dayOf(i.luD)&&i.luD.slice(0,4)===String(y)).sort((a,b)=>a.luD<b.luD?-1:a.luD>b.luD?1:0),fuSans=()=>fuLus().filter(i=>!dayOf(i.luD)),fuY=()=>new Date().getFullYear();
+const fuD=d=>{const x=new Date(d||'');return isNaN(x)?null:x},fuH=(n,g)=>{const x=Math.sin((n%99991+1)*g)*1e4;return x-Math.floor(x)};
+/* date de fin, modifiable */
+function fuDate(id){const i=S.it.find(x=>x.id===id);if(!i)return;askd('Quand avez-vous fini ce livre ?',[{id:'f',l:'Date de fin',t:'date',v:dayOf(i.luD)?i.luD:today()}],v=>{
+ if(v.f&&(!dayOf(v.f)||v.f>today()||v.f<'1900-01-01')){toast('Cette date n\'est pas possible.');return false}
+ BF.sync(S);const j=S.it.find(x=>x.id===id);if(!j||luDe(j)!=='oui'){toast(j?'Ce livre n\'est plus marqué comme lu.':BF.t(20,S));return}const a=fuOk();j.luD=v.f;save();fuBravo(a);setTimeout(()=>{const m=$('md');m&&m.classList.contains('open')?caVue(id):surPlace(()=>go(tab))})},'Enregistrer');const e=$('d_f');if(e)e.max=today()}
+/* envies : mots cherchés dans le genre (g), ou partout dans la fiche (m) */
+const HU=[['Rire',/\b(humou?r|comed|comic)/,/\b(humour|humorist|comedi|comique|drole|hilarant|satir|burlesque|cocasse|funny|hilarious|comedy|comico|divertid|witzig|humorvoll|komisch)/],
+["M'évader",/\b(aventur|voyage|fantas|science fiction|ciencia ficcion|adventure|travel|viaje|abenteuer|reise)/,/\b(aventur|voyage|exploration|expedition|royaume|galaxie|adventure|journey|quest|kingdom|galaxy|viaje|reino|abenteuer|reise|konigreich)/],
+['Frissonner',/\b(polic|thriller|crime|krimi|horr|terror|suspense|myst|detective|misterio)/,/\b(policier|thriller|crime|meurtre|assassin|enquete|suspense|terrifi|horreur|cadavre|murder|detective|horror|asesin|crimen|misterio|mord|morder|kriminal|ermittl)/],
+["M'émouvoir",/\b(romance|love|amour|amor|liebe|drame|drama|poes|poet|lyrik|sentiment)/,/\b(amour|amoureu|emouvant|bouleversant|deuil|tendresse|love|heartbreak|moving|grief|amor|conmovedor|duelo|liebe|beruhrend|trauer)/],
+['Réfléchir',/\b(philosoph|filosof|essai|essay|ensayo|politi|sociol|soziolog|psychol|psicol|social science|spiritual|religi)/,/\b(philosoph|filosof|psycholog|psicolog|sociolog|soziolog)/],
+['Apprendre',/\b(histoire|history|historia|geschichte|biogra|document|science|ciencia|wissenschaft|cuisine|cook|cocina|koch|arts?\b|guide|langue|language|nature|informati|computer|econom|sante|health|education|sachbuch)/,/\b(biograph|biograf|documentaire|documentary)/]];
+let huK=-1,huG=1,huO=0;
+function huCher(k){const[,g,m]=HU[k],R=[];S.it.forEach(i=>{if(!luA(i)||i.status!=='in')return;let a=BQ.plat(i.genre);if(k===5)a=a.replace(/science fiction|ciencia ficcion|social science/g,' ');const t=BQ.plat([i.title,i.collection,i.summary].join(' ')),n=new Set([...t.matchAll(new RegExp(m.source,'g'))].map(x=>x[0])).size;if(g.test(a))R.push({i,p:1});else if(n>1)R.push({i,p:0})});
+ const N=R.filter(x=>luDe(x.i)!=='oui'),B=N.length?N:R;return{relire:!N.length&&R.length>0,n:B.length,l:B.sort((a,b)=>fuH(a.i.id,huG)-fuH(b.i.id,huG)).slice(0,3)}}
+function huVa(k){huK=huK===k?-1:k;huG=Math.random();huMontre();const b=$('hu_c').querySelectorAll('.chip');b.forEach((x,n)=>{x.classList.toggle('on',n===huK);x.setAttribute('aria-pressed',n===huK)})}
+function huMontre(){const z=$('hu_r');if(!z)return;if(huK<0){z.innerHTML='';return}const R=huCher(huK);
+ z.innerHTML=R.n?'<p class="mu">'+(R.relire?'Déjà lus, à redécouvrir':'Dans votre bibliothèque, d\'après le genre ou le résumé')+'</p>'+R.l.map(x=>card(x.i)).join('')+(R.n>3?'<button class="btn g" onclick="huG=Math.random();huMontre()">D\'autres idées</button>':''):'<div class="cd mu">Aucun de vos livres ne correspond, d\'après leurs genres et leurs résumés.</div>'}
+/* livre oublié : rangé, pas lu, et laissé tranquille depuis le plus longtemps */
+function fuTemps(){const m=new Map();S.ev.forEach(e=>{if(e&&e.k!=='edit'){const d=fuD(e.d);if(d&&(!m.has(e.item)||m.get(e.item)<d))m.set(e.item,d)}});return i=>{const c=fuD(i.id/1000),n=c&&c.getFullYear()>2019&&c<=new Date()?c:null,e=m.get(i.id)||n;return e}}
+function fuOubli(){const T=fuTemps(),L=S.it.filter(i=>luA(i)&&i.status==='in'&&luDe(i)!=='oui'&&luDe(i)!=='cours').map(i=>{const p=T(i),c=caDe(i).map(x=>fuD(x.e.d)).filter(Boolean);return{i,p,t:Math.max(p?+p:0,...c.map(Number))}}).sort((a,b)=>a.t-b.t||a.i.id-b.i.id);return L.length<5?[]:L.slice(0,Math.max(5,Math.ceil(L.length/5)))}
+function ouMontre(){const z=$('ou_r');if(!z)return;const L=fuOubli();if(!L.length){z.innerHTML='';return}const j=+today().replace(/-/g,''),x=L.slice().sort((a,b)=>fuH(a.i.id,j)-fuH(b.i.id,j))[huO%L.length];
+ z.innerHTML='<h2>Le livre oublié</h2>'+card(x.i)+'<div class="row w fur">'+(x.p?'<span class="mu">À sa place depuis le '+frD(x.p)+'</span>':'')+'<button class="lk" onclick="huO++;ouMontre()">Un autre livre oublié</button></div>'}
+const fuBts='<div class="row w"><button class="btn g" onclick="go(\'def\')">Mes défis</button><button class="btn g" onclick="biY=0;go(\'bil\')">Mon année</button></div>';
+const vwF=vWi;vWi=function(){vwF();if(!S.it.some(luA))return;const h=$('app').querySelector('h1'),a=$('amd');(a||h).insertAdjacentHTML('afterend','<section id="fun"><h2>De quoi avez-vous envie ?</h2><div class="chips lub" id="hu_c" role="group" aria-label="Envie">'+HU.map((x,k)=>'<button class="chip'+(huK===k?' on':'')+'" aria-pressed="'+(huK===k)+'" onclick="huVa('+k+')">'+x[0]+'</button>').join('')+'</div><div id="hu_r" aria-live="polite"></div><div id="ou_r"></div>'+fuBts+'</section>');huMontre();ouMontre()};
+const vlF=vLec;vLec=function(){vlF();$('lu_n').insertAdjacentHTML('afterend',fuBts)};
+/* défis : [nom, but de départ, maximum, avancée] */
+const fuNb=(L,f)=>new Set(L.map(f).filter(Boolean)).size,DF={
+ an:[n=>'Lire '+n+(n>1?' livres':' livre')+' cette année',12,365,()=>fuFin(fuY()).length],
+ mo:[n=>'Lire '+n+(n>1?' livres':' livre')+' ce mois-ci',2,60,()=>fuFin(fuY()).filter(i=>i.luD.slice(0,7)===today().slice(0,7)).length],
+ au:[n=>'Lire '+n+(n>1?' auteurs différents':' auteur')+' cette année',5,200,()=>fuNb(fuFin(fuY()),i=>BQ.plat(i.author))],
+ ge:[n=>'Lire '+n+(n>1?' genres différents':' genre')+' cette année',3,50,()=>fuNb(fuFin(fuY()),i=>BQ.plat(i.genre))],
+ ci:[n=>'Garder '+n+(n>1?' citations':' citation')+' cette année',5,200,()=>fuCar(fuY()).filter(x=>x.e.k==='c').length]};
+const fuCar=y=>S.it.filter(i=>i.kind==='book').flatMap(caDe).filter(x=>{const d=fuD(x.e.d);return d&&d.getFullYear()===+y});
+const deA=()=>{const o=S.defi&&typeof S.defi==='object'&&!Array.isArray(S.defi)?S.defi:{},r={};Object.keys(DF).forEach(k=>{const n=o[k];if(Number.isInteger(n)&&n>0&&n<=DF[k][2])r[k]=n});return r},fuOk=()=>{const a=deA();return Object.keys(a).filter(k=>DF[k][3]()>=a[k])};
+const fuBravo=av=>{const a=deA(),k=fuOk().find(x=>!av.includes(x));if(k)setTimeout(()=>toast(trS('Défi réussi !')+' '+trS(DF[k][0](a[k]))),300)};
+const luMetF=luMet;luMet=function(id,v){const a=fuOk(),n=luMetF(id,v);if(n!==false)fuBravo(a);return n};
+function deMet(k,n){BF.sync(S);const a=deA();if(n)a[k]=Math.min(DF[k][2],Math.max(1,n));else delete a[k];S.defi=a;save();deVue(k)}
+function deVue(k){const z=$('de_l');if(!z)return;const a=deA();z.innerHTML=Object.keys(DF).sort((x,y)=>(y in a)-(x in a)).map(x=>{const d=DF[x],n=a[x];if(!n)return'<div class="cd def" data-k="'+x+'"><b>'+d[0](d[1])+'</b><button class="btn g" onclick="deMet(\''+x+'\','+d[1]+')">Relever ce défi</button></div>';const f=d[3](),p=Math.min(100,Math.round(f/n*100));
+  return'<div class="cd def" data-k="'+x+'"><b>'+d[0](n)+'</b><div class="deb" role="progressbar" aria-label="Avancée" aria-valuemin="0" aria-valuemax="'+n+'" aria-valuenow="'+Math.min(f,n)+'"><i style="width:'+p+'%"></i></div><p class="mu"><span>'+f+' sur '+n+'</span>'+(f>=n?' · <b>Réussi</b>':'')+'</p><div class="row w"><button class="btn g" aria-label="Moins" onclick="deMet(\''+x+'\','+Math.max(1,n-1)+')"'+(n<2?' disabled':'')+'>−</button><button class="btn g" aria-label="Plus" onclick="deMet(\''+x+'\','+(n+1)+')"'+(n>=d[2]?' disabled':'')+'>+</button><button class="btn g" onclick="deMet(\''+x+'\',0)">Arrêter</button></div></div>'}).join('');
+ if(k){const b=z.querySelector('[data-k="'+k+'"] button:not(:disabled)');if(b)b.focus({preventScroll:true})}}
+const fuSD=()=>{const n=fuSans().length;return n?'<div class="cd"><p><span>'+(n>1?n+' livres lus sans date de fin':'1 livre lu sans date de fin')+'</span></p><p class="mu">Ils ne sont pas comptés, car Bookfinder ne devine pas la date.</p><button class="btn g" onclick="go(\'dat\')">Indiquer les dates</button></div>':''};
+function vDef(){BF.sync(S);M('<button class="lk" onclick="go(\'wi\')">‹ Retour</button><h1>Mes défis</h1><p>Juste pour le plaisir : choisissez, changez ou arrêtez quand vous voulez.</p><div id="de_l"></div>'+fuSD()+'<p class="mu">Les défis choisis restent sur cet appareil.</p>');deVue()}
+function vDat(){BF.sync(S);const L=fuSans();M('<button class="lk" onclick="go(\'bil\')">‹ Retour</button><h1>Dates de lecture</h1><p>Une date approximative suffit. Vous pouvez aussi laisser sans date.</p><div id="da_l"></div>');if(!L.length){$('da_l').innerHTML='<div class="cd mu">Tous vos livres lus ont une date.</div>';return}
+ flot($('da_l'),L,i=>'<div class="cd it lul">'+cov(i)+'<div class="ib"><span data-nt><b>'+esc(i.title)+'</b><span class="mu">'+esc(i.author||'')+'</span></span><button class="btn g" onclick="fuDate('+i.id+')">Indiquer la date</button></div></div>')}
+/* bilan d'une année */
+let biY=0;
+const biTop=(L,f)=>{const m=new Map();L.forEach(i=>{const t=String(f(i)||'').trim(),k=BQ.plat(t);if(k){const x=m.get(k)||{t,n:0};x.n++;m.set(k,x)}});return[...m.values()].sort((a,b)=>b.n-a.n)},biAns=()=>{const s=new Set([fuY()]);fuLus().forEach(i=>{if(dayOf(i.luD))s.add(+i.luD.slice(0,4))});S.ev.forEach(e=>{const d=e&&fuD(e.d);if(d)s.add(d.getFullYear())});return[...s].filter(y=>y<=fuY()).sort((a,b)=>b-a)};
+const biCo=L=>L.filter(i=>i.rating>=4).sort((a,b)=>b.rating-a.rating).slice(0,3);
+function vBil(){BF.sync(S);const A=biAns();if(!A.includes(biY))biY=A[0];const y=biY,L=fuFin(y),E=k=>new Set(S.ev.filter(e=>{const d=e&&e.k===k&&fuD(e.d);return d&&d.getFullYear()===y}).map(e=>k==='add'?e.item:e.id)).size,C=fuCar(y),au=biTop(L,i=>i.author).filter(x=>x.n>1).slice(0,3),ge=biTop(L,i=>i.genre).slice(0,3),co=biCo(L),ci=C.filter(x=>x.e.k==='c').pop(),mo=Array(12).fill(0);L.forEach(i=>mo[+i.luD.slice(5,7)-1]++);const mx=Math.max(1,...mo),nm=(k,f)=>new Date(y,k,1).toLocaleDateString(diLoc(),{month:f}),st=(n,t)=>'<div class="cd"><b>'+n+'</b>'+t+'</div>',tp=(t,X)=>X.length?'<h2>'+t+'</h2><div class="cd">'+X.map(x=>'<p class="bit"><span data-nt>'+esc(x.t)+'</span><b>'+x.n+'</b></p>').join('')+'</div>':'';
+ M('<button class="lk" onclick="go(\'wi\')">‹ Retour</button><h1>Mon année</h1>'+(A.length>1?'<select id="bi_y" aria-label="Année" onchange="biY=+this.value;vBil()" data-nt>'+A.map(a=>'<option'+(a===y?' selected':'')+'>'+a+'</option>').join('')+'</select>':'<p class="mu" data-nt>'+y+'</p>')+
+ '<div class="stats bis">'+st(L.length,'Livres finis')+st(C.length,'Textes au carnet')+st(E('add'),'Livres ajoutés')+st(E('lent'),'Prêts')+'</div>'+
+ (L.length?'<h2>Mois par mois</h2><div class="cd bim" data-nt>'+mo.map((n,k)=>'<div role="img" aria-label="'+esc(nm(k,'long'))+' : '+n+'"><span>'+(n||'')+'</span><i style="height:'+Math.round(n/mx*90)+'px"></i><small>'+esc(nm(k,'narrow'))+'</small></div>').join('')+'</div>':'<div class="cd mu">Aucun livre fini avec une date cette année-là.</div>')+
+ tp('Auteurs les plus lus',au)+tp('Genres les plus lus',ge)+(co.length?'<h2>Coups de cœur</h2>'+co.map(card).join(''):'')+(ci?'<h2>Une phrase gardée</h2>'+caCd(ci):'')+fuSD()+(L.length?'<button class="btn" onclick="biPart()">Partager mon année</button><h2>Tous les livres finis</h2><div id="bi_l"></div>':''));
+ if(L.length)flot($('bi_l'),L.slice().reverse(),card)}
+/* texte partagé : seulement des nombres, l'auteur le plus lu et les coups de cœur ; montré avant l'envoi */
+const biTxt=()=>{const L=fuFin(biY),a=biTop(L,i=>i.author).filter(x=>x.n>1)[0],c=biCo(L),n=L.length,W={fr:['Mon année de lecture',n>1?'livres lus':'livre lu','Auteur le plus lu','Coups de cœur'],en:['My reading year',n>1?'books read':'book read','Most read author','Favourites'],es:['Mi año de lectura',n>1?'libros leídos':'libro leído','Autor más leído','Favoritos'],de:['Mein Lesejahr',n>1?'gelesene Bücher':'gelesenes Buch','Meistgelesen','Lieblingsbücher']}[S.lang]||['Mon année de lecture','livres lus','Auteur le plus lu','Coups de cœur'];return[W[0]+' '+biY+' : '+n+' '+W[1],a?W[2]+' : '+a.t:'',c.length?W[3]+' : '+c.map(i=>i.title).join(', '):''].filter(Boolean).join('\n')};
+function biPart(){dg('<h3>Partager mon année</h3><p class="mu">Voici exactement ce qui sera envoyé. Vos notes et vos rangements n\'y sont pas.</p><textarea id="bi_t" rows="5" aria-label="Texte à partager"></textarea><div class="row w">'+(navigator.share?'<button class="btn" id="bi_e">Envoyer</button>':'')+'<button class="btn'+(navigator.share?' g':'')+'" id="bi_c">Copier le texte</button><button class="btn g" onclick="dgx()">Retour</button></div>');const t=$('bi_t');t.value=biTxt();
+ if($('bi_e'))$('bi_e').onclick=()=>navigator.share({text:t.value}).catch(()=>{});$('bi_c').onclick=async()=>{try{await navigator.clipboard.writeText(t.value);toast('Texte copié.')}catch(e){t.focus();t.select();toast('Copie impossible ici : le texte est sélectionné.')}}}
+const rnF=renderNav;renderNav=t=>rnF(['def','bil','dat'].includes(t)?'wi':t);
+document.head.insertAdjacentHTML('beforeend','<style>#fun h2{margin:16px 0 8px}#fun .lub{margin:0 0 10px}#fun .row .btn,.def .btn{margin:0}#fun>.row{margin:14px 0 20px}.fur{align-items:center;justify-content:space-between}.def>b{display:block;margin-bottom:10px}.def .btn{min-width:48px;min-height:44px}.def .btn:disabled{opacity:.4}.deb{height:10px;border-radius:5px;background:var(--bd);overflow:hidden}.deb i{display:block;height:100%;background:var(--pr);border-radius:5px}.bis{grid-template-columns:repeat(2,1fr)}.bim{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;text-align:center}.bim>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}.bim i{width:70%;max-width:22px;background:var(--pr);border-radius:4px 4px 0 0}.bim span{font-size:12px;font-weight:700}.bim small{color:var(--mu);margin-top:4px}.bit{display:flex;justify-content:space-between;gap:12px;margin:6px 0}.bit span{overflow-wrap:anywhere;min-width:0}#lu_f .lk{margin-left:8px}</style>');
+`Quand avez-vous fini ce livre ?|When did you finish this book?|¿Cuándo terminaste este libro?|Wann haben Sie dieses Buch beendet?
+Date de fin|Finish date|Fecha de fin|Enddatum
+Cette date n'est pas possible.|This date is not possible.|Esta fecha no es posible.|Dieses Datum ist nicht möglich.
+Ce livre n'est plus marqué comme lu.|This book is no longer marked as read.|Este libro ya no está marcado como leído.|Dieses Buch ist nicht mehr als gelesen markiert.
+De quoi avez-vous envie ?|What are you in the mood for?|¿Qué te apetece?|Wonach ist Ihnen?
+Envie|Mood|Ganas|Stimmung
+Rire|Laugh|Reír|Lachen
+M'évader|Escape|Evadirme|Abschalten
+Frissonner|Thrills|Estremecerme|Gänsehaut
+M'émouvoir|Be moved|Emocionarme|Gefühle
+Réfléchir|Think|Reflexionar|Nachdenken
+Apprendre|Learn|Aprender|Lernen
+Déjà lus, à redécouvrir|Already read, worth revisiting|Ya leídos, para redescubrir|Schon gelesen, neu zu entdecken
+Dans votre bibliothèque, d'après le genre ou le résumé|In your library, based on genre or summary|En tu biblioteca, según el género o el resumen|In Ihrer Bibliothek, nach Genre oder Zusammenfassung
+Aucun de vos livres ne correspond, d'après leurs genres et leurs résumés.|None of your books match, based on their genres and summaries.|Ninguno de tus libros coincide, según sus géneros y resúmenes.|Keines Ihrer Bücher passt, nach Genre und Zusammenfassung.
+Le livre oublié|The forgotten book|El libro olvidado|Das vergessene Buch
+Un autre livre oublié|Another forgotten book|Otro libro olvidado|Ein anderes vergessenes Buch
+Mes défis|My challenges|Mis retos|Meine Ziele
+Mon année|My year|Mi año|Mein Jahr
+Défi réussi !|Challenge completed!|¡Reto conseguido!|Ziel erreicht!
+Relever ce défi|Take this challenge|Aceptar este reto|Ziel annehmen
+Avancée|Progress|Progreso|Fortschritt
+Réussi|Done|Conseguido|Geschafft
+Moins|Less|Menos|Weniger
+Plus|More|Más|Mehr
+Arrêter|Stop|Parar|Beenden
+Ils ne sont pas comptés, car Bookfinder ne devine pas la date.|They are not counted, because Bookfinder does not guess dates.|No se cuentan, porque Bookfinder no adivina la fecha.|Sie zählen nicht mit, denn Bookfinder rät kein Datum.
+Indiquer les dates|Set the dates|Indicar las fechas|Daten angeben
+Indiquer la date|Set the date|Indicar la fecha|Datum angeben
+Changer la date|Change the date|Cambiar la fecha|Datum ändern
+Juste pour le plaisir : choisissez, changez ou arrêtez quand vous voulez.|Just for fun: choose, change or stop whenever you like.|Solo por gusto: elige, cambia o para cuando quieras.|Nur zum Spaß: wählen, ändern oder beenden Sie jederzeit.
+Les défis choisis restent sur cet appareil.|The challenges you choose stay on this device.|Los retos elegidos se quedan en este dispositivo.|Die gewählten Ziele bleiben auf diesem Gerät.
+Dates de lecture|Reading dates|Fechas de lectura|Lesedaten
+Une date approximative suffit. Vous pouvez aussi laisser sans date.|An approximate date is enough. You can also leave it blank.|Basta una fecha aproximada. También puedes dejarlo sin fecha.|Ein ungefähres Datum genügt. Sie können es auch offen lassen.
+Tous vos livres lus ont une date.|All your read books have a date.|Todos tus libros leídos tienen fecha.|Alle gelesenen Bücher haben ein Datum.
+Année|Year|Año|Jahr
+Livres finis|Books finished|Libros terminados|Beendete Bücher
+Textes au carnet|Notebook entries|Textos del cuaderno|Notizbuch-Einträge
+Livres ajoutés|Books added|Libros añadidos|Neue Bücher
+Prêts|Loans|Préstamos|Ausleihen
+Mois par mois|Month by month|Mes a mes|Monat für Monat
+Aucun livre fini avec une date cette année-là.|No book with a finish date that year.|Ningún libro con fecha de fin ese año.|Kein Buch mit Enddatum in diesem Jahr.
+Auteurs les plus lus|Most read authors|Autores más leídos|Meistgelesene Autoren
+Genres les plus lus|Most read genres|Géneros más leídos|Meistgelesene Genres
+Coups de cœur|Favourites|Favoritos|Lieblingsbücher
+Une phrase gardée|A quote you kept|Una frase guardada|Ein gemerktes Zitat
+Partager mon année|Share my year|Compartir mi año|Mein Jahr teilen
+Tous les livres finis|All finished books|Todos los libros terminados|Alle beendeten Bücher
+Voici exactement ce qui sera envoyé. Vos notes et vos rangements n'y sont pas.|This is exactly what will be sent. Your notes and shelves are not in it.|Esto es exactamente lo que se enviará. No incluye tus notas ni tus estantes.|Genau das wird gesendet. Ihre Notizen und Regale sind nicht dabei.
+Texte à partager|Text to share|Texto para compartir|Text zum Teilen
+Envoyer|Send|Enviar|Senden
+Copier le texte|Copy the text|Copiar el texto|Text kopieren
+Texte copié.|Text copied.|Texto copiado.|Text kopiert.
+Copie impossible ici : le texte est sélectionné.|Cannot copy here: the text is selected.|No se puede copiar aquí: el texto está seleccionado.|Kopieren hier nicht möglich: Der Text ist markiert.
+Aucun livre oublié.|No forgotten books.|Ningún libro olvidado.|Keine vergessenen Bücher.
+Comment sont comptés mes défis et mon année ?|How are my challenges and my year counted?|¿Cómo se cuentan mis retos y mi año?|Wie werden meine Ziele und mein Jahr gezählt?
+Un livre compte quand il est marqué « Lu » avec une date de fin. La date se met seule quand vous terminez un livre commencé ; sinon, indiquez-la sur la fiche du livre. Bookfinder ne la devine jamais.|A book counts when it is marked “Read” with a finish date. The date is set automatically when you finish a book you had started; otherwise, set it on the book's page. Bookfinder never guesses it.|Un libro cuenta cuando está marcado como «Leído» con una fecha de fin. La fecha se pone sola al terminar un libro empezado; si no, indícala en la ficha del libro. Bookfinder nunca la adivina.|Ein Buch zählt, wenn es als „Gelesen“ mit Enddatum markiert ist. Das Datum wird automatisch gesetzt, wenn Sie ein angefangenes Buch beenden; sonst geben Sie es auf der Seite des Buches an. Bookfinder rät es nie.`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
+PT.push([/^À sa place depuis le (.+)$/,['In its place since $1','En su sitio desde el $1','An seinem Platz seit $1']],[/^(\d+) sur (\d+)$/,['$1 of $2','$1 de $2','$1 von $2']],[/^Lire (\d+) livres? cette année$/,['Read $1 book(s) this year','Leer $1 libro(s) este año','$1 Buch/Bücher in diesem Jahr lesen']],[/^Lire (\d+) livres? ce mois-ci$/,['Read $1 book(s) this month','Leer $1 libro(s) este mes','$1 Buch/Bücher in diesem Monat lesen']],[/^Lire (\d+) auteurs?(?: différents)? cette année$/,['Read $1 different author(s) this year','Leer $1 autor(es) diferente(s) este año','$1 verschiedene Autoren in diesem Jahr lesen']],[/^Lire (\d+) genres?(?: différents)? cette année$/,['Read $1 different genre(s) this year','Leer $1 género(s) diferente(s) este año','$1 verschiedene Genres in diesem Jahr lesen']],[/^Garder (\d+) citations? cette année$/,['Keep $1 quote(s) this year','Guardar $1 cita(s) este año','$1 Zitat(e) in diesem Jahr festhalten']],[/^(\d+) livres? lus? sans date de fin$/,['$1 read book(s) without a finish date','$1 libro(s) leído(s) sin fecha de fin','$1 gelesene(s) Buch/Bücher ohne Enddatum']],[/^(\d+) livres? oubliés?$/,['$1 forgotten book(s)','$1 libro(s) olvidado(s)','$1 vergessene(s) Buch/Bücher']]);
+
 /* ----- Routage et démarrage ----- */
-const EX={au:vAu,pr:vPr,inf:vInf,ser:vSer,cor:vCor,ami:vAmi,lec:vLec,car:vCar};
+const EX={au:vAu,pr:vPr,inf:vInf,ser:vSer,cor:vCor,ami:vAmi,lec:vLec,car:vCar,def:vDef,bil:vBil,dat:vDat};
 const g0=go;
 /* données illisibles : pas de bibliothèque vide trompeuse, seul Profil (import) reste ouvert */
 const vBad=()=>M('<h1>'+esc(BF.t(24,S))+'</h1><div class="cd"><p>'+esc(BF.t(25,S))+'</p><button class="btn" onclick="go(\'pf\')">'+esc(BF.t(23,S))+'</button></div>');
