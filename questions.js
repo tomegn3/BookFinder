@@ -1,7 +1,7 @@
 /* Questions écrites comme on parle (« Quels policiers n'ai-je pas lus ? »), comprises sur l'appareil, en quatre langues.
    Aucun appel réseau, aucune intelligence artificielle : des mots reconnus, rien d'autre.
    BQ.lis(texte) rend null ou {t, g, r, o, q} :
-   t : idee, retard, pret, non, cours, oui, fav, ou (« où est… ») ou '' ; g : mots du genre ; r : ce qui reste à chercher ; o : après « où est », le titre tel qu'il est écrit ; q : tourné comme une question. */
+   t : idee, tr (trésor), de (dédicacé), an (annoté), abime, ra (à racheter), carnet, retard, pret, non, cours, oui, fav, ou (« où est… ») ou '' ; g : mots du genre ; r : ce qui reste à chercher ; o : après « où est », le titre tel qu'il est écrit ; q : tourné comme une question. */
 (function(){
 const plat=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const Q=/^(a qui|ou|quels?|quelles?|que|quoi|qu|qui|combien|est ce|montre\w*|trouve\w*|donne\w*|where|which|what|who|whom|show|find|have i|donde|cual\w*|quien\w*|a quien\w*|muestra\w*|wo|welche\w*|was|wem|wer|zeig\w*|hab\w* ich) /;
@@ -9,6 +9,12 @@ const OU=/^(ou|where|donde|wo) (est ce que |j ai |ai je )?(est|sont|se trouvent?
 const DEB=/^(il |elle |ils |elles )?((mon|ma|mes|le|la|les|l|un|une|my|the|mi|mis|el|los|las|mein\w*|der|die|das) )?((livres?|bouquins?|books?|libros?|buch|bucher|roman|romans) )?((de|d|du|des|by|von|del) )?/;
 const T=[
 ['idee',/\b(conseill\w*|recommand\w*|recommend\w*|suggest\w*|recomiend\w*|empfiehl\w*|empfehl\w*|(que|quoi) lire|what (should|can|could) i read( next| now)?|what to read( next| now)?|que (leer|leo)( ahora)?|was (soll|kann|konnte) ich( jetzt| nun)? lesen|was lesen)\b/],
+['tr',/\b(tresors?|treasures?|tesoros?|schatze?)\b/],
+['de',/\b(dedicacee?s?|signed|dedicad[oa]s?|signiert\w*)\b/],
+['an',/\b(annotee?s?|annotated|anotad[oa]s?)\b/],
+['abime',/\b(abimee?s?|damaged|danad[oa]s?|beschadigt\w*)\b/],
+['ra',/\b((a )?racheter|to (rebuy|buy again|replace)|rebuy|(para |volver a )?(recomprar)|volver a comprar|nach(zu)?kaufen)\b/],
+['carnet',/\b(mes (notes|impressions|citations)|(notes?|citations?) notees?|my (notes|thoughts|quotes)|mis (notas|impresiones|citas)|meine (notizen|eindrucke|zitate))\b/],
 ['retard',/\b(en retard|overdue|con retraso|atrasad\w*|uberfallig\w*)\b/],
 ['pret',/\b(pretee?s?|prets|lent( out)?|loaned|prestad\w*|verliehen\w*|ausgeliehen\w*)\b/],
 ['non',/\b((pas|non|jamais|not|never|no|sin|nicht|nie)( \w+){0,2} (lue?s?|read|leido\w*|leer|gelesen\w*)|unread|ungelesen\w*|a lire|to read|por leer|zu lesen)\b/],
@@ -31,7 +37,7 @@ const G=[
 const VIDE=new Set(('le la les l un une des du de d mon ma mes ton ta tes nos vos son sa ses ce cet cette ces c je j tu t me m moi ai as a au aux en et ou est sont n ne pas plus encore jamais deja qu que quoi qui quel quels quelle quelles combien dans chez par pour avec il elle ils elles on y '+
 'livre livres bouquin bouquins ami amis bibliotheque possede chose montre trouve donne week end weekend soir ce maintenant aujourd hui demain vacances s il te plait stp est-ce actuellement '+
 'my the a an i ve have has haven t not never yet already did do of by in at to which what who whom where show find me book books friend friends library are is that for next now tonight this weekend any should '+
-'mi mis el los las un una unos unas he ha tengo tiene pret prets prestamos prestamo de del que cual cuales quien a al en por para no aun todavia ya libro libros amigo amigos biblioteca esta este fin semana hoy ahora noche me '+
+'mi mis el los las un una unos unas he ha tengo tiene esta estan pret prets prestamos prestamo de del que cual cuales quien a al en por para no aun todavia ya libro libros amigo amigos biblioteca esta este fin semana hoy ahora noche me '+
 'mein meine meinen meinem meiner der die das den dem ein eine einen ich habe hab noch nicht nie schon was wem wer welche welches welchen wo von an in zu mir buch bucher bucher freund freunde freunden bibliothek sind ist dieses wochenende heute jetzt abend soll').split(' '));
 function lis(s){const p=plat(s);if(!p)return null;let x=' '+p+' ',t='',g=null;const q=Q.test(p+' ')||/\?\s*$/.test(String(s)),ote=re=>{x=x.replace(new RegExp(re.source,'g'),' ')};
  for(const[k,re]of T)if(re.test(x)){t=k;ote(re);break}

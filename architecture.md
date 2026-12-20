@@ -112,3 +112,9 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 - Les anciennes versions gardent ces champs sans les afficher, y compris par la synchronisation. Ils ne partent ni chez les amis ni dans un lien partagé.
 - `questions.js` (`BQ.lis`) reconnaît des mots en quatre langues, sur l'appareil, sans réseau. Un titre ou un auteur écrit tel quel passe toujours avant une question.
 - Une question nouvelle : l'ajouter dans `T` (ordre important) et dans `quRep` (`app.html`).
+
+## Carnet et état du livre (chantier 32)
+- `n_<numéro>` sur un livre : `{k:'n' impression | 'c' citation, x: texte (2 000 caractères au plus), p: page, d: date}`. Un champ par texte, 200 au plus par livre : deux appareils qui écrivent en même temps gardent les deux. Supprimer = retirer le champ. Une valeur mal formée est ignorée, jamais effacée.
+- `et` : `neuf`, `bon`, `abime` ou vide. `an` (annoté), `de` (dédicacé), `tr` (trésor), `ra` (à racheter) : 1 ou vide.
+- Les anciennes versions conservent ces champs sans les afficher. Ils ne partent ni chez les amis, ni dans un lien partagé ; ils suivent la synchronisation, la sauvegarde et la corbeille.
+- Recherche par citation : `caCher` (phrase exacte, sinon au moins 3 mots dont 7 sur 10). Écran `car`, « Mon carnet ».
