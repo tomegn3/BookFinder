@@ -26,7 +26,8 @@ function retenus(a,L){const C=[];L.filter(b=>candidat(a,b)).sort((x,y)=>x.year-y
 const titres=B=>'('+[...new Set(B.map(b=>FI.mots(b.title).slice(0,6).join(' ')).filter(Boolean))].map(t=>'bib.title all "'+t+'"').join(' or ')+')';
 /* « La tour » quand « La tour sombre » existait : réédition au titre abrégé */
 const deja=(a,b,V)=>V.some(v=>sien(a,v)&&(memeL(b,v)||n(complet(v)).startsWith(n(complet(b))+' ')));
-const fiche=(a,N)=>N.slice(0,PAR).map(b=>({title:b.title.replace(/([’'])\s+/g,'$1')+(b.tome?', tome '+(String(b.tome).replace(/^\s*t(?:ome)?\b\.?\s*0*(?=\d)/i,'')||b.tome):'')+(b.part?' : '+b.part:''),serie:b.serie,author:a,publisher:b.publisher,year:b.year,isbn:b.isbn,ark:b.ark,couv:b.couv,vt:b.title}));
+const tomeT=t=>{t=String(t).replace(/^\s*t(?:ome)?\b\.?\s*0*(?=\d)/i,'');return(/^\d/.test(t)?', tome ':', ')+t};
+const fiche=(a,N)=>N.slice(0,PAR).map(b=>({title:b.title.replace(/([’'])\s+/g,'$1')+(b.tome?tomeT(b.tome):'')+(b.part?' : '+b.part:''),serie:b.serie,author:a,publisher:b.publisher,year:b.year,isbn:b.isbn,ark:b.ark,couv:b.couv,vt:b.title}));
 /* un seul auteur, quand la réponse groupée est tronquée (auteur très réédité). null : pas de réponse */
 async function unAuteur(a,vif){const an=depuis(),L=await FI.bnfL(quiA(a)+' and '+DOC+'>= "'+an+'"',30,vif);if(!L)return null;if(mort(a,L))return'mort';
  const T=retenus(a,L);if(!T.length)return[];const avant=B=>FI.bnfL(quiA(a)+' and '+DOC+'< "'+an+'" and '+titres(B),50,vif);
@@ -45,17 +46,35 @@ async function groupe(X,vif,rend){const an=depuis(),seuls=async Y=>{for(const x 
 /* Vérifie au plus LOT auteurs, par groupes. etape() est appelée après chaque auteur. Rend 'ok', 'panne' ou 'arret'. Une seule recherche à la fois. */
 function cherche(it,vif,etape){if(cours)return cours.then(()=>vif()?cherche(it,vif,etape):'arret');
  cours=(async()=>{let c=lit();const A=auteurs(it),K=new Set(A.map(x=>x.k));Object.keys(c.a).forEach(k=>{if(!K.has(k))delete c.a[k]});
-  const F=A.filter(x=>perime(c.a[x.k])).slice(0,LOT),rend=(x,L)=>{c.a[x.k]=L==='mort'?{t:Date.now(),l:[],m:1}:{t:Date.now(),l:L.map(b=>{const o=((c.a[x.k]||{}).l||[]).find(o=>o.isbn===b.isbn);return o&&o.cover!=null?{...b,cover:o.cover}:b})};ecrit(c);etape()};
+  const F=A.filter(x=>perime(c.a[x.k])).slice(0,LOT),rend=(x,L)=>{c.a[x.k]=L==='mort'?{t:Date.now(),l:[],m:1}:{t:Date.now(),l:L.map(b=>{const o=((c.a[x.k]||{}).l||[]).find(o=>o.isbn===b.isbn);return o?{...b,cover:o.cover||'',cd:o.cd,iv:o.iv,id:o.id}:b})};ecrit(c);etape()};
   for(let i=0;i<F.length;i+=GR){if(!vif())return'arret';if(!await groupe(F.slice(i,i+GR),vif,rend))return vif()?'panne':'arret'}return'ok'})().catch(()=>'panne').finally(()=>{cours=null});return cours}
 const perime=e=>!e||!Array.isArray(e.l)||!(Date.now()-e.t<(e.m?13:1)*DUREE)||e.t>Date.now()+JOUR;
 /* à montrer : les plus récents d'abord, un livre par auteur avant le deuxième du même ; jamais un livre déjà possédé */
 function liste(it){const c=lit(),A=auteurs(it),R=[],own=(it||[]).filter(i=>i.kind==='book');let fait=0;A.forEach((x,r)=>{const e=c.a[x.k];if(!e||!Array.isArray(e.l))return;if(!perime(e))fait++;
   e.l.filter(b=>b&&b.title&&+b.year>=depuis()&&!own.some(i=>(i.isbn&&FI.isbn(i.isbn).v===b.isbn)||FI.title(i.title,b.title)>=2)).forEach((b,j)=>R.push({b,r,j}))});
- return{L:R.sort((x,y)=>x.j-y.j||y.b.year-x.b.year||x.r-y.r).map(x=>x.b),fait,total:A.length}}
-/* image réduite de la BnF (environ 20 Ko au lieu de 300), affichée sans vérification préalable ; '' si la BnF n'en a pas */
-const image=b=>b.couv&&b.ark?'https://catalogue.bnf.fr/couverture?appName=NE&idArk='+b.ark+'&couverture=1&largeur=300&hauteur=450':b.cover||'';
-/* autres sources, quand la BnF n'a pas d'image : une adresse, ou '' si aucune ; retenue avec le livre */
-async function couv(b){if(b.cover!=null)return b.cover;const u=await FI.couv({title:b.vt||b.title,isbn:b.isbn,ark:b.ark,couv:false,src:'b'}).catch(()=>'');if(!u&&FI.enPause())return'';
- const c=lit();Object.values(c.a).forEach(e=>(e.l||[]).forEach(x=>{if(x.isbn===b.isbn)x.cover=u||''}));ecrit(c);b.cover=u||'';return b.cover}
-window.NV={auteurs,cherche,liste,image,couv,depuis,nom,enCours:()=>!!cours};
+ const vus=new Set();/* écrit par deux auteurs suivis : une seule fois */
+ return{L:R.sort((x,y)=>x.j-y.j||y.b.year-x.b.year||x.r-y.r).map(x=>x.b).filter(b=>!vus.has(b.isbn)&&vus.add(b.isbn)),fait,total:A.length}}
+/* image réduite de la BnF (environ 20 Ko au lieu de 300), affichée sans vérification préalable ; '' si elle n'en annonce pas */
+const bnfI=b=>b.ark?'https://catalogue.bnf.fr/couverture?appName=NE&idArk='+b.ark+'&couverture=1&largeur=300&hauteur=450':'';
+/* Inventaire : une seule demande pour toutes les couvertures à montrer, avant de solliciter la BnF. Retenu avec le livre ; une absence est revérifiée après 2 jours. */
+const memV=new Map(),ivDe=b=>b.iv||memV.get(b.isbn)||'',ivSu=b=>memV.has(b.isbn)||b.id&&(b.iv||Date.now()-b.id<2*JOUR);let ivF=null;const ivA=new Set();
+async function ivLot(N){const a=new AbortController(),t=setTimeout(()=>a.abort(),5000);
+ try{const r=await fetch('https://inventaire.io/api/entities?action=by-uris&uris='+encodeURIComponent(N.map(v=>'isbn:'+v).join('|')),{signal:a.signal});if(!r.ok)throw 0;const d=await r.json(),E=d.entities||{},R=d.redirects||{};
+  N.forEach(v=>{const e=E[R['isbn:'+v]||'isbn:'+v],m=/^\/img\/entities\/(\w+)$/.exec(((e||{}).image||{}).url||'');memV.set(v,m?'https://inventaire.io/img/entities/300x450/'+m[1]:'')});
+  const c=lit(),i=Date.now();Object.values(c.a).forEach(e=>(e.l||[]).forEach(b=>{if(N.includes(b.isbn)){b.iv=memV.get(b.isbn);b.id=i}}));ecrit(c)
+ }catch(e){N.forEach(v=>memV.set(v,''))}clearTimeout(t)}
+/* les auteurs d'un même groupe arrivent ensemble : 60 ms d'attente pour ne faire qu'une demande */
+function inventaire(L){L.forEach(b=>{if(b.isbn&&!b.cover&&!ivSu(b))ivA.add(b.isbn)});if(ivF||!ivA.size)return ivF||Promise.resolve();
+ ivF=(async()=>{await new Promise(r=>setTimeout(r,60));while(ivA.size){const N=[...ivA].slice(0,40);await ivLot(N);N.forEach(v=>ivA.delete(v))}})().finally(()=>{ivF=null});return ivF}
+const image=b=>b.cover||ivDe(b)||(b.couv?bnfI(b):'');
+/* quand ni Inventaire ni la BnF n'annoncent d'image : Google Books, puis la BnF (elle en a parfois une sans le dire), puis Open Library.
+   voir(u) rend l'image chargée ou null. L'adresse trouvée est retenue avec le livre ; un échec est retenté après 2 jours.
+   Google répond toujours : « image not available » fait 128 x 170, la couverture grise 128 x 184. */
+const faux=im=>im.naturalWidth===128&&(im.naturalHeight===170||im.naturalHeight===184);
+async function couv(b,voir){if(!b.cover&&b.cd&&Date.now()-b.cd<2*JOUR)return null;let im=null,u='';const essai=async(x,g)=>{if(im||!x)return;const i=await voir(x);if(i&&!(g&&faux(i))){im=i;u=x}};
+ await essai('https://books.google.com/books/content?vid=ISBN'+b.isbn+'&printsec=frontcover&img=1&zoom=1',1);
+ if(!b.couv&&!FI.enPause())await essai(bnfI(b));
+ await essai('https://covers.openlibrary.org/b/isbn/'+b.isbn+'-L.jpg?default=false');
+ const c=lit(),d=Date.now();[b,...Object.values(c.a).flatMap(e=>(e.l||[]).filter(x=>x.isbn===b.isbn))].forEach(x=>{x.cover=u||null;x.cd=d});ecrit(c);return im}
+window.NV={auteurs,cherche,liste,image,inventaire,bnfI,couv,depuis,nom,enCours:()=>!!cours};
 })();

@@ -94,3 +94,4 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 - `bkV(b)` (app.html) : fenêtre ouverte depuis les nouveautés, les suggestions et la wishlist. Résumé cherché à l'ouverture, rien n'est enregistré dans `bf3`.
 - `carte.js` (`CT.pose`) : carte sans bibliothèque, dans la fenêtre des librairies ; la position de la personne est dessinée sur l'appareil, jamais envoyée.
 - `bf3nouv` passe en `v:2` : l'ancienne mémoire des nouveautés est recalculée.
+- Chantier 28 : chaque livre de `bf3nouv` peut porter `iv` (image Inventaire, vide si absente), `id` (date), `cover` et `cd` (autre source, date). Champs facultatifs : `v` ne change pas.

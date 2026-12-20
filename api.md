@@ -43,6 +43,8 @@ Simples liens, ouverts au toucher : Les Libraires (ISBN exact), Leboncoin, Vinte
 ## Nouveautés (`nouveautes.js`, `NV`)
 - **BnF**, API SRU, sans clé. Deux demandes pour 8 auteurs : livres parus depuis le 1er janvier de l'an dernier, puis existence du même titre avant cette date (réédition : écartée). Auteur très réédité (plus de 50 réponses) : titres vérifiés un par un.
 - Appel à l'ouverture de « Découvrir », 24 auteurs au plus par visite, 8 par demande (chantier 27 : deux demandes groupées au lieu de seize) ; résultats gardés 14 jours. Passe par la file d'attente de la BnF (`FI.bnfL`), sans la retenir plus de 3 s.
+- Couvertures (chantier 28), dans l'ordre : **Inventaire**, une seule demande pour tous les livres montrés (`NV.inventaire`, image `/img/entities/300x450/…`) ; **BnF** si elle annonce une image, une à la fois et 1 s entre deux ; **Google Books** par numéro, sans clé (`books/content?vid=ISBN…&zoom=1`, image « absente » reconnue à sa taille 128 × 170 ou 128 × 184) ; BnF sans annonce ; Open Library.
+- La BnF coupe l'accès pendant plusieurs minutes après une trentaine de demandes rapprochées (constaté le 20/12/2026). Après 3 images refusées de suite, on s'en passe 5 minutes.
 - Écartés : déjà possédés, gros caractères, clubs, coffrets, autres langues, sans ISBN, auteur seulement préfacier ou traducteur.
 - Essayés et non retenus : Open Library (sorties rares et autoédition), recherche par genre à la BnF (revues et rééditions), Google Books (limite quotidienne sans clé).
 
