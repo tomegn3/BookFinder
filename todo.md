@@ -3,9 +3,10 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## 🚩 Prêt (pas publié)
-- Chantier 38 : page tarifs corrigée — amis, messages et nouveautés de vos auteurs dans l'offre gratuite, synchronisation sans limite de livres, « meilleures ventes » précisé
+- Chantier 39 : demander au navigateur de protéger les données, et afficher dans Profil si la protection est active
 
 ## ✅ Terminé
+- Chantier 38 : page tarifs corrigée — amis, messages et nouveautés de vos auteurs dans l'offre gratuite, synchronisation sans limite de livres, « meilleures ventes » précisé
 - Chantier 37 : page de pilotage retirée du site public (copie privée gardée hors du site)
 - Chantier 36 : icônes de la barre du bas — livre (Bibliothèque), carton (Rangements), silhouette simple (Profil)
 - Chantier 34 : outils pratiques — bibliothèque en PDF (liste ou document à transmettre), inventaire d'une étagère, déménagement en cartons, import depuis Goodreads, Babelio, StoryGraph, Libib ou un CSV

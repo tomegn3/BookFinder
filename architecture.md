@@ -141,3 +141,6 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 
 ## Page tarifs (chantier 38)
 - Textes des offres dans `offres.json` seulement. L'offre gratuite liste ce qui existe déjà : nouveautés de vos auteurs, amis et messages (avec la synchronisation), et l'absence de limite de livres avec la synchronisation (`BF.quota` : compte relié = `MAX.prem`). « Amis, messages » n'est plus annoncé comme « bientôt » dans Premium.
+
+## Protection des données (chantier 39)
+- `storage.js` : `BF.protege(S)` appelle `navigator.storage.persisted()`, puis `persist()` seulement s'il y a au moins un livre. Lancé par `BF.remind(S)` à l'ouverture. `BF.status(S)` ajoute la ligne `#bfProt` dans la carte Sauvegarde du Profil (active / non accordée / indisponible), en 4 langues. Ne lit ni n'écrit aucune donnée.

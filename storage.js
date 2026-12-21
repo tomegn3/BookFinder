@@ -99,5 +99,22 @@ const relie=()=>{try{return!!JSON.parse(get('bf3_synchro')).rt}catch(e){return f
 /* forfait : seuls les livres possédés occupent un emplacement (ni donnés, ni vendus) */
 const MAX={free:30,dec:250,conf:500,prem:9999},gone=i=>i.status==='given'||i.status==='sold';
 function quota(S){const n=(S.it||[]).filter(i=>!gone(i)).length,max=Math.max(relie()?MAX.prem:0,(MAX[S.plan]||MAX.free)+(+S.bonus||0));return{n,max,full:n>=max}}
-window.BF={court,grand,GROS,quota,gone,unreadable:()=>blocked&&base===null,stored:()=>get(K)!==null,load,save,sync,exportNow,status,remind,check,replace,undo,t:(i,S)=>{if(S)cur=S;return t(i)},go:S=>{cur=S;return t(13)}};
+/* Chantier 39 : demander au navigateur de protéger les données (navigator.storage.persist), et l'afficher dans Profil.
+   La demande n'est faite que s'il y a au moins un livre. Rien n'est écrit ni effacé. */
+const PT={fr:['Protection des données','active','non accordée par ce navigateur : exportez régulièrement','indisponible sur ce navigateur : exportez régulièrement'],
+en:['Data protection','on','not granted by this browser: export regularly','not available in this browser: export regularly'],
+es:['Protección de datos','activa','no concedida por este navegador: exporta con regularidad','no disponible en este navegador: exporta con regularidad'],
+de:['Datenschutz im Browser','aktiv','von diesem Browser nicht gewährt: exportieren Sie regelmäßig','in diesem Browser nicht verfügbar: exportieren Sie regelmäßig']};
+let prot=null;
+const pt=i=>(PT[cur&&cur.lang]||PT.fr)[i];
+const protIn=()=>prot==='on'||prot==='off'||prot==='na'?pt(0)+' : '+pt(prot==='on'?1:prot==='off'?2:3):'';
+function protMaj(){const e=document.getElementById('bfProt');if(e)e.textContent=protIn()}
+function protege(S){if(S)cur=S;const s=navigator.storage;
+ if(!s||typeof s.persisted!=='function'||typeof s.persist!=='function'){prot='na';protMaj();return Promise.resolve(prot)}
+ return s.persisted().then(p=>p?true:((cur&&cur.it)||[]).length?s.persist():null)
+  .then(p=>{prot=p===true?'on':p===false?'off':null;protMaj();return prot})
+  .catch(()=>{prot='na';protMaj();return prot})}
+const st0=status;status=S=>st0(S)+'<p class="mu" id="bfProt">'+protIn()+'</p>';
+const rm0=remind;remind=S=>{rm0(S);protege(S)};
+window.BF={protege,prot:()=>prot,court,grand,GROS,quota,gone,unreadable:()=>blocked&&base===null,stored:()=>get(K)!==null,load,save,sync,exportNow,status,remind,check,replace,undo,t:(i,S)=>{if(S)cur=S;return t(i)},go:S=>{cur=S;return t(13)}};
 })();
