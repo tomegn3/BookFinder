@@ -3,9 +3,10 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## 🚩 Prêt (pas publié)
-- Chantier 36 : icônes de la barre du bas — livre (Bibliothèque), carton (Rangements), silhouette simple (Profil)
+- Chantier 37 : page de pilotage retirée du site public (copie privée gardée hors du site)
 
 ## ✅ Terminé
+- Chantier 36 : icônes de la barre du bas — livre (Bibliothèque), carton (Rangements), silhouette simple (Profil)
 - Chantier 34 : outils pratiques — bibliothèque en PDF (liste ou document à transmettre), inventaire d'une étagère, déménagement en cartons, import depuis Goodreads, Babelio, StoryGraph, Libib ou un CSV
 - Chantier 33 : envies de lecture, livre oublié, défis, bilan de l'année, date de fin modifiable
 - Chantier 32 : carnet de lecture (impressions, citations, recherche par citation), état du livre, annoté, dédicacé, trésor, à racheter
@@ -34,7 +35,7 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 - Traduction FR / EN / ES / DE des écrans principaux, dialogues uniformes
 - Fiche complétée automatiquement (auteur, éditeur, genre, couverture, **résumé court**) avec Google Books + Open Library, diagnostic dans le profil
 - `recherche.html` : suggestions en direct et fiche prête à ranger
-- Espace de pilotage : coûts, rentabilité, roadmap
+- Espace de pilotage : coûts, rentabilité, roadmap (retiré du site public au chantier 37, gardé en privé)
 - Couvertures gardées sur l'appareil, accueil centré sur la recherche, listes par lots
 - Scan du code-barres, scan en série sur une même étagère
 - Déplacement de plusieurs objets à la fois
@@ -63,7 +64,7 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 6. Notes et avis publics
 7. Nouveautés et meilleures ventes, suivi des commandes
 8. Vidéo de démonstration et vraies captures d'écran
-9. Choisir le logo et le nom (voir pilotage › Identité) et vérifier leur disponibilité
+9. Choisir le logo et le nom (voir l'espace de pilotage privé › Identité) et vérifier leur disponibilité
 10. Faire relire les textes légaux ; vérifier les droits des couvertures
 11. 5 interviews de lecteurs ; tester trois applis proches avec 100 à 200 livres
 12. Connexion Apple (compte développeur payant)

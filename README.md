@@ -9,7 +9,6 @@ Retrouvez chaque livre chez vous en un clic : pièce, meuble, étagère, place.
 - **`scan.js`** : lecture du code-barres d'un livre (caméra ou photo), sur l'appareil, sans bibliothèque extérieure.
 - **`qr.js`** : dessine les étiquettes QR des meubles (lien `app.html#meuble-…`), sans bibliothèque extérieure.
 - **`sw.js`**, `manifest.webmanifest`, `icone-*.png` : appli installable et consultable hors connexion (Internet d'abord, copie locale seulement sans réseau).
-- **`pilotage.html`** : espace de pilotage du projet (à ne pas y mettre d'informations confidentielles : le dépôt est public).
 
 ## Comment ça marche
 Le site est statique : pas de serveur, pas de compilation. Les données restent **dans le navigateur** (clé `bf3`), donc propres à chaque appareil. La synchronisation (Profil, facultative, `synchro.js`) les copie aussi dans Firebase (Firestore) pour les comptes créés par le propriétaire ; la clé `apiKey` qui s'y trouve est publique, l'accès est protégé par les règles Firestore et le mot de passe. Le menu Profil permet d'exporter et d'importer une sauvegarde.

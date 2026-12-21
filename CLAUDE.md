@@ -10,7 +10,6 @@ Le site est **statique** (HTML + JavaScript, aucune étape de compilation) et pu
 | `index.html` | Page d'accueil : démonstration, tarifs, connexion, 4 langues |
 | `app.html` | L'appli : collection, ajout, meubles, wishlist, profil |
 | `recherche.html` | Barre de recherche de livres + fiche à ranger (écrit dans les mêmes données que l'appli) |
-| `pilotage.html` | Espace de pilotage : roadmap, problème, marché, coûts et rentabilité |
 | `auto-refresh.js` + `version.json` | Recharge la page quand une nouvelle version est publiée |
 | `docs/` | Documentation (API, architecture) |
 | `data/` | Données d'exemple pour tester l'import |

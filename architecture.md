@@ -135,3 +135,6 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 
 ## Icônes de la barre du bas (chantier 36)
 - `IC.home` (livre), `IC.rg` (carton) et `IC.pf` (silhouette) sont redéfinis juste avant la couche du chantier 16 (`renT`). Dessins Tabler Icons (licence MIT, (c) Paweł Kuna), trait de l'appli (`.ic`, 1,8). `IC.pf` sert aussi dans Profil (`icS('pf')`). Découvrir, Ajouter et les autres icônes ne changent pas.
+
+## Page de pilotage (chantier 37)
+- `pilotage.html` est retirée du site public : stratégie, prix envisagés et décisions ne sont plus en ligne. Une copie privée est gardée hors du dépôt. Aucune page ni aucun script du site n'y renvoyait ; ses réglages étaient seulement dans le navigateur (`bfroad`, `bfcost`, etc.).
