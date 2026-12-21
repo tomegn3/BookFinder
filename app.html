@@ -1607,6 +1607,11 @@ PT.push([/^Tout voir \((\d+)\)$/,['See all ($1)','Ver todo ($1)','Alle ansehen (
 TABS.splice(0,TABS.length,['home','',''],['wi','',''],['add','',''],['rg','',''],['pf','','']);
 Object.assign(L.fr,{home:'Bibliothèque',dec:'Découvrir'});Object.assign(L.en,{home:'Library',dec:'Discover'});Object.assign(L.es,{home:'Biblioteca',dec:'Descubrir'});Object.assign(L.de,{home:'Bibliothek',dec:'Entdecken'});
 IC.home=IC.col;IC.dec='<path d="m12 3 2.6 5.8 6.400.7-4.800 4.200 1.400 6.300L12 16.800 6.400 20l1.400-6.300L3 9.500l6.400-.7z"/>';IC.photo='<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/>';
+/* ----- Chantier 36 : icônes de la barre du bas ----- */
+/* livre (Bibliothèque), carton (Rangements), silhouette simple (Profil). Dessins Tabler Icons, licence MIT, (c) Paweł Kuna */
+IC.home='<path d="M19 4v16H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12z"/><path d="M19 16H7a2 2 0 0 0-2 2"/><path d="M9 8h6"/>';
+IC.rg='<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3"/><path d="m12 12 8-4.5M12 12v9M12 12 4 7.5"/>';
+IC.pf='<path d="M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>';
 const renT=renderNav;renderNav=t=>{renT({col:'home',cor:'pf',inf:'pf',ser:'add',ami:'pf'}[t]||t);$('nav').querySelectorAll('button').forEach(b=>{if(b.classList.contains('on'))b.setAttribute('aria-current','page')})};
 const vwD=vWi;vWi=function(){vwD();const h=$('app').querySelector('h1');h.textContent=tr('dec');const w=$('wl'),t=w&&w.previousElementSibling;if(t)t.insertAdjacentHTML('beforebegin','<div id="reco"></div>');recoInto()};
 const vhR=vHome;vHome=function(){vhR();const r=$('reco');if(r)r.remove()};

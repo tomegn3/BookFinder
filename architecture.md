@@ -132,3 +132,6 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 - Inventaire : propre à l'appareil, clé `localStorage` `bf3_inv` (`{<id étagère>:{d,ok,ko}, cur:{s,m}}`), hors `bf3`. Il ne change aucun livre, sauf « À racheter » (`ra`).
 - Déménagement : un carton est un meuble `ct:1` (pièce « Cartons », une étagère). Les anciennes versions le voient comme un meuble ordinaire ; le champ est gardé par la synchronisation. Déplacements notés dans l'historique (`move`).
 - Import d'une autre appli : CSV (virgule, point-virgule ou tabulation, 5 Mo et 20 000 lignes au plus), colonnes reconnues par leurs titres et modifiables. Doublons ignorés (ISBN, sinon titre + auteur). Les livres vont dans un nouveau meuble « Livres importés » ; l'import passe par `BF.replace`, donc « Annuler le dernier import » fonctionne. Limite du forfait respectée.
+
+## Icônes de la barre du bas (chantier 36)
+- `IC.home` (livre), `IC.rg` (carton) et `IC.pf` (silhouette) sont redéfinis juste avant la couche du chantier 16 (`renT`). Dessins Tabler Icons (licence MIT, (c) Paweł Kuna), trait de l'appli (`.ic`, 1,8). `IC.pf` sert aussi dans Profil (`icS('pf')`). Découvrir, Ajouter et les autres icônes ne changent pas.

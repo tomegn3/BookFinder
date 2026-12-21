@@ -2,6 +2,9 @@
 
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
+## 🚩 Prêt (pas publié)
+- Chantier 36 : icônes de la barre du bas — livre (Bibliothèque), carton (Rangements), silhouette simple (Profil)
+
 ## ✅ Terminé
 - Chantier 34 : outils pratiques — bibliothèque en PDF (liste ou document à transmettre), inventaire d'une étagère, déménagement en cartons, import depuis Goodreads, Babelio, StoryGraph, Libib ou un CSV
 - Chantier 33 : envies de lecture, livre oublié, défis, bilan de l'année, date de fin modifiable
