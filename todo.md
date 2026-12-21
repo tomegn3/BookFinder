@@ -3,9 +3,10 @@
 Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 ## 🚩 Prêt (pas publié)
-- Chantier 37 : page de pilotage retirée du site public (copie privée gardée hors du site)
+- Chantier 38 : page tarifs corrigée — amis, messages et nouveautés de vos auteurs dans l'offre gratuite, synchronisation sans limite de livres, « meilleures ventes » précisé
 
 ## ✅ Terminé
+- Chantier 37 : page de pilotage retirée du site public (copie privée gardée hors du site)
 - Chantier 36 : icônes de la barre du bas — livre (Bibliothèque), carton (Rangements), silhouette simple (Profil)
 - Chantier 34 : outils pratiques — bibliothèque en PDF (liste ou document à transmettre), inventaire d'une étagère, déménagement en cartons, import depuis Goodreads, Babelio, StoryGraph, Libib ou un CSV
 - Chantier 33 : envies de lecture, livre oublié, défis, bilan de l'année, date de fin modifiable

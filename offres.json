@@ -12,7 +12,10 @@
         {"fr": "Meuble, étagère et place de chaque livre", "en": "Furniture, shelf and position of every book", "es": "Mueble, estante y lugar de cada libro", "de": "Möbel, Regal und Platz für jedes Buch"},
         {"fr": "Scan des codes-barres", "en": "Barcode scanning", "es": "Escaneo de códigos de barras", "de": "Barcode-Scan"},
         {"fr": "Prêts, historique et liste d'envies", "en": "Loans, history and wishlist", "es": "Préstamos, historial y lista de deseos", "de": "Verleih, Verlauf und Wunschliste"},
-        {"fr": "Les quatre styles", "en": "All four styles", "es": "Los cuatro estilos", "de": "Alle vier Stile"}
+        {"fr": "Les quatre styles", "en": "All four styles", "es": "Los cuatro estilos", "de": "Alle vier Stile"},
+        {"fr": "Nouveautés de vos auteurs", "en": "New books by your authors", "es": "Novedades de tus autores", "de": "Neuerscheinungen Ihrer Autoren"},
+        {"fr": "Amis, messages et prêts entre amis, avec la synchronisation", "en": "Friends, messages and loans between friends, with sync", "es": "Amigos, mensajes y préstamos entre amigos, con la sincronización", "de": "Freunde, Nachrichten und Verleih unter Freunden, mit Synchronisierung"},
+        {"fr": "Sans limite de livres avec la synchronisation (sur invitation pour l'instant)", "en": "No book limit with sync (by invitation for now)", "es": "Sin límite de libros con la sincronización (por invitación por ahora)", "de": "Ohne Bücherlimit mit Synchronisierung (vorerst nur auf Einladung)"}
       ],
       "bientot": []
     },
@@ -36,7 +39,7 @@
       ],
       "bientot": [
         {"fr": "Synchronisation ouverte à tous", "en": "Sync open to everyone", "es": "Sincronización abierta a todos", "de": "Synchronisierung für alle"},
-        {"fr": "Nouveautés en librairie", "en": "New releases", "es": "Novedades", "de": "Neuerscheinungen"}
+        {"fr": "Nouveautés et meilleures ventes en librairie", "en": "New releases and bestsellers in bookshops", "es": "Novedades y más vendidos en librerías", "de": "Neuerscheinungen und Bestseller im Buchhandel"}
       ]
     },
     {
@@ -48,7 +51,6 @@
         {"fr": "Tout Confort", "en": "Everything in Comfort", "es": "Todo Confort", "de": "Alles aus Komfort"}
       ],
       "bientot": [
-        {"fr": "Amis, messages et partage choisi", "en": "Friends, messages and sharing you control", "es": "Amigos, mensajes y uso compartido a elección", "de": "Freunde, Nachrichten und Teilen nach Wahl"},
         {"fr": "Bibliothèque 3D depuis une photo", "en": "3D library from a photo", "es": "Biblioteca 3D desde una foto", "de": "3D-Bibliothek aus einem Foto"},
         {"fr": "Réponse prioritaire", "en": "Priority support", "es": "Respuesta prioritaria", "de": "Bevorzugter Support"}
       ]

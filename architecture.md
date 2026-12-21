@@ -138,3 +138,6 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 
 ## Page de pilotage (chantier 37)
 - `pilotage.html` est retirée du site public : stratégie, prix envisagés et décisions ne sont plus en ligne. Une copie privée est gardée hors du dépôt. Aucune page ni aucun script du site n'y renvoyait ; ses réglages étaient seulement dans le navigateur (`bfroad`, `bfcost`, etc.).
+
+## Page tarifs (chantier 38)
+- Textes des offres dans `offres.json` seulement. L'offre gratuite liste ce qui existe déjà : nouveautés de vos auteurs, amis et messages (avec la synchronisation), et l'absence de limite de livres avec la synchronisation (`BF.quota` : compte relié = `MAX.prem`). « Amis, messages » n'est plus annoncé comme « bientôt » dans Premium.
