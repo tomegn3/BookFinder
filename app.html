@@ -2904,5 +2904,96 @@ S.bonus=S.bonus||0;
 {const m=/[?&]ref=(\w+)/.exec(location.search);if(m&&!S.refBy){S.refBy=m[1]}}
 /* corbeille : les entrées de plus de 30 jours s'effacent à l'ouverture */
 if(corT().some(x=>!x||corJ(x)<1))S.cor=corT().filter(x=>x&&corJ(x)>0);
+/* ===== Chantier 44 : sauvegardes automatiques, doublons possibles, taille du texte, lecture à voix haute ===== */
+/* Sauvegardes automatiques : une copie par jour dans la grande mémoire de l'appareil (IndexedDB), 7 gardées.
+   La plus ancienne n'est effacée qu'après avoir relu la nouvelle. Rien n'est envoyé ailleurs. */
+const AUTO_N=7,autoJ=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+async function autoListe(){try{const k=(await BF.grand.cles())||[];return k.filter(x=>/^auto-\d{4}-\d\d-\d\d$/.test(x)).sort().reverse()}catch(e){return null}}
+let autoEnCours=0;
+async function autoSauve(force){if(autoEnCours||BF.unreadable()||!S.it.length)return false;autoEnCours=1;
+ try{const j='auto-'+autoJ(),l=await autoListe();if(!l||(l.includes(j)&&!force))return false;
+  const raw=JSON.stringify(S);await BF.grand.met(j,{d:new Date().toISOString(),n:S.it.length,raw});
+  const v=await BF.grand.lit(j);if(!v||v.raw!==raw)return false;
+  const toutes=[...new Set(l.concat(j))].sort().reverse();for(const k of toutes.slice(AUTO_N))await BF.grand.ote(k);return true}
+ catch(e){return false}finally{autoEnCours=0}}
+const autoRelie=()=>{try{return!!JSON.parse(localStorage.getItem('bf3_synchro')).rt}catch(e){return false}};
+const autoDate=iso=>new Date(iso).toLocaleDateString(S.lang||'fr',{weekday:'long',day:'numeric',month:'long'});
+async function autoAffiche(){const e=$('autol');if(!e)return;const l=await autoListe();if(!$('autol'))return;
+ if(l===null){e.innerHTML='<p class="mu">Indisponible sur ce navigateur : exportez régulièrement.</p>';return}
+ if(!l.length){e.innerHTML='<p class="mu">Aucune sauvegarde pour l\'instant. La première est faite à l\'ouverture de l\'appli.</p>';return}
+ const vs=[];for(const k of l){try{const v=await BF.grand.lit(k);if(v&&v.d)vs.push([k,v])}catch(x){}}
+ if(!$('autol'))return;
+ e.innerHTML=vs.map(([k,v])=>'<div class="aul"><div><b>'+esc(autoDate(v.d))+'</b><div class="mu">'+v.n+' livre'+(v.n>1?'s':'')+'</div></div><button class="btn g" onclick="autoRetour(\''+k+'\')">Revenir</button></div>').join('')}
+async function autoRetour(k){let v=null;try{v=await BF.grand.lit(k)}catch(e){}
+ if(!v||typeof v.raw!=='string'||!BF.check(v.raw))return toast('Cette sauvegarde est illisible. Rien n\'a été changé.');
+ sured('Revenir à cette sauvegarde ?','<b>'+esc(autoDate(v.d))+'</b> · '+v.n+' livre'+(v.n>1?'s':'')+'</p><p class="mu">Votre bibliothèque actuelle est gardée de côté : vous pourrez annuler dans Profil › Sauvegarde.'+(autoRelie()?'</p><p class="mu">Votre compte synchronisé prendra aussi cette version.':''),
+  async()=>{if(await BF.replace(v.raw)){try{sessionStorage.setItem('bf_auto','1')}catch(e){}location.reload()}else toast('Retour impossible : rien n\'a été changé.')},'Revenir')}
+setTimeout(()=>{let r=0;try{r=sessionStorage.getItem('bf_auto');sessionStorage.removeItem('bf_auto')}catch(e){}if(r)toastA(trS('Bibliothèque revenue à la sauvegarde choisie.'),trS('Annuler'),askUndo)},700);
+setTimeout(()=>autoSauve(),1500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>autoSauve(),1500)});
+
+/* Doublons possibles : même ISBN, ou même titre et même auteur. Rien n'est fusionné ni supprimé tout seul. */
+const dbNum=x=>String(x||'').replace(/[^0-9Xx]/g,'').toUpperCase();
+const dbMot=x=>fold(x).replace(/[^a-z0-9]+/g,' ').trim();
+function dblGroupes(){const L=S.it.filter(i=>!BF.gone(i)),par=new Map(),R=id=>{while(par.get(id)!==id)id=par.get(id);return id},U=(a,b)=>{a=R(a);b=R(b);if(a!==b)par.set(b,a)};
+ L.forEach(i=>par.set(i.id,i.id));const vu=new Map(),lie=(k,i)=>{if(vu.has(k))U(vu.get(k),i.id);else vu.set(k,i.id)};
+ L.forEach(i=>{const n=dbNum(i.isbn),k=i.kind||'book';if(n.length>=10)lie(k+'#'+n,i);const t=dbMot(i.title);if(t)lie(k+'|'+t+'|'+dbMot(i.author),i)});
+ const G=new Map();L.forEach(i=>{const r=R(i.id);if(!G.has(r))G.set(r,[]);G.get(r).push(i)});const nd=new Set(S.nd||[]);
+ return[...G.values()].filter(g=>g.length>1).map(g=>({k:g.map(i=>i.id).sort((a,b)=>a-b).join('-'),g})).filter(x=>!nd.has(x.k))}
+function vDbl(){const G=dblGroupes();
+ dg('<h3>Doublons possibles</h3>'+(G.length?'<p class="mu">Ces livres ont le même ISBN, ou le même titre et le même auteur. Ouvrez une fiche pour la modifier ou la supprimer (elle ira dans la corbeille).</p><div class="dbll">'+
+  G.map(x=>'<div class="dblg">'+x.g.map(i=>'<button class="dbli" onclick="dgx();openItem('+i.id+')"><b>'+esc(i.title)+'</b><span class="mu">'+esc(i.author||'—')+'</span><span class="mu">'+esc(i.shelf?placeOf(i.shelf,i.slot):'Emplacement à définir')+'</span></button>').join('')+
+  '<button class="btn g" onclick="dblPas(\''+x.k+'\')">Ce ne sont pas des doublons</button></div>').join('')+'</div>':'<p class="mu">Aucun doublon possible dans votre bibliothèque.</p>')+
+  '<button class="btn" style="width:100%;margin-top:12px" onclick="dgx()">Fermer</button>')}
+function dblPas(k){S.nd=(S.nd||[]).concat(k);save();vDbl();const n=$('dbln');if(n)n.textContent=dblTxt()}
+const dblTxt=()=>{const n=dblGroupes().length;return n?(n>1?n+' groupes à vérifier':'1 groupe à vérifier'):'Aucun doublon possible.'};
+
+/* Taille du texte : normale, grande ou très grande, mémorisée avec la bibliothèque */
+const TS={n:1,g:1.15,tg:1.3},tsSet=()=>{const z=TS[S.ts]||1;document.body.style.zoom=z===1?'':String(z)};
+function setTs(v){S.ts=v==='n'?undefined:v;if(!S.ts)delete S.ts;save();tsSet();document.querySelectorAll('#lisi .chip').forEach(b=>{const on=b.dataset.v===(S.ts||'n');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+tsSet();
+
+/* Profil : trois cartes après la sauvegarde et la corbeille */
+const vp44=vPf;vPf=function(){vp44();if(BF.unreadable())return;
+ const c=$('corb')||[...$('app').querySelectorAll('.cd')].find(e=>{const h=e.querySelector('h3');return h&&h.textContent==='Sauvegarde'});if(!c)return;
+ c.insertAdjacentHTML('afterend','<div class="cd" id="autos"><h3>Sauvegardes automatiques</h3><p class="mu">Chaque jour, une copie de votre bibliothèque est gardée sur cet appareil. Les 7 dernières restent disponibles.</p><div id="autol"><p class="mu">Chargement…</p></div></div>'+
+  '<div class="cd" id="dbl"><h3>Doublons possibles</h3><p class="mu" id="dbln">'+dblTxt()+'</p><button class="btn g" onclick="vDbl()">Vérifier</button></div>'+
+  '<div class="cd" id="lisi"><h3>Taille du texte</h3><div class="row" style="flex-wrap:wrap;gap:8px">'+[['n','Normale'],['g','Grande'],['tg','Très grande']].map(([v,l])=>'<button class="chip'+((S.ts||'n')===v?' on':'')+'" data-v="'+v+'" aria-pressed="'+((S.ts||'n')===v)+'" onclick="setTs(\''+v+'\')">'+l+'</button>').join('')+'</div></div>');
+ autoAffiche()};
+
+/* Lecture à voix haute de la place du livre trouvé */
+const VOIX={fr:'fr-FR',en:'en-GB',es:'es-ES',de:'de-DE'};
+function dire(b){const o=b.closest('.imo');if(!o||!window.speechSynthesis)return;const t=[...o.querySelectorAll('.mu,.pv')].slice(0,2).map(e=>e.textContent).join('. ');
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=VOIX[S.lang]||'fr-FR';speechSynthesis.speak(u)}
+new MutationObserver(()=>{if(!window.speechSynthesis)return;document.querySelectorAll('.imo:not([data-voix])').forEach(o=>{o.dataset.voix=1;o.insertAdjacentHTML('beforeend','<button class="btn g imsay" onclick="dire(this)" aria-label="Écouter la place">🔊</button>')})}).observe($('app'),{childList:true,subtree:true});
+document.head.insertAdjacentHTML('beforeend','<style>.aul{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}.aul:first-child{border-top:0}.aul .btn{margin:0;flex:none}.aul b::first-letter{text-transform:uppercase}'+
+ '.dbll{max-height:60vh;overflow:auto}.dblg{border:1px solid var(--bd);border-radius:12px;padding:8px;margin:10px 0}.dbli{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--bd);padding:8px 4px;cursor:pointer}.dblg .btn{margin:8px 0 0;width:100%}'+
+ '.imo{position:relative}.imsay{margin:0 0 0 auto!important;flex:none;min-width:44px;min-height:44px;padding:0 12px}</style>');
+`Sauvegardes automatiques|Automatic backups|Copias automáticas|Automatische Sicherungen
+Chaque jour, une copie de votre bibliothèque est gardée sur cet appareil. Les 7 dernières restent disponibles.|Every day, a copy of your library is kept on this device. The last 7 stay available.|Cada día se guarda una copia de tu biblioteca en este dispositivo. Las 7 últimas siguen disponibles.|Jeden Tag wird eine Kopie Ihrer Bibliothek auf diesem Gerät aufbewahrt. Die letzten 7 bleiben verfügbar.
+Chargement…|Loading…|Cargando…|Wird geladen…
+Revenir|Go back|Volver|Zurückkehren
+Indisponible sur ce navigateur : exportez régulièrement.|Not available in this browser: export regularly.|No disponible en este navegador: exporta con regularidad.|In diesem Browser nicht verfügbar: exportieren Sie regelmäßig.
+Aucune sauvegarde pour l'instant. La première est faite à l'ouverture de l'appli.|No backup yet. The first one is made when the app opens.|Aún no hay copias. La primera se hace al abrir la app.|Noch keine Sicherung. Die erste wird beim Öffnen der App erstellt.
+Revenir à cette sauvegarde ?|Go back to this backup?|¿Volver a esta copia?|Zu dieser Sicherung zurückkehren?
+Votre bibliothèque actuelle est gardée de côté : vous pourrez annuler dans Profil › Sauvegarde.|Your current library is kept aside: you can undo this in Profile › Backup.|Tu biblioteca actual se guarda aparte: podrás deshacerlo en Perfil › Copia de seguridad.|Ihre aktuelle Bibliothek wird beiseitegelegt: Sie können dies unter Profil › Sicherung rückgängig machen.
+Votre compte synchronisé prendra aussi cette version.|Your synced account will also take this version.|Tu cuenta sincronizada también tomará esta versión.|Ihr synchronisiertes Konto übernimmt ebenfalls diese Version.
+Cette sauvegarde est illisible. Rien n'a été changé.|This backup cannot be read. Nothing was changed.|Esta copia no se puede leer. No se ha cambiado nada.|Diese Sicherung ist nicht lesbar. Nichts wurde geändert.
+Retour impossible : rien n'a été changé.|Could not go back: nothing was changed.|No se pudo volver: no se ha cambiado nada.|Zurückkehren nicht möglich: Nichts wurde geändert.
+Bibliothèque revenue à la sauvegarde choisie.|Library restored to the chosen backup.|Biblioteca restaurada a la copia elegida.|Bibliothek auf die gewählte Sicherung zurückgesetzt.
+Doublons possibles|Possible duplicates|Posibles duplicados|Mögliche Duplikate
+Vérifier|Check|Revisar|Prüfen
+Ces livres ont le même ISBN, ou le même titre et le même auteur. Ouvrez une fiche pour la modifier ou la supprimer (elle ira dans la corbeille).|These books have the same ISBN, or the same title and author. Open a record to edit or delete it (it will go to the trash).|Estos libros tienen el mismo ISBN, o el mismo título y autor. Abre una ficha para modificarla o eliminarla (irá a la papelera).|Diese Bücher haben dieselbe ISBN oder denselben Titel und Autor. Öffnen Sie einen Eintrag, um ihn zu ändern oder zu löschen (er kommt in den Papierkorb).
+Ce ne sont pas des doublons|These are not duplicates|No son duplicados|Das sind keine Duplikate
+Aucun doublon possible dans votre bibliothèque.|No possible duplicates in your library.|No hay posibles duplicados en tu biblioteca.|Keine möglichen Duplikate in Ihrer Bibliothek.
+Aucun doublon possible.|No possible duplicates.|No hay posibles duplicados.|Keine möglichen Duplikate.
+1 groupe à vérifier|1 group to check|1 grupo por revisar|1 Gruppe zu prüfen
+Fermer|Close|Cerrar|Schließen
+Taille du texte|Text size|Tamaño del texto|Textgröße
+Normale|Normal|Normal|Normal
+Grande|Large|Grande|Groß
+Très grande|Extra large|Muy grande|Sehr groß
+Écouter la place|Hear the place|Escuchar el lugar|Platz anhören`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
+PT.push([/^(\d+) groupes à vérifier$/,['$1 groups to check','$1 grupos por revisar','$1 Gruppen zu prüfen']]);
 save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open],#prdg.open'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>
