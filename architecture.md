@@ -203,3 +203,9 @@ Ambiance Jour toute blanche et épurée (règles `html[data-sty][data-t=immjour]
 - « Aimé par vos amis » sur la fiche d'un livre : repère local `bf3_coeurs` (pseudos et clés ISBN / titre+auteur), relevé à l'ouverture de l'écran Amis et au plus deux fois par jour après une synchronisation.
 - La liste d'un ami : recherche, paquets de 120, filtre « Ses coups de cœur ». « Supprimer mon compte » et « Quitter et tout effacer » effacent aussi `coeurs/{uid}`.
 - Règles : `regles-firestore-chantier56.txt` (à coller **avant** de publier).
+
+## Chantier 57 : intelligence sans IA (tout sur l'appareil)
+- Goûts : `S.ev` {`item:0`, `k:'gout'`, `who` = genre, `x` = `'+'` aimé ou `'-'` évité}. Ils suivent la synchronisation comme les collections. Carte « Mes goûts de lecture » dans Profil.
+- « Que lire maintenant ? » (`quIdee`) : genres évités écartés s'il reste d'autres livres ; points pour un genre aimé (3), un auteur déjà noté 4 ou 5 (2), un coup de cœur d'ami (2), plus une part de hasard que « D'autres idées » renouvelle. La raison s'affiche sous chaque idée.
+- Recherche par description : quand on tape des mots, `dsCherche` les cherche dans les résumés et les notes des livres (mots outils retirés, en quatre langues). Section « livres dont le résumé ou vos notes en parlent », avec un extrait. Aucun réseau.
+- Mode invité : repère local `bf3_invite` (jamais synchronisé). Recherche seule, barre du bas cachée, fiche en lecture seule (place ou état, jamais le nom de l'emprunteur). Sortie par une petite addition.

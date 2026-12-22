@@ -4016,5 +4016,110 @@ Avec les meubles et collections déjà cochés. |Together with the furniture and
 Un petit cercle privé, sur invitation. Au départ, rien n'est partagé : vous choisissez les meubles, les collections ou les livres.|A small private circle, by invitation. At first nothing is shared: you choose the furniture, the collections or the books.|Un pequeño círculo privado, por invitación. Al principio no se comparte nada: tú eliges los muebles, las colecciones o los libros.|Ein kleiner privater Kreis, auf Einladung. Anfangs wird nichts geteilt: Sie wählen die Möbel, die Sammlungen oder die Bücher.
 Coups de cœur : seulement si vous cochez la case dans Amis, la liste de vos livres notés 4 ou 5 (titre, auteur, type, ISBN, couverture de catalogue) est enregistrée chez Firebase. Seuls vos amis qui ont aussi coché la case peuvent la lire. Décocher la case ou « Supprimer mon compte » l'efface aussitôt.|Favourites: only if you tick the box in Friends, the list of your books rated 4 or 5 (title, author, type, ISBN, catalogue cover) is stored with Firebase. Only your friends who also ticked the box can read it. Unticking the box or "Delete my account" erases it at once.|Favoritos: solo si marcas la casilla en Amigos, la lista de tus libros con 4 o 5 estrellas (título, autor, tipo, ISBN, portada de catálogo) se guarda en Firebase. Solo tus amigos que también marcaron la casilla pueden leerla. Desmarcar la casilla o «Eliminar mi cuenta» la borra al instante.|Lieblingsbücher: Nur wenn Sie das Kästchen unter Freunde ankreuzen, wird die Liste Ihrer mit 4 oder 5 bewerteten Bücher (Titel, Autor, Art, ISBN, Katalog-Cover) bei Firebase gespeichert. Nur Ihre Freunde, die das Kästchen ebenfalls angekreuzt haben, können sie lesen. Das Kästchen abwählen oder „Mein Konto löschen“ löscht sie sofort.`.split('\n').forEach(l=>{const x=l.split('|');if(x.length===4&&!TD[x[0]])TD[x[0]]=x.slice(1)});
 
+/* ----- Chantier 57 : intelligence sans IA, tout sur l'appareil -----
+   Goûts : S.ev {item:0, k:'gout', who: genre, x: '+' aimé | '-' évité}, suivis par la synchronisation comme les collections.
+   « Que lire maintenant ? » : goûts, auteurs aimés (note 4 ou 5) et coups de cœur des amis, avec la raison sous chaque idée.
+   Recherche par description : les mots cherchés dans les résumés et les notes de vos livres, sans réseau.
+   Mode invité : recherche seule, fiches en lecture, rien ne peut être modifié. Repère local bf3_invite, jamais synchronisé. */
+const gtL=()=>S.ev.filter(e=>e&&e.item===0&&e.k==='gout'&&String(e.who||'').trim()&&(e.x==='+'||e.x==='-'));
+const gtF=g=>fold(String(g||'').trim());
+const gtDe=g=>{const f=gtF(g),e=gtL().find(e=>gtF(e.who)===f);return e?e.x:''};
+const gtGen=i=>{const g=gtF(i.genre);return g};
+const gtVa=(i,x)=>{const g=gtGen(i);if(!g)return null;const e=gtL().find(e=>e.x===x&&(g===gtF(e.who)||g.includes(gtF(e.who))));return e?e.who:null};
+/* les genres proposés : ceux de vos livres (les plus fréquents d'abord), puis ceux que vous avez déjà choisis */
+function gtListe(){const n=new Map();S.it.forEach(i=>{const g=String(i.genre||'').trim();if(!g)return;const f=gtF(g),e=n.get(f)||{g,n:0};e.n++;n.set(f,e)});
+ gtL().forEach(e=>{const f=gtF(e.who);if(!n.has(f))n.set(f,{g:e.who,n:0})});
+ if(S.lang==='fr'||!S.lang)['Roman','Policier','Science-fiction','Fantasy','Histoire','Biographie','BD et manga','Jeunesse','Poésie'].forEach(g=>{const f=gtF(g);if(!n.has(f))n.set(f,{g,n:-1})});
+ return[...n.values()].sort((a,b)=>b.n-a.n||a.g.localeCompare(b.g)).slice(0,30).map(e=>e.g)}
+function gtMet(g){BF.sync(S);const f=gtF(g),e=gtL().find(e=>gtF(e.who)===f),v=e?e.x:'',n=v===''?'+':v==='+'?'-':'';
+ if(e){if(n){e.x=n;e.d=new Date().toISOString()}else S.ev.splice(S.ev.indexOf(e),1)}else S.ev.push({id:uid(),item:0,k:'gout',who:String(g).trim().slice(0,40),x:n,d:new Date().toISOString(),pl:''});
+ save();const c=$('gt57');if(c)c.outerHTML=gtCarte()}
+const gtCarte=()=>{const L=gtListe();return'<div class="cd" id="gt57"><h3>Mes goûts de lecture</h3><p class="mu sm">Touchez un genre une fois si vous l\'aimez (♥), deux fois si vous l\'évitez (✕), trois fois pour l\'enlever. « Que lire maintenant ? » en tient compte.</p>'+
+ (L.length?'<div class="chips gt57c" role="group" aria-label="Genres">'+L.map((g,k)=>{const v=gtDe(g);return'<button class="chip'+(v==='+'?' on':v==='-'?' gt57n':'')+'" aria-pressed="'+(v?'true':'false')+'" data-k="'+k+'" onclick="gtMet(gtListe()['+k+'])">'+(v==='+'?'♥ ':v==='-'?'✕ ':'')+'<span data-nt>'+esc(g)+'</span></button>'}).join('')+'</div>':'<p class="mu">Ajoutez des livres avec un genre pour choisir vos goûts.</p>')+
+ '<p class="mu sm">'+(()=>{const a=gtL().filter(e=>e.x==='+').length,b=gtL().filter(e=>e.x==='-').length;return(a?'<span>Aimés :</span> <span data-nt>'+a+'</span>':'<span>Aucun genre aimé</span>')+' · '+(b?'<span>Évités :</span> <span data-nt>'+b+'</span>':'<span>Aucun genre évité</span>')})()+'</p></div>'};
+/* ----- « Que lire maintenant ? » : des raisons plutôt que le hasard seul ----- */
+let QW=null;
+quIdee=function(L){const A=L.filter(i=>luDe(i)==='non');let B=A.length?A:L;const sans=B.filter(i=>!gtVa(i,'-'));if(sans.length)B=sans;
+ const h=i=>{const x=Math.sin((i.id%99991)*quG)*1e4;return x-Math.floor(x)};
+ const au=new Map();S.it.forEach(i=>{if((i.rating||0)>=4&&i.author){const a=gtF(i.author);if(!au.has(a))au.set(a,[]);au.get(a).push(i.id)}});
+ const co=typeof BA!=='undefined'&&BA.coeur&&BA.coeur.on()?i=>BA.coeur.aimePar(i):()=>[];
+ const W=new Map(),sc=i=>{const r=[];let s=0;const g=gtVa(i,'+');if(g){s+=3;r.push(['g',g])}const a=i.author&&au.get(gtF(i.author));if(a&&a.some(x=>x!==i.id)){s+=2;r.push(['a'])}const q=co(i);if(q.length){s+=2;r.push(['c',q])}W.set(i.id,r);return s};
+ const l=B.map(i=>({i,s:sc(i)+2*h(i)})).sort((a,b)=>b.s-a.s).slice(0,3).map(x=>x.i);
+ QW={ids:l.map(i=>i.id),w:W,raison:l.some(i=>W.get(i.id).length)};return{n:B.length,a:A.length,l}};
+const qwTx=r=>r.map(x=>x[0]==='g'?'♥ <span>Vous aimez :</span> <span data-nt>'+esc(x[1])+'</span>':x[0]==='a'?'<span>Vous avez aimé un autre livre de cet auteur</span>':'♥ <span>Aimé par</span> <span data-nt>'+esc(x[1].map(p=>p||trS('un ami')).join(', '))+'</span>').join(' · ');
+/* ----- recherche par description ----- */
+const DS57=new Set('le la les l un une des du de d et ou a au aux en dans sur avec sans pour par qui que quoi dont ce cet cette ces son sa ses mon ma mes livre livres roman romans bouquin bouquins parle parlent raconte racontent ou est sont c qu il elle ils elles y on je j me m se s ne pas plus tres the an of and or with without about in on for book books novel novels story that which where who is are it its el los las una del y o con sin sobre libro libros novela novelas que se der die das ein eine einen und oder mit ohne uber buch bucher roman von den dem ist'.split(' '));
+const dsMots=q=>[...new Set(BQ.plat(q).split(' ').filter(m=>m.length>=3&&!DS57.has(m)))].slice(0,8);
+const DSX=new WeakMap(),dsTx=i=>{const k=(i.summary||'')+'\n'+(typeof i.notes==='string'?i.notes:'');let x=DSX.get(i);if(!x||x.k!==k){x={k,m:BQ.plat(k).split(' ')};DSX.set(i,x)}return x};
+function dsCherche(q){const M=dsMots(q);if(!M.length)return[];const need=M.length<=2?M.length:Math.ceil(M.length*0.6),R=[];
+ for(const i of S.it){if(!i.summary&&!i.notes)continue;const w=dsTx(i).m;if(!w.length)continue;let n=0;for(const m of M)if(w.some(x=>x.startsWith(m)))n++;if(n>=need)R.push({i,n})}
+ return R.sort((a,b)=>b.n-a.n||String(a.i.title).localeCompare(String(b.i.title))).slice(0,20).map(x=>({i:x.i,M}))}
+const dsExtrait=(i,M)=>{const src=String(i.summary||'')+' '+(typeof i.notes==='string'?i.notes:''),w=src.split(/\s+/),k=w.findIndex(x=>{const f=BQ.plat(x);return M.some(m=>f.split(' ').some(y=>y.startsWith(m)))});if(k<0)return'';
+ const a=Math.max(0,k-8),b=Math.min(w.length,k+14);return(a?'… ':'')+w.slice(a,b).map((x,j)=>{const f=BQ.plat(x);return M.some(m=>f.split(' ').some(y=>y.startsWith(m)))?'<mark>'+esc(x)+'</mark>':esc(x)}).join(' ')+(b<w.length?' …':'')};
+/* ----- mode invité ----- */
+const inv57=()=>{try{return localStorage.getItem('bf3_invite')==='1'}catch(e){return false}};
+const invClasse=()=>document.documentElement.classList.toggle('inv57',inv57());
+function invEntre(){sured('Passer en mode invité ?','Seule la recherche reste visible : on peut trouver un livre et voir où il est, sans rien modifier. Pour revenir, il faudra répondre à une petite question de calcul.',()=>{try{localStorage.setItem('bf3_invite','1')}catch(e){}invClasse();dgx();go('home');toast('Mode invité activé.')},'Passer en mode invité')}
+function invSort(){const a=6+Math.floor(Math.random()*4),b=5+Math.floor(Math.random()*5);const o=dg('<h3>Quitter le mode invité</h3><p><span>Combien font</span> <b data-nt>'+a+' + '+b+'</b> ?</p><input id="inv_r" inputmode="numeric" autocomplete="off" aria-label="Réponse"><p class="mu sm" id="inv_e" role="alert"></p><div class="row w"><button class="btn" id="inv_ok">Quitter</button><button class="btn g" onclick="dgx()">Annuler</button></div>');
+ const r=o.querySelector('#inv_r');r.focus();const ok=()=>{if(+r.value.trim()===a+b){try{localStorage.removeItem('bf3_invite')}catch(e){}invClasse();dgx();go('home');toast('Mode invité terminé.')}else{o.querySelector('#inv_e').textContent=trS('Ce n\'est pas la bonne réponse.');r.select()}};
+ o.querySelector('#inv_ok').onclick=ok;r.onkeydown=e=>{if(e.key==='Enter')ok()}}
+const go57=go;go=function(t){if(inv57()&&t!=='home')t='home';const r=go57(t);invClasse();return r};
+const vh57=vHome;vHome=function(){vh57();if(!inv57())return;const a=$('app');if(!a)return;
+ [...a.children].forEach(e=>{if(!(e.tagName==='H1'||e.id==='hq'||e.id==='hres'||e.id==='qs'||e.querySelector('#hq,#hres')||(e.tagName==='P'&&e.classList.contains('mu')&&e===a.children[1])))e.remove()});
+ a.insertAdjacentHTML('afterbegin','<div class="inv57b" role="status"><span>Mode invité : recherche seule</span><button class="lk" onclick="invSort()">Quitter le mode invité</button></div>')};
+/* fiche en lecture seule */
+const oi57=openItem;openItem=function(id){if(!inv57())return oi57.apply(this,arguments);const i=S.it.find(x=>x.id===id);if(!i)return;
+ const pl=i.status==='in'?(peOk(i)?'<p><b>Introuvable</b> · <span>dernière place connue :</span> <span data-nt>'+esc(placeOf(i.shelf,i.slot))+'</span></p>':'<p>📍 <span data-nt>'+esc(placeOf(i.shelf,i.slot))+'</span></p>'+drawFu(i,1)):'<p><b>'+esc((ST[i.status]||['—'])[0])+'</b></p>';
+ dg('<div class="row" style="align-items:center"><div style="width:72px;flex:none">'+cov(i)+'</div><div><h3 data-nt>'+esc(i.title)+'</h3><div class="mu" data-nt>'+esc(i.author||'')+'</div></div></div>'+pl+'<button class="btn" style="width:100%" onclick="dgx()">Fermer</button>')};
+/* ----- la recherche : mode invité, idées avec leurs raisons, puis les résumés ----- */
+const hr57=homeRes;homeRes=function(){QW=null;const r=hr57.apply(this,arguments);const el=$('hres');if(!el)return r;const q=hq.trim(),inv=inv57();
+ if(inv&&!q){el.innerHTML='';return r}
+ if(inv){const re=$('reco');if(re)re.remove();const c=$('cat');if(c)c.remove()}
+ const h2=el.querySelector('h2.qu');
+ if(h2&&QW&&QW.ids.length&&[...el.querySelectorAll('#rs .it')].length){if(QW.raison)h2.textContent=trS(/sans indication/.test(h2.textContent)||/no reading status|sin indicar|ohne Angabe/.test(h2.textContent)?'Selon vos goûts, parmi vos livres sans indication de lecture':'Selon vos goûts, parmi vos livres à lire');
+  QW.ids.forEach(id=>{const c=el.querySelector('#rs .it[onclick="openItem('+id+')"] .ib'),w=QW.w.get(id);if(c&&w&&w.length&&!c.querySelector('.qw57'))c.insertAdjacentHTML('beforeend','<div class="mu sm qw57">'+qwTx(w)+'</div>')})}QW=null;
+ if(!q||h2)return r;const Qx=typeof quLis==='function'?quLis():null;if(Qx&&Qx.t&&Qx.t!=='ou')return r;
+ const vus=new Set([...el.querySelectorAll('[onclick^="openItem("]')].map(e=>+(/\d+/.exec(e.getAttribute('onclick'))||[0])[0])),D=dsCherche(q).filter(x=>!vus.has(x.i.id));if(!D.length)return r;
+ if(!vus.size)el.querySelectorAll(':scope > .cd.mu, #rs > .cd.mu').forEach(e=>{if(/^Aucun|^No results|^Sin resultados|^Keine Ergebnisse/.test(e.textContent.trim()))e.remove()});
+ const h='<div id="ds57"><h2 class="qu">'+(D.length>1?'<span data-nt>'+D.length+'</span> <span>livres dont le résumé ou vos notes en parlent</span>':'<span>1 livre dont le résumé ou vos notes en parlent</span>')+'</h2>'+D.map(x=>card(x.i).replace(/<\/div><\/div>$/,'<div class="mu sm ds57x" data-nt>'+dsExtrait(x.i,x.M)+'</div></div></div>')).join('')+'</div>';
+ const rs=$('rs'),c=$('cat');if(rs&&!vus.size)rs.insertAdjacentHTML('afterend',h);else if(c)c.insertAdjacentHTML('beforebegin',h);else el.insertAdjacentHTML('beforeend',h);return r};
+/* ----- Profil : goûts et mode invité ----- */
+const vp57=vPf;vPf=function(){const r=vp57.apply(this,arguments);const a=$('app');if(!a||$('gt57'))return r;const ap=$('vit')||$('foy')||$('sy');
+ const h=gtCarte()+'<div class="cd" id="inv57c"><h3>Mode invité</h3><p class="mu sm">Pour prêter l\'appareil à un enfant ou à un visiteur : il peut chercher un livre et voir où il est, sans rien pouvoir modifier.</p><button class="btn g" onclick="invEntre()">Passer en mode invité</button></div>';
+ if(ap)ap.insertAdjacentHTML('afterend',h);else a.insertAdjacentHTML('beforeend',h);return r};
+invClasse();
+(()=>{const st=document.createElement('style');st.textContent='.gt57c{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.gt57c .chip{min-height:40px;color:var(--fg)}.gt57c .chip.on{background:var(--pr);border-color:var(--pr);color:var(--pf,#fff)}.gt57c .chip.gt57n{text-decoration:line-through;opacity:.75}.qw57{margin-top:4px}.ds57x{margin-top:4px;line-height:1.4}.ds57x mark{background:#ffe600;color:#141414;padding:0 2px}#ds57{margin-top:10px}html.inv57 #nav,html.inv57 #hres .btn.g:not(.suite){display:none!important}.inv57b{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--pl2,#f2f2f0);border-radius:10px;padding:10px 12px;margin:10px 0 4px;font-weight:600}';document.head.appendChild(st)})();
+`Mes goûts de lecture|My reading tastes|Mis gustos de lectura|Mein Lesegeschmack
+Touchez un genre une fois si vous l'aimez (♥), deux fois si vous l'évitez (✕), trois fois pour l'enlever. « Que lire maintenant ? » en tient compte.|Tap a genre once if you like it (♥), twice if you avoid it (✕), three times to clear it. “What should I read now?” takes it into account.|Toca un género una vez si te gusta (♥), dos veces si lo evitas (✕), tres veces para quitarlo. «¿Qué leer ahora?» lo tiene en cuenta.|Tippen Sie ein Genre einmal an, wenn Sie es mögen (♥), zweimal, wenn Sie es meiden (✕), dreimal zum Entfernen. „Was soll ich jetzt lesen?“ berücksichtigt das.
+Genres|Genres|Géneros|Genres
+Ajoutez des livres avec un genre pour choisir vos goûts.|Add books with a genre to choose your tastes.|Añade libros con un género para elegir tus gustos.|Fügen Sie Bücher mit Genre hinzu, um Ihren Geschmack zu wählen.
+Aimés :|Liked:|Me gustan:|Gemocht:
+Évités :|Avoided:|Evitados:|Gemieden:
+Aucun genre aimé|No liked genre|Ningún género favorito|Kein gemochtes Genre
+Aucun genre évité|No avoided genre|Ningún género evitado|Kein gemiedenes Genre
+Vous aimez :|You like:|Te gusta:|Sie mögen:
+Vous avez aimé un autre livre de cet auteur|You liked another book by this author|Te gustó otro libro de este autor|Sie mochten ein anderes Buch dieses Autors
+Aimé par|Loved by|Le encantó a|Geliebt von
+un ami|a friend|un amigo|ein Freund
+Selon vos goûts, parmi vos livres à lire|Based on your tastes, from your books to read|Según tus gustos, entre tus libros por leer|Nach Ihrem Geschmack, aus Ihren Büchern zum Lesen
+Selon vos goûts, parmi vos livres sans indication de lecture|Based on your tastes, from your books with no reading status|Según tus gustos, entre tus libros sin indicar|Nach Ihrem Geschmack, aus Ihren Büchern ohne Angabe
+livres dont le résumé ou vos notes en parlent|books whose summary or your notes mention it|libros cuyo resumen o tus notas lo mencionan|Bücher, deren Zusammenfassung oder Notizen davon sprechen
+1 livre dont le résumé ou vos notes en parlent|1 book whose summary or your notes mention it|1 libro cuyo resumen o tus notas lo mencionan|1 Buch, dessen Zusammenfassung oder Notizen davon sprechen
+Mode invité|Guest mode|Modo invitado|Gastmodus
+Pour prêter l'appareil à un enfant ou à un visiteur : il peut chercher un livre et voir où il est, sans rien pouvoir modifier.|To lend the device to a child or a visitor: they can search for a book and see where it is, without changing anything.|Para prestar el aparato a un niño o a un visitante: puede buscar un libro y ver dónde está, sin poder modificar nada.|Um das Gerät einem Kind oder Besuch zu überlassen: Es kann ein Buch suchen und sehen, wo es steht, ohne etwas zu ändern.
+Passer en mode invité|Switch to guest mode|Pasar a modo invitado|Gastmodus einschalten
+Passer en mode invité ?|Switch to guest mode?|¿Pasar a modo invitado?|Gastmodus einschalten?
+Seule la recherche reste visible : on peut trouver un livre et voir où il est, sans rien modifier. Pour revenir, il faudra répondre à une petite question de calcul.|Only search stays visible: one can find a book and see where it is, without changing anything. To come back, you will answer a small sum.|Solo queda visible la búsqueda: se puede encontrar un libro y ver dónde está, sin modificar nada. Para volver, habrá que responder a una pequeña suma.|Nur die Suche bleibt sichtbar: Man kann ein Buch finden und sehen, wo es steht, ohne etwas zu ändern. Zum Zurückkehren beantworten Sie eine kleine Rechenaufgabe.
+Mode invité activé.|Guest mode on.|Modo invitado activado.|Gastmodus eingeschaltet.
+Mode invité : recherche seule|Guest mode: search only|Modo invitado: solo búsqueda|Gastmodus: nur Suche
+Quitter le mode invité|Leave guest mode|Salir del modo invitado|Gastmodus verlassen
+Combien font|What is|¿Cuánto es|Wie viel ist
+Réponse|Answer|Respuesta|Antwort
+Quitter|Leave|Salir|Verlassen
+Ce n'est pas la bonne réponse.|That is not the right answer.|No es la respuesta correcta.|Das ist nicht die richtige Antwort.
+Mode invité terminé.|Guest mode off.|Modo invitado terminado.|Gastmodus beendet.
+Introuvable|Missing|Perdido|Unauffindbar
+dernière place connue :|last known spot:|último lugar conocido:|letzter bekannter Platz:`.split('\n').forEach(l=>{const x=l.split('|');if(x.length===4&&!TD[x[0]])TD[x[0]]=x.slice(1)});
+
 save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open],#prdg.open'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>
