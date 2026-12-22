@@ -1044,7 +1044,7 @@ const GK=()=>S.gbKey||'';
 async function gget(u,ms,low){if(u.startsWith('https://openlibrary.org'))await FI.turn(null,low);const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms||9000);
  try{const r=await fetch(u,{signal:c.signal});let j=null;try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}catch(e){return{ok:false,status:e.name==='AbortError'?'délai dépassé':'réseau',j:null}}finally{clearTimeout(tm)}}
 const mapG=it=>{const v=it.volumeInfo||{},ids=v.industryIdentifiers||[],i13=ids.find(z=>z.type==='ISBN_13')||ids[0],im=v.imageLinks||{},cs=v.categories||[];
- return{title:v.title||'',author:(v.authors||[])[0]||'',authors:(v.authors||[]).join(', '),publisher:v.publisher||'',genre:cs[0]||'',gAll:cs.join('; '),isbn:i13?i13.identifier:'',isbns:ids.map(z=>z.identifier),list:v.authors||[],sub:v.subtitle||'',own:true,year:(v.publishedDate||'').slice(0,4),cover:(im.thumbnail||im.smallThumbnail||'').replace(/^http:/,'https:').replace('&edge=curl',''),desc:v.description||'',lang:v.language||'',src:'g',adu:v.maturityRating==='MATURE'?1:0}};
+ return{title:v.title||'',author:(v.authors||[])[0]||'',authors:(v.authors||[]).join(', '),publisher:v.publisher||'',genre:cs[0]||'',gAll:cs.join('; '),isbn:i13?i13.identifier:'',isbns:ids.map(z=>z.identifier),list:v.authors||[],sub:v.subtitle||'',own:true,year:(v.publishedDate||'').slice(0,4),cover:(im.thumbnail||im.smallThumbnail||'').replace(/^http:/,'https:').replace('&edge=curl',''),desc:v.description||'',lang:v.language||'',src:'g',adu:v.maturityRating==='MATURE'?1:0,pages:+v.pageCount||0}};
 const mapO=FI.mapOL;
 async function gbQ(q,n,lang){if(Date.now()<gDown)return null;
  const r=await gget('https://www.googleapis.com/books/v1/volumes?printType=books&maxResults='+Math.min(n,20)+(lang?'&langRestrict='+lang:'')+(GK()?'&key='+encodeURIComponent(GK()):'')+'&q='+encodeURIComponent(q));
@@ -2995,5 +2995,49 @@ Grande|Large|Grande|Groß
 Très grande|Extra large|Muy grande|Sehr groß
 Écouter la place|Hear the place|Escuchar el lugar|Platz anhören`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
 PT.push([/^(\d+) groupes à vérifier$/,['$1 groups to check','$1 grupos por revisar','$1 Gruppen zu prüfen']]);
+/* ===== Chantier 45 : nombre de pages, série et tome, tomes manquants ===== */
+const nPos=x=>{const n=parseInt(String(x==null?'':x).replace(/\s/g,''),10);return n>0&&n<100000?n:0};
+/* « Les Rougon-Macquart, 13 » ou « Fondation ; 2 » → nom et numéro */
+function serCoupe(s,t){s=String(s||'').trim();let n=nPos(String(t||'').match(/\d{1,3}/)||'');const m=/^(.*?\S)[\s,;.]+(?:(?:t(?:ome)?|vol(?:ume)?|n[°o])\.?\s*)?(\d{1,3})$/i.exec(s);
+ if(m&&m[1].trim()){s=m[1].trim();if(!n)n=+m[2]}return{nom:s,tome:n}}
+function put45(i,x){const p=nPos(x.pg);if(p)i.pages=p;else delete i.pages;const s=String(x.se||'').trim();if(s)i.serie=s;else delete i.serie;const t=nPos(x.to);if(t&&t<1000)i.tome=t;else delete i.tome}
+/* formulaire : trois champs après la collection */
+const va45=vAdd;vAdd=function(){va45();const c=$('f_c');if(!c||$('f_pg'))return;const v=(edit&&S.it.find(i=>i.id===edit))||pre||{};
+ c.insertAdjacentHTML('afterend','<label for="f_pg">Nombre de pages</label><input id="f_pg" inputmode="numeric" value="'+(nPos(v.pages)||'')+'">'+
+  '<div class="sr45"><div><label for="f_se">Série</label><input id="f_se" value="'+esc(v.serie||'')+'"></div><div><label for="f_to">Tome</label><input id="f_to" inputmode="numeric" value="'+(nPos(v.tome)||'')+'"></div></div>')};
+const si45=saveItem;saveItem=function(){const x=$('f_pg')?{pg:$('f_pg').value,se:$('f_se').value,to:$('f_to').value}:null,ed0=edit,av=new Set(S.it.map(i=>i.id));
+ const r=si45.apply(this,arguments);if(!x)return r;
+ const L=ed0?(edit!==ed0?S.it.filter(i=>i.id===ed0):[]):S.it.filter(i=>!av.has(i.id));
+ if(L.length){L.forEach(i=>put45(i,x));save()}return r};
+/* fiche complétée ou suggestion choisie : on remplit les champs encore vides */
+let fb45r=null;const fb45=findBook;findBook=async function(i){const r=await fb45(i);fb45r=r;return r};
+function rempli45(b){if(!b||!$('f_pg'))return;const put=(id,v)=>{if(v&&!$(id).value.trim())$(id).value=v};put('f_pg',nPos(b.pages)||'');
+ const s=serCoupe(b.serie,b.tome);if(s.nom)put('f_se',s.nom);if(s.tome)put('f_to',s.tome)}
+const af45=autofill;autofill=async function(){fb45r=null;const t=$('f_t')&&$('f_t').value;await af45();if(fb45r&&fb45r.exact&&$('f_t')&&$('f_t').value===t)rempli45(fb45r.fill)};
+const sg45=sgPick;sgPick=function(n){const b=sgR[n];const r=sg45.apply(this,arguments);rempli45(b);return r};
+/* tomes manquants */
+function series45(){const M=new Map();S.it.filter(i=>!BF.gone(i)&&i.serie&&nPos(i.tome)).forEach(i=>{const k=dbMot(i.serie);if(!k)return;if(!M.has(k))M.set(k,{k,nom:i.serie,aut:i.author||'',t:new Set()});M.get(k).t.add(nPos(i.tome))});
+ return[...M.values()].map(s=>{const max=Math.max(...s.t),man=[];if(max<=200)for(let n=1;n<max;n++)if(!s.t.has(n))man.push(n);return Object.assign(s,{max,man})})}
+const W45={fr:['pages','Série','tome','tomes','Il vous manque :'],en:['pages','Series','volume','volumes','Missing:'],es:['páginas','Serie','tomo','tomos','Te falta:'],de:['Seiten','Reihe','Band','Bände','Es fehlt:']},w45=k=>(W45[S.lang]||W45.fr)[k];
+const tomesTxt=L=>w45(L.length>1?3:2)+' '+L.join(', ');
+const ser45Env=k=>{const s=series45().find(x=>x.k===k);if(!s)return;let n=0;
+ s.man.forEach(t=>{const ti=s.nom+', tome '+t;if(!S.wi.some(w=>fold(w.title)===fold(ti))){S.wi.unshift({id:uid(),title:ti,author:s.aut,kind:'book'});n++}});
+ save();toast(n?(n>1?n+' tomes ajoutés à vos envies.':'1 tome ajouté à vos envies.'):'Déjà dans vos envies.');const e=$('ser45');if(e)e.outerHTML=ser45Carte()};
+const ser45Carte=()=>{const L=series45().filter(s=>s.man.length);if(!L.length)return'';
+ return'<div class="cd" id="ser45"><h3>Séries incomplètes</h3><p class="mu">Il vous manque des tomes dans ces séries.</p>'+L.map(s=>'<div class="aul"><div><b>'+esc(s.nom)+'</b><div class="mu">'+esc(tomesTxt(s.man))+'</div></div><button class="btn g" onclick="ser45Env(\''+s.k.replace(/'/g,'')+'\')">Ajouter aux envies</button></div>').join('')+'</div>'};
+const vp45=vPf;vPf=function(){vp45();const c=$('dbl');if(c&&!$('ser45'))c.insertAdjacentHTML('afterend',ser45Carte())};
+const oi45=openItem;openItem=function(id){const r=oi45.apply(this,arguments);const i=S.it.find(x=>x.id===id),m=$('md')&&$('md').querySelector('.mc .ib .mu');if(!i||!m||$('md').querySelector('.fi45'))return r;
+ const s=i.serie&&series45().find(x=>x.k===dbMot(i.serie)),bits=[];if(nPos(i.pages))bits.push(nPos(i.pages)+' '+w45(0));if(i.serie)bits.push(w45(1)+' : '+i.serie+(nPos(i.tome)?', '+w45(2)+' '+nPos(i.tome):''));
+ if(bits.length)m.insertAdjacentHTML('afterend','<div class="mu fi45" data-nt>'+esc(bits.join(' · '))+'</div>'+(s&&s.man.length?'<div class="mu fi45m" data-nt>'+esc(w45(4)+' '+tomesTxt(s.man))+'</div>':''));return r};
+document.head.insertAdjacentHTML('beforeend','<style>.sr45{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:10px}.sr45 input{width:100%}.fi45m{font-weight:600}</style>');
+`Nombre de pages|Number of pages|Número de páginas|Seitenzahl
+Série|Series|Serie|Reihe
+Tome|Volume|Tomo|Band
+Séries incomplètes|Incomplete series|Series incompletas|Unvollständige Reihen
+Il vous manque des tomes dans ces séries.|You are missing volumes in these series.|Te faltan tomos de estas series.|In diesen Reihen fehlen Ihnen Bände.
+Ajouter aux envies|Add to wishlist|Añadir a deseos|Zur Wunschliste
+1 tome ajouté à vos envies.|1 volume added to your wishlist.|1 tomo añadido a tus deseos.|1 Band zur Wunschliste hinzugefügt.
+Déjà dans vos envies.|Already in your wishlist.|Ya está en tus deseos.|Schon auf Ihrer Wunschliste.`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
+PT.push([/^(\d+) tomes ajoutés à vos envies\.$/,['$1 volumes added to your wishlist.','$1 tomos añadidos a tus deseos.','$1 Bände zur Wunschliste hinzugefügt.']]);
 save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open],#prdg.open'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>
