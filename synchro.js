@@ -176,6 +176,24 @@ async function grandAvant(){let raw=null;try{raw=await grand.lit('avant-synchro'
 function avant(){const a=pj(get(AV));if(!a&&get(AVI)!==null)return grandAvant();if(!a||typeof a.raw!=='string')return false;sortir();if(!set(K,a.raw))return false;location.reload();return true}
 
 let vm=0;
+
+/* ----- Chantier 48 : se connecter avec Google (sans serveur : Google renvoie une preuve d'identité, Firebase la vérifie) ----- */
+const GCID='1090565893619-fdph6v49pppthvejjvp6inrj7h2s77ju.apps.googleusercontent.com';
+const hasard=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return[...a].map(x=>x.toString(16).padStart(2,'0')).join('')};
+function googleVa(but){if(!GCID)return false;const n=hasard(),s=hasard();if(!set('bf3_g',JSON.stringify({n,s,but:but||'in',t:Date.now()})))return false;
+ location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:GCID,redirect_uri:location.origin+location.pathname,response_type:'id_token',scope:'openid email',nonce:n,state:s,prompt:'select_account'});return true}
+async function googleRetour(){const h=new URLSearchParams(location.hash.slice(1));if(!h.has('id_token')&&!h.has('error'))return null;
+ history.replaceState(null,'',location.pathname+location.search);const g=pj(get('bf3_g'));del('bf3_g');
+ if(h.has('error'))return{err:'annule',but:g&&g.but};
+ if(!g||h.get('state')!==g.s||Date.now()-g.t>15*60000)return{err:'perime'};
+ const t=h.get('id_token');let p=null;try{p=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch(x){}if(!p||p.nonce!==g.n)return{err:'perime'};
+ const u=location.origin+location.pathname,va=x=>post(CFG.auth+'/accounts:signInWithIdp?key='+CFG.key,{postBody:'id_token='+encodeURIComponent(t)+'&providerId=google.com'+(x?'&nonce='+encodeURIComponent(g.n):''),requestUri:u,returnSecureToken:true,returnIdpCredential:true});
+ let r;try{r=await va(false);if(r.s!==200&&/NONCE/.test(String(r.j.error&&r.j.error.message)))r=await va(true)}catch(x){return{err:x.c||'reseau',but:g.but}}
+ if(r.s!==200){const m=String(r.j.error&&r.j.error.message||'');return{err:/OPERATION_NOT_ALLOWED|ADMIN_ONLY/.test(m)?'gferme':/USER_DISABLED/.test(m)?'acces':/TOO_MANY/.test(m)?'essais':'panne',but:g.but}}
+ if(r.j.needConfirmation||!r.j.refreshToken)return{err:'lier',but:g.but};
+ jeton={t:r.j.idToken,f:Date.now()+(+r.j.expiresIn||3600)*1000,uid:r.j.localId};const e=etat(),em=r.j.email||p.email||'';
+ garde(e.uid===r.j.localId?Object.assign(e,{rt:r.j.refreshToken,email:em,pb:'',ve:1,gg:1,ga:Date.now()}):{uid:r.j.localId,email:em,rt:r.j.refreshToken,ve:1,gg:1,ga:Date.now()});
+ return{ok:1,but:g.but,neuf:!!r.j.isNewUser}}
 /* ----- Chantier 46 : inscription, adresse confirmée, suppression du compte ----- */
 const erA=m=>/EMAIL_EXISTS/.test(m)?'existe':/WEAK_PASSWORD/.test(m)?'faible':/INVALID_EMAIL|MISSING_EMAIL/.test(m)?'adresse':/ADMIN_ONLY|OPERATION_NOT_ALLOWED/.test(m)?'ferme':/TOO_MANY/.test(m)?'essais':/QUOTA|LIMIT/.test(m)?'quota':'panne';
 async function envoieLien(t){const r=await post(CFG.auth+'/accounts:sendOobCode?key='+CFG.key,{requestType:'VERIFY_EMAIL',idToken:t},{'X-Firebase-Locale':'fr'});if(r.s!==200)throw err(erA(String(r.j.error&&r.j.error.message||'')))}
@@ -188,7 +206,7 @@ async function verifie(){await envoieLien(await clef())}
 async function confirme(){const t=await clef(true),r=await post(CFG.auth+'/accounts:lookup?key='+CFG.key,{idToken:t});if(r.s!==200)throw err('panne');
  const u=(r.j.users||[])[0]||{},v=u.emailVerified===true,e=etat();if(v){e.ve=1;if(e.pb==='mail')e.pb=''}else e.pb='mail';garde(e);return v}
 /* tout ce que ce compte a écrit, puis le compte lui-même ; les livres restent sur l'appareil */
-async function supprime(mdp){const e0=etat();if(!e0.email)throw err('session');await connecte(e0.email,mdp);const uid=etat().uid,R='projects/'+CFG.project+'/databases/(default)/documents',N=[];
+async function supprime(mdp){const e0=etat();if(!e0.email)throw err('session');if(mdp===null){if(!e0.gg||Date.now()-(e0.ga||0)>240000)throw err('relogin')}else await connecte(e0.email,mdp);const uid=etat().uid,R='projects/'+CFG.project+'/databases/(default)/documents',N=[];
  for(let tok='',k=0;k<50;k++){const r=await fs(doc(uid)+'/photos?pageSize=300&mask.fieldPaths=n'+(tok?'&pageToken='+encodeURIComponent(tok):''));if(r.s===404)break;if(r.s!==200)throw err('panne');(r.j.documents||[]).forEach(d=>N.push(d.name));tok=r.j.nextPageToken||'';if(!tok)break}
  const cherche=async(chemin,c,champ,op)=>{const q={from:[{collectionId:c}],limit:500};if(champ)q.where={fieldFilter:{field:{fieldPath:champ},op,value:{stringValue:uid}}};const r=await fs(chemin+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:q})});if(r.s!==200)throw err('panne');let l=[];try{l=JSON.parse(r.x)}catch(y){throw err('panne')}return(Array.isArray(l)?l:[]).filter(x=>x&&x.document).map(x=>x.document.name)};
  for(const d of await cherche(R,'discussions','u','ARRAY_CONTAINS')){const id=d.split('/').pop();for(const c of['messages','prets'])N.push(...await cherche(R+'/discussions/'+id,c));N.push(d)}
@@ -196,7 +214,7 @@ async function supprime(mdp){const e0=etat();if(!e0.email)throw err('session');a
  N.push(doc(uid),R+'/partages/'+uid,R+'/prives/'+uid);
  for(let i=0;i<N.length;i+=400){const r=await fs(R+':commit',{method:'POST',body:JSON.stringify({writes:N.slice(i,i+400).map(n=>({delete:n}))})});if(r.s!==200)throw err('panne')}
  const r=await post(CFG.auth+'/accounts:delete?key='+CFG.key,{idToken:await clef()});if(r.s!==200)throw err('panne');sortir();return N.length}
-window.BFS={on:()=>!!CFG.key,etat:()=>{const e=etat();return{email:e.email||'',ok:!!e.rt,pb:e.pb||'',last:e.last||'',etape,choix,attente:change(),avant:(pj(get(AV))||pj(get(AVI))||{}).d||''}},connecte,oubli,lance,inscrit,verifie,confirme,supprime,maxPh:()=>MAXPH,sortir,avant,notes:()=>etat().notes||[],lu:()=>{const e=etat();delete e.notes;if(e.uid)garde(e)},reunir3,premier,serre,pareil,decoupe,lots,apres:()=>{},
+window.BFS={on:()=>!!CFG.key,etat:()=>{const e=etat();return{email:e.email||'',ok:!!e.rt,gg:!!e.gg,pb:e.pb||'',last:e.last||'',etape,choix,attente:change(),avant:(pj(get(AV))||pj(get(AVI))||{}).d||''}},connecte,oubli,lance,google:()=>!!GCID,googleVa,googleRetour,inscrit,verifie,confirme,supprime,maxPh:()=>MAXPH,sortir,avant,notes:()=>etat().notes||[],lu:()=>{const e=etat();delete e.notes;if(e.uid)garde(e)},reunir3,premier,serre,pareil,decoupe,lots,apres:()=>{},
  /* pour amis.js et profil.js : même connexion, mêmes messages d'erreur */
  api:{fs,h96,uid:()=>{const e=etat();return e.rt?e.uid:''},racine:()=>'projects/'+CFG.project+'/databases/(default)/documents'}};
 
