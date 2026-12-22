@@ -3050,7 +3050,7 @@ const syMailBloc=e=>'<div class="sy46m"><p><b>'+esc(e.email)+'</b></p><p>Confirm
 const syCard0=syCard;
 syCard=()=>{const e=BFS.etat();if(e.ok&&e.pb==='mail')return'<div class="cd" id="sy"><h3>Synchronisation</h3>'+syMailBloc(e)+'</div>';
  let h=syCard0().replace('<p class="mu">Il faut un compte de synchronisation. Les inscriptions sont fermées pour le moment.</p>','<p class="mu">Il faut un compte, gratuit. Vos livres ne sont pas limités ; 30 photos de couverture prises par vous voyagent avec le compte, les autres restent sur l\'appareil.</p>');
- if(e.ok)h=h.replace(/<\/div>$/,'<button class="lk sy46d" onclick="syDel()">Supprimer mon compte</button></div>');return h};
+ if(e.ok){const k='onclick="syOut()">Se déconnecter</button></div>',i=h.indexOf(k),bt='<button class="lk sy46d" onclick="syDel()">Supprimer mon compte</button>';h=i<0?h.replace(/<\/div>$/,bt+'</div>'):h.slice(0,i+k.length)+bt+h.slice(i+k.length)}return h};
 async function syUp(){const m=$('sy_e').value.trim(),p=$('sy_m').value,r=$('sy_r'),b=$('sy_ok');
  if(!m||!p){r.textContent='Remplissez l\'adresse et le mot de passe.';return}if(p.length<8){r.textContent=syE.faible;return}if(!$('sy_c').checked){r.textContent='Cochez la case pour accepter les conditions.';return}
  b.disabled=true;r.textContent='';try{await BFS.inscrit(m,p);if(document.activeElement)document.activeElement.blur();syMode='in';syDraw()}catch(x){r.textContent=syE[x.c]||syE.panne;if(x.c==='existe'){syMode='in';syDraw();const z=$('sy_r');if(z)z.textContent=syE.existe}}finally{if(b.isConnected)b.disabled=false}}
