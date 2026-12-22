@@ -75,3 +75,4 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 
 - [x] Chantier 41 : l'accueil devient le meuble (tranches dessinées, livre cherché allumé, choix du meuble, vue en liste). Style immersif seulement.
 - [x] Chantier 42 : retouches du meuble (blanc au lieu du crème, titres entiers sur les tranches, boutons pour choisir le meuble).
+- [x] Chantier 43 : une seule apparence, blanche et épurée (Soir, Automatique et styles classiques retirés ; section « styles » retirée du site).

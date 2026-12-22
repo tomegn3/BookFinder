@@ -232,6 +232,7 @@ html[data-sty][data-t=immjour] .rq input::placeholder{color:#777}
 html[data-sty][data-t=immjour] .rq input:focus{border-color:#1c1c1c;outline:2px solid #1c1c1c;outline-offset:2px}
 html[data-sty][data-t=immjour] .cd{box-shadow:none;border:1px solid #ececec}
 html[data-sty][data-t=immjour] .chip{background:#fff;border-color:#e3e3e3;box-shadow:none}
+html[data-sty][data-t=immjour] .chip.on,html[data-sty][data-t=immjour] .chip[aria-pressed=true],html[data-sty][data-t=immjour] .chip[aria-checked=true]{background:#1c1c1c;border-color:#1c1c1c;color:#fff}
 html[data-sty][data-t=immjour] .imc{margin:14px 0 0;border:0;border-radius:0;box-shadow:none;overflow:visible}
 html[data-sty][data-t=immjour] .imb{background:#fff;padding-top:24px}
 html[data-sty][data-t=immjour] .imp{height:2px;background:#d4d4d4;box-shadow:none}
@@ -243,6 +244,7 @@ html[data-sty][data-t=immjour] .imfb{box-shadow:none;border-color:#e3e3e3;backgr
 html[data-sty][data-t=immjour] .imfb[aria-pressed=true]{background:#1c1c1c;border-color:#1c1c1c;color:#fff}
 html[data-sty][data-t=immjour] .imfb[aria-pressed=true] small{color:#cfcfcf}
 html[data-sty][data-t=immjour] .imo .pv{color:#1c1c1c}
+html[data-sty][data-t=immjour] .star:not(.on){color:#8f8f8f}
 
 </style></head>
 <body>
@@ -267,7 +269,7 @@ const TARIFS=false;
 /* styles complets : couleurs, lettres, formes et disposition des livres */
 const STY=[['edito','Éditorial'],['mini','Minimaliste'],['premium','Premium sombre'],['contemp','Contemporain']],styl=()=>imm()||STY.some(x=>x[0]===S.theme);
 /* Chantier 40 : la Bibliothèque immersive est le style par défaut (S.look absent) ; S.amb = auto, soir ou jour */
-const sombre=matchMedia('(prefers-color-scheme:dark)'),imm=()=>!S.look||S.look==='imm',ambS=()=>{const a=S.amb||'auto';if(a!=='auto')return a==='soir';const h=new Date().getHours();return sombre.matches||h>=19||h<7},thm=()=>imm()?(ambS()?'immsoir':'immjour'):S.theme==='auto'?(sombre.matches?'noir':'blanc'):S.theme;
+const sombre=matchMedia('(prefers-color-scheme:dark)'),imm=()=>true,ambS=()=>false,/* chantier 43 : une seule apparence, blanche et épurée */thm=()=>imm()?(ambS()?'immsoir':'immjour'):S.theme==='auto'?(sombre.matches?'noir':'blanc'):S.theme;
 let S=BF.load();
 S=Object.assign({},DEF,S||{});
 let tab='home',hq='',F={kind:'',status:'',sort:'title',view:'grid',q:''},edit=null,pre={},fk='book',fcov='',gres=[],_u=0;
@@ -491,7 +493,7 @@ const FAQ=[
 ['Mes données sont-elles sauvegardées ?',"Elles restent sur votre appareil, sauf si vous activez la synchronisation. Exportez-les depuis Profil pour les sauvegarder ou les transférer.",'données sauvegarde export transférer perdre'],
 ['Combien coûte Bookfinder ?',"Bookfinder est gratuit, jusqu'à 30 livres par appareil. Un compte de synchronisation lève cette limite.",'prix tarif abonnement coût payer combien'],
 ['Puis-je prêter un livre ?',"Oui : sur la fiche, choisissez « Prêter » et indiquez à qui. Il reste dans la liste des livres sortis jusqu'à son retour.",'prêt prêter emprunt'],
-['Comment changer de thème ?',"Dans Profil › Apparence. « Automatique » suit le réglage clair ou sombre de votre appareil.",'thème couleur apparence sombre noir'],
+['Peut-on changer l\'apparence ?',"Non : Bookfinder a une seule apparence, blanche et épurée, pour que vos livres et leurs places restent faciles à lire.",'thème couleur apparence sombre noir style'],
 ['Comment utiliser Bookfinder sans Internet ?',"Ouvrez l'appli une première fois avec Internet. Ensuite, vos livres et leurs places restent consultables sans connexion. La recherche de nouvelles fiches demande Internet.",'internet hors connexion réseau avion'],
 ["J'ai supprimé un livre par erreur, que faire ?","Ouvrez Profil › Corbeille sur l'appareil où vous l'avez supprimé, puis touchez « Récupérer ». Vous avez 30 jours."],
 ['À quoi servent les étiquettes QR ?',"Dans Rangements, imprimez l'étiquette d'un meuble et collez-la dessus. En la visant avec l'appareil photo du téléphone, vous ouvrez directement ses étagères.",'étiquette qr code meuble'],
@@ -1325,8 +1327,8 @@ Combien coûte Bookfinder ?|How much does Bookfinder cost?|¿Cuánto cuesta Book
 Bookfinder est gratuit, jusqu'à 30 livres par appareil. Un compte de synchronisation lève cette limite.|Bookfinder is free, up to 30 books per device. A sync account lifts this limit.|Bookfinder es gratis, hasta 30 libros por dispositivo. Una cuenta de sincronización quita este límite.|Bookfinder ist kostenlos, bis zu 30 Bücher pro Gerät. Ein Synchronisierungskonto hebt dieses Limit auf.
 Puis-je prêter un livre ?|Can I lend a book?|¿Puedo prestar un libro?|Kann ich ein Buch verleihen?
 Oui : sur la fiche, choisissez « Prêter » et indiquez à qui. Il reste dans la liste des livres sortis jusqu'à son retour.|Yes: on the book's page, choose “Lend” and say to whom. It stays in the list of books that are out until it returns.|Sí: en la ficha, elige «Prestar» e indica a quién. Permanece en la lista de libros fuera hasta que vuelva.|Ja: Wählen Sie auf der Detailseite „Verleihen“ und geben Sie an, an wen. Das Buch bleibt bis zur Rückgabe in der Liste der entnommenen Bücher.
-Comment changer de thème ?|How do I change the theme?|¿Cómo cambio el tema?|Wie ändere ich das Thema?
-Dans Profil › Apparence. « Automatique » suit le réglage clair ou sombre de votre appareil.|In Profile › Appearance. “Automatic” follows your device's light or dark setting.|En Perfil › Apariencia. «Automático» sigue el ajuste claro u oscuro de tu dispositivo.|Unter Profil › Darstellung. „Automatisch“ folgt der hellen oder dunklen Einstellung Ihres Geräts.
+Peut-on changer l'apparence ?|Can I change the look?|¿Se puede cambiar la apariencia?|Kann man das Aussehen ändern?
+Non : Bookfinder a une seule apparence, blanche et épurée, pour que vos livres et leurs places restent faciles à lire.|No: Bookfinder has a single look, white and minimal, so your books and their places stay easy to read.|No: Bookfinder tiene una sola apariencia, blanca y sobria, para que tus libros y sus lugares se lean con facilidad.|Nein: Bookfinder hat ein einziges Aussehen, weiß und schlicht, damit Ihre Bücher und ihre Plätze gut lesbar bleiben.
 Comment utiliser Bookfinder sans Internet ?|How do I use Bookfinder offline?|¿Cómo uso Bookfinder sin internet?|Wie nutze ich Bookfinder ohne Internet?
 Ouvrez l'appli une première fois avec Internet. Ensuite, vos livres et leurs places restent consultables sans connexion. La recherche de nouvelles fiches demande Internet.|Open the app once while online. After that, your books and their spots can be viewed offline. Looking up new books needs the internet.|Abre la app una primera vez con internet. Después puedes consultar tus libros y sus lugares sin conexión. Buscar fichas nuevas requiere internet.|Öffnen Sie die App einmal mit Internet. Danach sind Ihre Bücher und deren Plätze offline abrufbar. Für neue Einträge wird Internet benötigt.
 À quoi servent les étiquettes QR ?|What are the QR labels for?|¿Para qué sirven las etiquetas QR?|Wozu dienen die QR-Etiketten?
@@ -2849,14 +2851,7 @@ const pfGo=id=>{save();const y=scrollY;go('pf');scrollTo(0,y);fxr();const b=$(id
 const immOn=()=>{S.look='imm';pfGo('sty_imm')};
 const ambSet=k=>{S.amb=k;S.look='imm';pfGo('amb_'+k)};
 const AMB=[['soir','Soir','Bois sombre et laiton, doux pour les yeux le soir.'],['jour','Jour','Blanc et épuré, plus lisible en plein jour.'],['auto','Automatique',"Suit le réglage sombre de l'appareil, et passe en Soir de 19 h à 7 h."]];
-const vpI=vPf;vPf=function(){vpI();const a=$('appa');if(!a)return;const h=a.querySelector('h3');if(!h)return;
- const d=document.createElement('details');d.id='clas';d.open=!imm();d.innerHTML='<summary>Styles classiques</summary>';[...a.childNodes].filter(n=>n!==h).forEach(n=>d.append(n));a.append(d);
- d.querySelectorAll('.sty[id^=sty_]').forEach(b=>{const k=b.id.slice(4);b.setAttribute('aria-checked',String(!imm()&&S.theme===k));b.setAttribute('onclick',"styC('"+k+"')")});
- if(imm())d.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));
- const am=S.amb||'auto',n=AMB.find(x=>x[0]===am)||AMB[2];
- h.insertAdjacentHTML('afterend','<div role="radiogroup" aria-label="Style de l\'application"><button class="sty" id="sty_imm" role="radio" aria-checked="'+imm()+'" onclick="immOn()" style="width:100%"><span class="ime" aria-hidden="true"><span class="r">'+'<i></i>'.repeat(11)+'</span><span class="r">'+'<i></i>'.repeat(9)+'</span></span>Bibliothèque immersive</button></div><p class="mu">Le bois, les étagères et vos livres, comme chez vous.</p>'+
-  (imm()?'<h4 style="margin:14px 0 0">Ambiance</h4><div class="amb" role="radiogroup" aria-label="Ambiance de l\'application">'+AMB.map(x=>'<button class="chip'+(am===x[0]?' on':'')+'" id="amb_'+x[0]+'" role="radio" aria-checked="'+(am===x[0])+'" onclick="ambSet(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div><p class="mu">'+n[2]+'</p>':''))};
-setInterval(()=>{if(imm()&&(S.amb||'auto')==='auto'){const t=thm();if(document.documentElement.dataset.t!==t)document.documentElement.dataset.t=t}},6e5);
+const vpI=vPf;vPf=function(){vpI();const a=$('appa');if(a)a.remove()};
 `Bibliothèque immersive|Immersive library|Biblioteca inmersiva|Immersive Bibliothek
 Le bois, les étagères et vos livres, comme chez vous.|Wood, shelves and your books, just like at home.|Madera, estanterías y tus libros, como en casa.|Holz, Regale und Ihre Bücher, wie zu Hause.
 Ambiance|Mood|Ambiente|Stimmung

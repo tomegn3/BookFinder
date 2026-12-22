@@ -154,3 +154,6 @@ En style immersif, `homeRes` remplace le mur de couvertures (`#mur`) par `#imeu`
 ## Chantier 42 : retouches du meuble
 Ambiance Jour en blanc (fond, cartes, intérieur du meuble presque blanc) ; encadrés blancs en Soir. Tranches : `imTx` choisit la taille (11, 10 ou 9 px) puis 2 ou 3 lignes en élargissant la tranche ; au-delà, titre raccourci avec « … » (le titre complet reste dans le nom lu et la fiche). Choix du meuble : boutons `.imfb` (aria-pressed) au lieu du menu déroulant.
 Ambiance Jour toute blanche et épurée (règles `html[data-sty][data-t=immjour]`) : en-tête, barre du bas et meuble blancs, étagères en simple trait gris, boutons noirs, tranches à plat. Pendant une recherche, seules les étagères qui contiennent un livre trouvé sont montrées.
+
+## Chantier 43 : une seule apparence
+`imm()` vaut toujours vrai et `ambS()` toujours faux : `thm()` donne toujours `immjour`. La carte Apparence (#appa) est retirée de Profil. Les anciennes valeurs `S.look`, `S.amb`, `S.theme` restent dans les données mais ne servent plus. Le code des anciens styles reste dans app.html, inutilisé. Site : section #styles et lien « Styles » retirés ; aide et FAQ disent qu'il n'y a qu'une apparence.

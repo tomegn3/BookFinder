@@ -32,7 +32,7 @@ const pose=()=>{document.documentElement.dataset.t=sty;document.documentElement.
 const logo=()=>'<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" style="fill:var(--ink)"/><g style="fill:var(--bg)"><rect x="7" y="9" width="4" height="15" rx="1"/><rect x="13" y="6" width="4" height="18" rx="1"/><rect x="19" y="11" width="4" height="13" rx="1" transform="rotate(8 21 17)"/></g><circle cx="25" cy="8" r="3.2" style="fill:var(--acc)"/></svg>';
 const logoF=()=>logo().replace('var(--ink)','var(--sfin)').replace('var(--bg)','var(--fin)');
 const PAGE=location.pathname.split('/').pop()||'index.html';
-function cadre(){pose();const L=[['index.html','n_acc'],['index.html#styles','n_sty'],['tarifs.html','n_tar'],['aide.html','n_aid']];
+function cadre(){pose();const L=[['index.html','n_acc'],['tarifs.html','n_tar'],['aide.html','n_aid']];
  $('hd').innerHTML='<a class="marque" href="index.html">'+logo()+'Bookfinder</a><nav aria-label="Bookfinder">'+L.map(x=>'<a href="'+x[0]+'"'+(x[0]===PAGE?' aria-current="page"':'')+'>'+t(x[1])+'</a>').join('')+'</nav><select id="lg" aria-label="'+t('langue')+'" onchange="setLang(this.value)">'+LG.map(l=>'<option value="'+l+'"'+(l===lang?' selected':'')+'>'+l.toUpperCase()+'</option>').join('')+'</select><a class="bt" href="app.html">'+t('openapp')+'</a>';
  $('ft').innerHTML='<a class="marque" href="index.html">'+logoF()+'Bookfinder</a>'+[['tarifs.html','n_tar']].map(x=>'<a href="'+x[0]+'">'+t(x[1])+'</a>').join('')}
 function setLang(v){if(!LG.includes(v))return;lang=v;upd({lang:v});render()}
