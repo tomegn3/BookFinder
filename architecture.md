@@ -209,3 +209,8 @@ Ambiance Jour toute blanche et épurée (règles `html[data-sty][data-t=immjour]
 - « Que lire maintenant ? » (`quIdee`) : genres évités écartés s'il reste d'autres livres ; points pour un genre aimé (3), un auteur déjà noté 4 ou 5 (2), un coup de cœur d'ami (2), plus une part de hasard que « D'autres idées » renouvelle. La raison s'affiche sous chaque idée.
 - Recherche par description : quand on tape des mots, `dsCherche` les cherche dans les résumés et les notes des livres (mots outils retirés, en quatre langues). Section « livres dont le résumé ou vos notes en parlent », avec un extrait. Aucun réseau.
 - Mode invité : repère local `bf3_invite` (jamais synchronisé). Recherche seule, barre du bas cachée, fiche en lecture seule (place ou état, jamais le nom de l'emprunteur). Sortie par une petite addition.
+
+## Chantier 59 : Découvrir suit vos goûts
+- `recoInto` est remplacé : les suggestions « Selon vos goûts : … » viennent d'abord des genres aimés (2 au plus), sinon du genre le plus présent qui n'est pas évité.
+- Les livres du catalogue dont le genre (`genreOf`) ou les catégories correspondent à un genre évité sont écartés, de même que les livres de vos genres évités comme point de départ « Parce que vous avez… ».
+- La mémoire des suggestions (`bf3reco`) tient compte des goûts : un changement de goût donne de nouvelles suggestions.

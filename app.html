@@ -4121,5 +4121,28 @@ Mode invité terminé.|Guest mode off.|Modo invitado terminado.|Gastmodus beende
 Introuvable|Missing|Perdido|Unauffindbar
 dernière place connue :|last known spot:|último lugar conocido:|letzter bekannter Platz:`.split('\n').forEach(l=>{const x=l.split('|');if(x.length===4&&!TD[x[0]])TD[x[0]]=x.slice(1)});
 
+/* ----- Chantier 59 : Découvrir suit vos goûts (genres aimés en priorité, genres évités écartés) ----- */
+const dcG=()=>{const L=gtL();return{oui:L.filter(e=>e.x==='+').map(e=>String(e.who).trim()),non:L.filter(e=>e.x==='-').map(e=>gtF(e.who))}};
+/* un livre du catalogue est écarté si son genre (ou ses catégories) correspond à un genre évité */
+const dcEvite=(b,non)=>{if(!non.length)return false;const g=gtF(genreOf(b)),a=gtF(b.gAll||b.genre||'');return non.some(n=>n&&(g===n||(g&&g.includes(n))||a.includes(n)))};
+const dcSujet=g=>{const e=GEN.find(x=>gtF(x[0])===gtF(g));return e?e[1]:g};
+recoInto=async function(){const el=$('reco');if(!el||!S.it.length)return;const G=dcG();
+ const seeds=S.it.filter(i=>i.kind==='book'&&i.author&&!G.non.includes(gtF(i.genre))).sort((a,b)=>(b.rating||0)-(a.rating||0)||b.id-a.id),au=[...new Set(seeds.map(i=>i.author))].slice(0,3),cnt={};
+ S.it.forEach(i=>{if(i.genre&&!G.non.includes(gtF(i.genre)))cnt[i.genre]=(cnt[i.genre]||0)+1});
+ const gs=G.oui.length?G.oui.slice(0,2).map(g=>({g,k:'o'})):Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,1).filter(g=>GEN.some(x=>x[0]===g)).map(g=>({g,k:'g'}));
+ const sig='59|'+au.join('|')+'#'+gs.map(x=>x.k+x.g).join(',')+'#'+G.non.join(',')+'#'+S.it.length;
+ let C=null;try{C=JSON.parse(localStorage.getItem('bf3reco'))}catch(e){}
+ if(!C||C.sig!==sig||Date.now()-C.t>864e5){
+  try{const rows=[],own=new Set(S.it.map(i=>fold(i.title))),ok=b=>b.cover&&!own.has(fold(b.title))&&!FI.adulte(b)&&!dcEvite(b,G.non);
+   for(const x of gs){const L=(await gb('subject:"'+dcSujet(x.g)+'"',20,'&langRestrict=fr&bas')).filter(ok);if(L.length)rows.push({k:x.k,l:x.g,b:L.slice(0,8)})}
+   for(const a of au){const sd=seeds.find(i=>i.author===a),L=(await gb('inauthor:"'+a+'"',14,'&bas')).filter(ok);if(L.length)rows.push({k:'a',l:sd.title,b:L.slice(0,8)})}
+   C={sig,t:Date.now(),rows};localStorage.setItem('bf3reco',JSON.stringify(C))}catch(e){return}}
+ if(!$('reco'))return;
+ const tt=r=>r.k==='a'?'Parce que vous avez '+esc(r.l):r.k==='o'?'Selon vos goûts : '+esc(r.l):'Dans vos genres préférés : '+esc(r.l);
+ const h=C.rows.map(r=>({...r,b:r.b.filter(b=>!FI.adulte(b)&&!dcEvite(b,G.non))})).filter(r=>r.b.length).map(r=>'<h3 style="margin:16px 0 8px">'+tt(r)+'</h3><div class="rowc">'+r.b.map(b=>{const n=gv.push(b)-1;return'<div class="rc"><button type="button" class="rcb" onclick="bkV(gv['+n+'])"><img src="'+esc(b.cover)+'" alt="" loading="lazy" onerror="this.closest(\'.rc\').remove()"><b>'+esc(b.title)+'</b></button><span class="mu sm">'+esc(b.author)+'</span><button class="lk" onclick="wAdd('+n+')">+ Wishlist</button>'+ouB(b)+'</div>'}).join('')+'</div>').join('');
+ $('reco').innerHTML=h?'<h2>Suggestions pour vous</h2>'+h:''};
+/* une modification des goûts redemande les suggestions à la prochaine visite de Découvrir */
+PT.push([/^Selon vos goûts : (.+)$/,['Based on your tastes: $1','Según tus gustos: $1','Nach Ihrem Geschmack: $1']]);
+
 save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open],#prdg.open'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>
