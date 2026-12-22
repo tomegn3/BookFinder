@@ -3785,5 +3785,9 @@ PT.push([/^(\d+) livres ajoutés\.$/,['$1 books added.','$1 libros añadidos.','
  [/^(\d+) rangements reviennent au domicile principal\.$/,['$1 pieces of storage go back to the main home.','$1 muebles vuelven al domicilio principal.','$1 Möbel kehren zum Hauptwohnsitz zurück.']],
  [/^Ajouter \((\d+)\)$/,['Add ($1)','Añadir ($1)','Hinzufügen ($1)']]);
 
+/* ===== Chantier 54 : en-tête allégé ===== */
+/* Le bouton Profil et le choix de la langue font doublon avec l'onglet Profil de la barre du bas et la carte Langue de Profil : retirés de l'en-tête. */
+const hd54=hdr;hdr=function(){hd54();const h=$('bfh');if(h)h.querySelectorAll('.lg,button[onclick="go(\'pf\')"]').forEach(e=>e.remove())};
+
 save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open],#prdg.open'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>
