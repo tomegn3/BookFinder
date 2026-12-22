@@ -186,3 +186,12 @@ Ambiance Jour toute blanche et épurée (règles `html[data-sty][data-t=immjour]
   - L'étiquette imprimée d'un carton liste ses 12 premiers titres.
   - Le scanner intégré lit seulement les codes EAN-13 : un QR se vise avec l'appareil photo du téléphone.
 - `EX.dem` est réaffecté pour la même raison que `EX.bil`.
+
+## Chantier 55 : vitrine
+- `vitrine.js` (`BFV`) et la page `vitrine.html#v=<code>`. Une vitrine montre toute la bibliothèque (`s='a'`), un meuble (`'f<id>'`) ou une collection (`'c<id>'`).
+- Firestore : `vitrines/{code}` = {`de` compte, `t` titre ≤ 60, `s`, `d` = `[1, lignes]` ≤ 900 000 caractères}. Le code a 22 caractères tirés au hasard : c'est le seul moyen d'y arriver.
+- Une ligne = celle de `partage.js` (`BP.rang`) + le genre en 6ᵉ position. Au plus 5 000 livres, les premiers par ordre alphabétique. Ne jamais y ajouter : place, étagère, lectures, notes, prêts, photos, e-mail.
+- Lecture sans compte et sans clé (`fetch` direct, `allow get: if true`). Le propriétaire liste ses vitrines par `de == uid`, 10 au plus.
+- Après chaque synchronisation réussie (`BFS.apres`), `BFV.suit` réécrit seulement les vitrines dont le contenu a changé. Une requête par session pour connaître ses vitrines ; après une erreur, pause de 10 minutes.
+- « Supprimer mon compte » efface aussi les vitrines (`synchro.js` appelle `BFV.efface`).
+- Carte « Vitrines » dans Profil, après le foyer. Règles : `regles-firestore-chantier55.txt` (à coller **avant** de publier, sinon la carte affiche « pas encore activées »).

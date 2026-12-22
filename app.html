@@ -251,7 +251,7 @@ html[data-sty][data-t=immjour] .star:not(.on){color:#8f8f8f}
 <main id="app"></main>
 <div id="md" class="md" onclick="if(event.target===this)closeM()"></div>
 <nav id="nav"></nav>
-<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script><script src="qr.js"></script><script src="pdf.js"></script><script src="partage.js"></script><script src="amis.js"></script><script src="foyer.js"></script><script src="messages.js"></script><script src="questions.js"></script><script src="profil.js"></script><script src="proches.js"></script><script src="nouveautes.js"></script><script src="carte.js"></script>
+<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script><script src="qr.js"></script><script src="pdf.js"></script><script src="partage.js"></script><script src="amis.js"></script><script src="foyer.js"></script><script src="vitrine.js"></script><script src="messages.js"></script><script src="questions.js"></script><script src="profil.js"></script><script src="proches.js"></script><script src="nouveautes.js"></script><script src="carte.js"></script>
 <script>
 const K={
 book:{l:'Livres',cr:'Auteur',pu:'Éditeur',co:'Collection',ic:'📖',g:['Roman','Policier','Science-fiction','Fantasy','Biographie','Histoire','Essai','BD et manga','Jeunesse','Poésie','Cuisine','Sciences','Art','Voyage','Autre']},
@@ -3788,6 +3788,102 @@ PT.push([/^(\d+) livres ajoutés\.$/,['$1 books added.','$1 libros añadidos.','
 /* ===== Chantier 54 : en-tête allégé ===== */
 /* Le bouton Profil et le choix de la langue font doublon avec l'onglet Profil de la barre du bas et la carte Langue de Profil : retirés de l'en-tête. */
 const hd54=hdr;hdr=function(){hd54();const h=$('bfh');if(h)h.querySelectorAll('.lg,button[onclick="go(\'pf\')"]').forEach(e=>e.remove())};
+
+/* ===== Chantier 55 : vitrine (vitrine.js). Un lien vers toute la bibliothèque, un meuble ou une collection, lisible sans compte.
+   Seuls partent titre, auteur, type, ISBN, couverture de catalogue et genre. Le lien peut être coupé à tout moment. ===== */
+let VT=null,vtOcc=false;
+const vtE={acces:'Les vitrines ne sont pas encore activées sur ce service.',reseau:'Pas d\'Internet : réessayez quand le réseau sera revenu.',quota:'Limite gratuite du jour atteinte. Réessayez demain.',session:'Votre connexion a expiré : reconnectez-vous dans Profil.',conflit:'Cela vient de changer sur un autre appareil. L\'écran a été actualisé.',trop:'10 vitrines au maximum : coupez-en une d\'abord.',portee:'Ce meuble ou cette collection n\'existe plus.'},vtErr=x=>vtE[x&&x.c]||'Le service ne répond pas. Réessayez dans un moment.';
+const vtLien=c=>new URL('vitrine.html',location.href).href.split(/[?#]/)[0]+'#v='+c;
+const vtNbT=n=>n===0?'Aucun livre pour l\'instant':n===1?'1 livre':n+' livres';
+function vtPortee(s){if(s==='a')return'<span>Toute la bibliothèque</span>';const f=s[0]==='f',id=+s.slice(1),o=f?S.fu.find(x=>x.id===id):colsL().find(c=>c.id===id);
+ return o?'<span>'+(f?'Meuble':'Collection')+'</span> « <span data-nt>'+esc(f?o.name:o.who)+'</span> »':'<span class="vt55x">'+(f?'Ce meuble n\'existe plus.':'Cette collection n\'existe plus.')+'</span>'}
+function vtHtml(){const e=BFS.etat();let h='<h3>Vitrines</h3><p class="mu">Un lien vers toute votre bibliothèque, un meuble ou une collection. Qui a le lien voit les titres, les auteurs, les couvertures et les genres, sans compte. Jamais où sont vos livres, ni vos lectures, vos notes ou vos prêts.</p>';
+ if(!e.ok)return h+'<p class="mu">Il faut un compte de synchronisation (gratuit) : voir Synchronisation, plus haut.</p>';
+ if(!e.ve)return h+'<p class="mu">Confirmez d\'abord votre adresse e-mail.</p>';
+ if(!VT)return h+'<p class="mu" role="status">Chargement…</p>';
+ if(VT.err)return h+'<p class="mu">'+esc(VT.err)+'</p><button class="btn g" onclick="vtCharge()">Réessayer</button>';
+ h+=VT.l.map((V,k)=>{const n=BFV.compte(V.d);return'<div class="vt55"><b data-nt>'+esc(V.t)+'</b><div class="mu sm">'+vtPortee(V.s)+'</div><div class="mu sm">'+(n>1?'<span data-nt>'+n+'</span> <span>livres</span>':'<span>'+vtNbT(n)+'</span>')+'</div><div class="row w vt55b"><button class="btn g" onclick="vtVoir('+k+')">Lien</button><button class="btn g" onclick="vtNom('+k+')">Renommer</button><button class="btn g" onclick="vtCoupe('+k+')">Couper le lien</button></div></div>'}).join('');
+ if(!VT.l.length)h+='<p class="mu">Aucune vitrine pour l\'instant.</p>';
+ return h+(VT.l.length<BFV.MAXV?'<button class="btn g" onclick="vtCree()">Créer une vitrine</button>':'<p class="mu">10 vitrines au maximum.</p>')}
+const vtDraw=()=>{const c=$('vit');if(c)c.innerHTML=vtHtml()};
+async function vtCharge(){const c=$('vit');if(!c)return;const e=BFS.etat();if(e.ok&&e.ve){try{VT={l:(await BFV.mes()).slice()}}catch(x){VT={err:vtErr(x)}}}vtDraw()}
+async function vtFait(f,ok){if(vtOcc)return false;vtOcc=true;document.querySelectorAll('#vit button,#dg button').forEach(b=>b.disabled=true);let bien=false;
+ try{await f();bien=true;dgx();if(ok)toast(ok)}catch(x){dgx();toast(vtErr(x))}finally{vtOcc=false}await vtCharge();return bien}
+const vtDef=s=>{if(s==='a')return trS('Ma bibliothèque');const f=s[0]==='f',id=+s.slice(1),o=f?S.fu.find(x=>x.id===id):colsL().find(c=>c.id===id);return o?String(f?o.name:o.who):''};
+function vtCree(){BF.sync(S);const fu=S.fu.slice().sort((a,b)=>String(a.room||'').localeCompare(String(b.room||''))||String(a.name).localeCompare(String(b.name))),co=colsL();
+ const op=(v,l)=>'<option value="'+v+'">'+l+'</option>';
+ const o=dg('<h3>Créer une vitrine</h3><label for="vt_s">Que montrer ?</label><select id="vt_s" data-nt>'+op('a',esc(trS('Toute la bibliothèque')))+
+  (fu.length?'<optgroup label="'+esc(trS('Meubles'))+'">'+fu.map(f=>op('f'+f.id,esc(f.name)+(f.room?' · '+esc(f.room):''))).join('')+'</optgroup>':'')+
+  (co.length?'<optgroup label="'+esc(trS('Collections'))+'">'+co.map(c=>op('c'+c.id,esc(c.who))).join('')+'</optgroup>':'')+
+  '</select><label for="vt_t">Titre, vu par qui a le lien</label><input id="vt_t" maxlength="60"><p class="mu sm" id="vt_n" role="status" data-nt></p><p class="mu sm">Qui a le lien voit les titres, les auteurs, les couvertures et les genres. Jamais où sont vos livres.</p><div class="row" style="margin-top:14px"><button class="btn g" style="margin:0" onclick="dgx()">Annuler</button><button class="btn" style="margin:0" id="vt_ok">Créer</button></div>');
+ const s=o.querySelector('#vt_s'),t=o.querySelector('#vt_t'),n=o.querySelector('#vt_n');let auto=true;
+ const maj=()=>{if(auto)t.value=vtDef(s.value);const C=BFV.contenu(S,s.value);n.textContent=trS(vtNbT(C.n))+(C.n<C.tous?' '+trS('Une vitrine montre au plus 5 000 livres : les premiers par ordre alphabétique.'):'')};
+ s.onchange=maj;t.oninput=()=>{auto=!t.value.trim()};maj();s.focus();
+ o.querySelector('#vt_ok').onclick=()=>{const v=s.value,ti=t.value.trim()||vtDef(v)||trS('Ma bibliothèque');let c='';
+  vtFait(async()=>{BF.sync(S);c=await BFV.cree(S,v,ti)}).then(ok=>{if(ok&&c)vtLienDg(c,1)})}}
+function vtLienDg(c,neuf){const u=vtLien(c);
+ const o=dg('<h3>'+(neuf?'Votre vitrine est prête':'Le lien de votre vitrine')+'</h3><p>Toute personne qui a ce lien peut voir ces livres, sans compte. Elle ne voit jamais où ils sont rangés.</p><p class="mu">La vitrine suit vos changements. Vous pouvez couper le lien à tout moment dans Profil.</p><input id="vt_u" readonly aria-label="'+esc(trS('Lien de la vitrine'))+'" value="'+esc(u)+'"><div class="row w">'+(navigator.share?'<button class="btn" id="vt_v">Envoyer le lien</button>':'')+'<button class="btn'+(navigator.share?' g':'')+'" id="vt_k">Copier le lien</button><a class="btn g" href="'+esc(u)+'" target="_blank" rel="noopener">Voir la vitrine</a><button class="btn g" onclick="dgx()">Fermer</button></div>');
+ const cp=async()=>{try{await navigator.clipboard.writeText(u);toast('Lien copié.')}catch(e){const x=$('vt_u');x.focus();x.select();toast('Copiez le lien affiché.')}};o.querySelector('#vt_k').onclick=cp;const v=o.querySelector('#vt_v');if(v)v.onclick=()=>navigator.share({url:u}).then(()=>dgx(),e=>{if(!e||e.name!=='AbortError')cp()})}
+const vtV=k=>VT&&VT.l&&VT.l[k];
+function vtVoir(k){const V=vtV(k);if(V)vtLienDg(V.code)}
+function vtNom(k){const V=vtV(k);if(!V)return;askd('Renommer la vitrine',[{id:'t',l:'Titre, vu par qui a le lien',v:V.t}],v=>{const t=String(v.t||'').trim();if(!t){toast('Donnez un titre.');return false}setTimeout(()=>vtFait(()=>BFV.renomme(V,t),'Vitrine renommée.'),0)},'Enregistrer');const i=$('d_t');if(i)i.maxLength=60}
+function vtCoupe(k){const V=vtV(k);if(!V)return;sured('Couper ce lien ?','Le lien ne marchera plus pour personne, tout de suite. Vos livres ne changent pas.',()=>vtFait(()=>BFV.coupe(V),'Lien coupé.'),'Couper le lien')}
+/* la carte vient après le foyer, ou après la synchronisation */
+const vpV=vPf;vPf=function(){vpV();const a=$('foy')||$('sy');if(a&&!$('vit')){VT=null;a.insertAdjacentHTML('afterend','<div class="cd" id="vit">'+vtHtml()+'</div>');vtCharge()}};
+/* après une synchronisation réussie, les vitrines suivent les changements */
+const apV=BFS.apres;BFS.apres=()=>{apV();const e=BFS.etat();if(!e.ok||!e.ve||BF.unreadable())return;BF.sync(S);BFV.suit(S).then(ch=>{if(ch&&$('vit')&&!vtOcc&&VT&&!VT.err){VT={l:(BFV.liste()||[]).slice()};vtDraw()}})};
+document.head.insertAdjacentHTML('beforeend','<style>.vt55{padding:12px 0;border-top:1px solid var(--bd,#e5e5e5)}.vt55 b{display:block;overflow-wrap:anywhere}.vt55b{gap:6px;margin-top:8px;flex-wrap:wrap}.vt55b .btn{margin:0}.vt55x{color:#a3271f}#vit select{width:100%}</style>');
+/* confidentialité */
+COMPTE47.push(`Vitrine : si vous créez une vitrine, son titre et la liste des livres montrés (titre, auteur, type, ISBN, couverture de catalogue, genre) sont enregistrés chez Firebase. Toute personne qui a le lien peut les lire, sans compte. Le lien n'est cherchable nulle part. « Couper le lien » ou « Supprimer mon compte » l'efface aussitôt.`);
+`Vitrines|Shelves|Escaparates|Regale
+Un lien vers toute votre bibliothèque, un meuble ou une collection. Qui a le lien voit les titres, les auteurs, les couvertures et les genres, sans compte. Jamais où sont vos livres, ni vos lectures, vos notes ou vos prêts.|A link to your whole library, a piece of furniture or a collection. Anyone with the link sees the titles, authors, covers and genres, without an account. Never where your books are, nor your reading, notes or loans.|Un enlace a toda tu biblioteca, a un mueble o a una colección. Quien tenga el enlace ve los títulos, los autores, las portadas y los géneros, sin cuenta. Nunca dónde están tus libros, ni tus lecturas, notas o préstamos.|Ein Link zu Ihrer ganzen Bibliothek, einem Möbelstück oder einer Sammlung. Wer den Link hat, sieht Titel, Autoren, Cover und Genres, ohne Konto. Nie, wo Ihre Bücher stehen, und auch nicht Ihre Lektüren, Notizen oder Ausleihen.
+Il faut un compte de synchronisation (gratuit) : voir Synchronisation, plus haut.|You need a sync account (free): see Sync, above.|Necesitas una cuenta de sincronización (gratuita): ver Sincronización, más arriba.|Sie brauchen ein Synchronisierungskonto (kostenlos): siehe Synchronisierung, weiter oben.
+Confirmez d'abord votre adresse e-mail.|Confirm your email address first.|Confirma primero tu dirección de correo.|Bestätigen Sie zuerst Ihre E-Mail-Adresse.
+Toute la bibliothèque|Whole library|Toda la biblioteca|Ganze Bibliothek
+Meuble|Furniture|Mueble|Möbelstück
+Collection|Collection|Colección|Sammlung
+Meubles|Furniture|Muebles|Möbel
+Collections|Collections|Colecciones|Sammlungen
+Ce meuble n'existe plus.|This piece of furniture no longer exists.|Este mueble ya no existe.|Dieses Möbelstück gibt es nicht mehr.
+Cette collection n'existe plus.|This collection no longer exists.|Esta colección ya no existe.|Diese Sammlung gibt es nicht mehr.
+Ce meuble ou cette collection n'existe plus.|This furniture or collection no longer exists.|Este mueble o esta colección ya no existe.|Dieses Möbelstück oder diese Sammlung gibt es nicht mehr.
+livres|books|libros|Bücher
+1 livre|1 book|1 libro|1 Buch
+Aucun livre pour l'instant|No books yet|Ningún libro por ahora|Noch keine Bücher
+Lien|Link|Enlace|Link
+Renommer|Rename|Renombrar|Umbenennen
+Couper le lien|Turn off the link|Desactivar el enlace|Link abschalten
+Aucune vitrine pour l'instant.|No shelf yet.|Ningún escaparate por ahora.|Noch kein Regal.
+Créer une vitrine|Create a shelf|Crear un escaparate|Regal erstellen
+10 vitrines au maximum.|10 shelves at most.|10 escaparates como máximo.|Höchstens 10 Regale.
+Ma bibliothèque|My library|Mi biblioteca|Meine Bibliothek
+Que montrer ?|What to show?|¿Qué mostrar?|Was zeigen?
+Titre, vu par qui a le lien|Title, seen by anyone with the link|Título, visto por quien tenga el enlace|Titel, sichtbar für alle mit dem Link
+Qui a le lien voit les titres, les auteurs, les couvertures et les genres. Jamais où sont vos livres.|Anyone with the link sees the titles, authors, covers and genres. Never where your books are.|Quien tenga el enlace ve los títulos, los autores, las portadas y los géneros. Nunca dónde están tus libros.|Wer den Link hat, sieht Titel, Autoren, Cover und Genres. Nie, wo Ihre Bücher stehen.
+Créer|Create|Crear|Erstellen
+Une vitrine montre au plus 5 000 livres : les premiers par ordre alphabétique.|A shelf shows at most 5,000 books: the first ones in alphabetical order.|Un escaparate muestra como máximo 5000 libros: los primeros por orden alfabético.|Ein Regal zeigt höchstens 5.000 Bücher: die ersten in alphabetischer Reihenfolge.
+Votre vitrine est prête|Your shelf is ready|Tu escaparate está listo|Ihr Regal ist fertig
+Le lien de votre vitrine|Your shelf's link|El enlace de tu escaparate|Der Link zu Ihrem Regal
+Toute personne qui a ce lien peut voir ces livres, sans compte. Elle ne voit jamais où ils sont rangés.|Anyone with this link can see these books, without an account. They never see where the books are kept.|Cualquier persona con este enlace puede ver estos libros, sin cuenta. Nunca ve dónde están guardados.|Jede Person mit diesem Link kann diese Bücher sehen, ohne Konto. Sie sieht nie, wo sie stehen.
+La vitrine suit vos changements. Vous pouvez couper le lien à tout moment dans Profil.|The shelf follows your changes. You can turn off the link at any time in Profile.|El escaparate sigue tus cambios. Puedes desactivar el enlace en cualquier momento en Perfil.|Das Regal folgt Ihren Änderungen. Sie können den Link jederzeit unter Profil abschalten.
+Lien de la vitrine|Shelf link|Enlace del escaparate|Link zum Regal
+Envoyer le lien|Send the link|Enviar el enlace|Link senden
+Copier le lien|Copy the link|Copiar el enlace|Link kopieren
+Voir la vitrine|View the shelf|Ver el escaparate|Regal ansehen
+Fermer|Close|Cerrar|Schließen
+Lien copié.|Link copied.|Enlace copiado.|Link kopiert.
+Copiez le lien affiché.|Copy the link shown.|Copia el enlace mostrado.|Kopieren Sie den angezeigten Link.
+Renommer la vitrine|Rename the shelf|Renombrar el escaparate|Regal umbenennen
+Enregistrer|Save|Guardar|Speichern
+Donnez un titre.|Enter a title.|Escribe un título.|Geben Sie einen Titel ein.
+Vitrine renommée.|Shelf renamed.|Escaparate renombrado.|Regal umbenannt.
+Couper ce lien ?|Turn off this link?|¿Desactivar este enlace?|Diesen Link abschalten?
+Le lien ne marchera plus pour personne, tout de suite. Vos livres ne changent pas.|The link will stop working for everyone, right away. Your books do not change.|El enlace dejará de funcionar para todos, de inmediato. Tus libros no cambian.|Der Link funktioniert sofort für niemanden mehr. Ihre Bücher bleiben unverändert.
+Lien coupé.|Link turned off.|Enlace desactivado.|Link abgeschaltet.
+Les vitrines ne sont pas encore activées sur ce service.|Shelves are not activated on this service yet.|Los escaparates aún no están activados en este servicio.|Regale sind für diesen Dienst noch nicht aktiviert.
+10 vitrines au maximum : coupez-en une d'abord.|10 shelves at most: turn one off first.|10 escaparates como máximo: desactiva uno primero.|Höchstens 10 Regale: schalten Sie zuerst eines ab.
+Vitrine : si vous créez une vitrine, son titre et la liste des livres montrés (titre, auteur, type, ISBN, couverture de catalogue, genre) sont enregistrés chez Firebase. Toute personne qui a le lien peut les lire, sans compte. Le lien n'est cherchable nulle part. « Couper le lien » ou « Supprimer mon compte » l'efface aussitôt.|Shelf: if you create a shelf, its title and the list of books shown (title, author, type, ISBN, catalogue cover, genre) are stored with Firebase. Anyone with the link can read them, without an account. The link cannot be found by searching anywhere. "Turn off the link" or "Delete my account" erases it at once.|Escaparate: si creas un escaparate, su título y la lista de libros mostrados (título, autor, tipo, ISBN, portada de catálogo, género) se guardan en Firebase. Cualquier persona con el enlace puede leerlos, sin cuenta. El enlace no se puede encontrar buscando. «Desactivar el enlace» o «Eliminar mi cuenta» lo borra al instante.|Regal: Wenn Sie ein Regal erstellen, werden sein Titel und die Liste der gezeigten Bücher (Titel, Autor, Art, ISBN, Katalog-Cover, Genre) bei Firebase gespeichert. Jede Person mit dem Link kann sie lesen, ohne Konto. Der Link ist nirgends über eine Suche auffindbar. „Link abschalten“ oder „Mein Konto löschen“ löscht es sofort.`.split('\n').forEach(l=>{const x=l.split('|');if(x.length===4&&!TD[x[0]])TD[x[0]]=x.slice(1)});
+PT.push([/^(\d+) livres$/,['$1 books','$1 libros','$1 Bücher']]);
 
 save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open],#prdg.open'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>

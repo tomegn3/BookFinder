@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr" data-t="contemp"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Une vitrine de livres · Bookfinder</title><meta name="description" content="Une vitrine de livres partagée avec Bookfinder."><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="site.css?v=17"><style>
+.liv{list-style:none;margin:0;padding:0;display:grid;gap:0 48px}@media(min-width:860px){.liv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.liv li{display:flex;gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--bd)}
+.cou{position:relative;flex:none;width:68px;height:102px;border-radius:5px;overflow:hidden;display:grid;place-items:center;padding:6px;background:var(--champ);color:var(--sur);font:700 11px/1.15 var(--ti);text-align:center;overflow-wrap:anywhere}.cou img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.liv b{display:block;font-size:1.08rem;line-height:1.25;overflow-wrap:anywhere}.liv .tx{flex:1;min-width:0}.liv .ge{display:block;font-size:14px;opacity:.8;margin-top:2px}
+.env{min-height:44px;margin-top:6px;padding:6px 0;border:0;background:none;color:var(--lien);font:700 16px var(--tx);text-decoration:underline;cursor:pointer;text-align:left}.fait{display:block;margin-top:8px;font-weight:700}
+.cher{width:100%;max-width:34em;min-height:48px;margin:0 0 8px;padding:10px 14px;border:1px solid var(--bd);border-radius:8px;font:16px var(--tx);background:transparent;color:inherit}
+.plus{margin-top:24px}.vtt{overflow-wrap:anywhere}
+</style></head><body>
+<header id="hd"></header>
+<main id="root"></main>
+<footer id="ft"></footer>
+<script src="storage.js"></script><script src="site.js?v=18"></script><script src="partage.js"></script><script src="vitrine.js"></script>
+<script>
+textes(`
+h0|Une vitrine de livres|A shelf of books|Un escaparate de libros|Ein Bücherregal zum Anschauen
+pr|Quelqu'un vous montre ses livres avec Bookfinder.|Someone is showing you their books with Bookfinder.|Alguien te muestra sus libros con Bookfinder.|Jemand zeigt Ihnen seine Bücher mit Bookfinder.
+un|1 titre|1 title|1 título|1 Titel
+nb|{n} titres|{n} titles|{n} títulos|{n} Titel
+vu|{n} titres affichés sur {m}|{n} of {m} titles shown|{n} de {m} títulos mostrados|{n} von {m} Titeln angezeigt
+ch|Chercher un titre, un auteur ou un genre|Search for a title, an author or a genre|Buscar un título, un autor o un género|Titel, Autor oder Genre suchen
+rien|Aucun titre ne correspond.|No title matches.|Ningún título coincide.|Kein Titel passt.
+vide|Cette vitrine est vide pour le moment.|This shelf is empty for now.|Este escaparate está vacío por ahora.|Dieses Regal ist im Moment leer.
+plus|Afficher plus de titres|Show more titles|Mostrar más títulos|Mehr Titel anzeigen
+add|Ajouter à ma wishlist|Add to my wishlist|Añadir a mi lista de deseos|Zur Wunschliste hinzufügen
+ok|Dans votre wishlist|In your wishlist|En tu lista de deseos|Auf Ihrer Wunschliste
+la|Déjà chez vous|Already at your place|Ya lo tienes en casa|Schon bei Ihnen
+non|Ajout impossible : le stockage de ce navigateur est plein ou illisible.|Could not add it: this browser's storage is full or unreadable.|No se pudo añadir: el almacenamiento de este navegador está lleno o es ilegible.|Hinzufügen nicht möglich: Der Speicher dieses Browsers ist voll oder nicht lesbar.
+ici|Les titres ajoutés vont dans Bookfinder, dans ce navigateur. Ils ne sont pas envoyés à la personne qui partage cette vitrine.|Titles you add go into Bookfinder in this browser. They are not sent to the person who shares this shelf.|Los títulos que añadas van a Bookfinder, en este navegador. No se envían a la persona que comparte este escaparate.|Hinzugefügte Titel landen in Bookfinder in diesem Browser. Sie werden nicht an die Person gesendet, die dieses Regal teilt.
+ch0|Chargement…|Loading…|Cargando…|Wird geladen…
+e1|Ce lien est incomplet|This link is incomplete|Este enlace está incompleto|Dieser Link ist unvollständig
+e2|La vitrine ne peut pas être lue. Demandez à la personne de vous renvoyer le lien entier.|The shelf cannot be read. Ask the person to send you the whole link again.|No se puede leer el escaparate. Pide a la persona que te reenvíe el enlace completo.|Das Regal kann nicht gelesen werden. Bitten Sie die Person, den ganzen Link noch einmal zu senden.
+c1|Ce lien a été coupé|This link has been turned off|Este enlace se ha desactivado|Dieser Link wurde abgeschaltet
+c2|La personne qui partageait cette vitrine a arrêté de la partager.|The person who shared this shelf has stopped sharing it.|La persona que compartía este escaparate ha dejado de compartirlo.|Die Person, die dieses Regal geteilt hat, teilt es nicht mehr.
+r1|La vitrine ne répond pas|The shelf is not responding|El escaparate no responde|Das Regal antwortet nicht
+r2|Vérifiez votre connexion à Internet, puis réessayez.|Check your Internet connection, then try again.|Comprueba tu conexión a Internet y vuelve a intentarlo.|Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.
+r3|Le service est très demandé aujourd'hui. Réessayez plus tard.|The service is very busy today. Try again later.|El servicio está muy solicitado hoy. Inténtalo más tarde.|Der Dienst ist heute stark ausgelastet. Versuchen Sie es später noch einmal.
+r4|Cette vitrine n'est pas disponible pour le moment.|This shelf is not available at the moment.|Este escaparate no está disponible por el momento.|Dieses Regal ist im Moment nicht verfügbar.
+re|Réessayer|Try again|Reintentar|Erneut versuchen
+bf|Et vos livres, où sont-ils ?|And where are your own books?|¿Y dónde están tus libros?|Und wo sind Ihre Bücher?
+bf2|Bookfinder vous dit sur quelle étagère est rangé chaque livre. C'est gratuit et sans compte.|Bookfinder tells you which shelf each book is on. It is free and needs no account.|Bookfinder te dice en qué estante está cada libro. Es gratis y sin cuenta.|Bookfinder sagt Ihnen, in welchem Regal jedes Buch steht. Kostenlos und ohne Konto.
+`);
+const PAS=120;let v=null,ec='ch',q='',vu=PAS;
+const code=()=>(/^#v=([A-Za-z0-9_-]{22})$/.exec(location.hash)||[])[1]||'';
+const meme=(a,i)=>(i.isbn&&String(a.isbn||'').replace(/[^0-9Xx]/g,'').toUpperCase()===i.isbn)||((plie(a.title)||a.title)===(plie(i.title)||i.title)&&(!a.author||!i.author||plie(a.author)===plie(i.author)));
+const etat=i=>(S.it||[]).some(a=>!BF.gone(a)&&meme(a,i))?'la':(S.wi||[]).some(a=>meme(a,i))?'ok':'';
+const acte=(i,n)=>{const e=etat(i);return e?'<span class="fait" tabindex="-1">✓ '+t(e)+'</span>':'<button class="env" onclick="ajoute('+n+')">'+t('add')+'</button><span class="fait" role="alert"></span>'};
+/* la bibliothèque est relue juste avant d'écrire : un autre onglet a pu la changer */
+function ajoute(n){const i=v.it[n],z=$('a'+n);S=ST();let ok=!BF.unreadable();if(ok&&!etat(i)){const w=(S.wi||[]).slice();w.unshift({id:Date.now()*1000+n%1000,title:i.title,author:i.author,kind:i.kind,cover:i.cover,isbn:i.isbn,genre:i.genre||''});ok=upd({wi:w});S=ST()}
+ if(ok){z.innerHTML=acte(i,n);const f=z.querySelector('.fait');if(f)f.focus()}else z.querySelector('.fait').textContent=t('non')}
+const trouve=()=>{const p=plie(q.trim());const L=v.it.map((i,n)=>[i,n]);return p?L.filter(([i])=>plie(i.title+' '+i.author+' '+(i.genre||'')).includes(p)):L};
+const carte=([i,n])=>'<li><div class="cou"><span aria-hidden="true">'+esc(i.title)+'</span>'+(i.cover?'<img src="'+esc(i.cover)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'</div><div class="tx"><b>'+esc(i.title)+'</b><span class="mu">'+esc(i.author)+'</span>'+(i.genre?'<span class="ge">'+esc(i.genre)+'</span>':'')+'<div id="a'+n+'">'+acte(i,n)+'</div></div></li>';
+function liste(){const L=trouve(),z=$('lv');if(!z)return;
+ z.innerHTML=L.length?'<ul class="liv">'+L.slice(0,vu).map(carte).join('')+'</ul>'+(L.length>vu?'<p class="mu plus" role="status">'+t('vu',{n:Math.min(vu,L.length),m:L.length})+'</p><button class="bt g" onclick="vu+=PAS*4;liste()">'+t('plus')+'</button>':''):'<p class="mu" role="status">'+t(v.it.length?'rien':'vide')+'</p>'}
+function render(){cadre();const T=v&&v.t?v.t:t('h0');document.title=(ec==='ok'?T:t({ch:'ch0',lien:'e1',coupe:'c1'}[ec]||'r1'))+' · Bookfinder';
+ const err=(a,b,r)=>'<section class="bande champ"><h1>'+t(a)+'</h1><p style="margin-top:16px;max-width:34em">'+t(b)+'</p>'+(r?'<p style="margin-top:20px"><button class="bt" onclick="charge()">'+t('re')+'</button></p>':'')+'</section>';
+ $('root').innerHTML=(ec==='ok'?'<section class="bande champ"><h1 class="vtt">'+esc(T)+'</h1><p style="margin-top:12px">'+t('pr')+'</p><p class="mu" style="margin-top:6px">'+(v.it.length===1?t('un'):t('nb',{n:v.it.length}))+'</p></section><section class="bande" style="padding-top:24px">'+(v.it.length>12?'<input class="cher" id="q" type="search" autocomplete="off" aria-label="'+esc(t('ch'))+'" placeholder="'+esc(t('ch'))+'" value="'+esc(q)+'" oninput="q=this.value;vu=PAS;liste()">':'')+'<div id="lv"></div><p class="mu" style="margin-top:24px;max-width:42em">'+t('ici')+'</p></section>'
+  :ec==='ch'?'<section class="bande champ"><h1>'+t('h0')+'</h1><p class="mu" style="margin-top:16px" role="status">'+t('ch0')+'</p></section>'
+  :ec==='lien'?err('e1','e2'):ec==='coupe'?err('c1','c2'):ec==='quota'?err('r1','r3',1):ec==='indispo'?err('r1','r4',1):err('r1','r2',1))+
+ '<section class="bande"><h2>'+t('bf')+'</h2><p style="margin:14px 0 22px;max-width:34em">'+t('bf2')+'</p><a class="bt" href="index.html">'+t('cta1')+'</a></section>';
+ if(ec==='ok')liste()}
+async function charge(){const c=code();v=null;q='';vu=PAS;if(!c){ec='lien';return render()}ec='ch';render();
+ try{v=await BFV.lit(c);ec='ok'}catch(x){ec=x&&x.c||'panne'}if(code()===c)render()}
+/* le changement de langue redessine la page : la vitrine déjà lue est gardée */
+addEventListener('hashchange',charge);charge();
+</script><script src="auto-refresh.js"></script></body></html>
