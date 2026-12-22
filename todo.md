@@ -72,3 +72,5 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 12. Connexion Apple (compte développeur payant)
 13. Chatbot intelligent, bibliothèque 3D générée depuis une photo, appli mobile native
 - Refonte immersive : chantier 40 (fondations : mur, bois, laiton, ambiances) fait. Suivants : accueil en meuble et livre qui s'allume, fiche, ajouter, rangements, profil.
+
+- [x] Chantier 41 : l'accueil devient le meuble (tranches dessinées, livre cherché allumé, choix du meuble, vue en liste). Style immersif seulement.

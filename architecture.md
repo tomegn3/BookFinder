@@ -147,3 +147,6 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 
 ## Protection des données (chantier 39)
 - `storage.js` : `BF.protege(S)` appelle `navigator.storage.persisted()`, puis `persist()` seulement s'il y a au moins un livre. Lancé par `BF.remind(S)` à l'ouverture. `BF.status(S)` ajoute la ligne `#bfProt` dans la carte Sauvegarde du Profil (active / non accordée / indisponible), en 4 langues. Ne lit ni n'écrit aucune donnée.
+
+## Chantier 41 : accueil en forme de meuble
+En style immersif, `homeRes` remplace le mur de couvertures (`#mur`) par `#imeu` : le meuble choisi (`S.immFu`, sinon celui qui a le plus de livres, hors cartons) dessiné étagère par étagère, une tranche par livre (`.isp`, couleur et taille tirées du titre, rien de stocké). Pendant une recherche, le meuble du premier livre rangé trouvé s'affiche au-dessus des résultats : les livres trouvés de ce meuble sont allumés (`.on`), les autres éteints (`.off`), et un encadré donne la place. Le petit plan `drawFu` n'est plus ajouté aux résultats dans ce cas. Styles classiques : rien ne change.

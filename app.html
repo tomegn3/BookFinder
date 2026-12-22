@@ -198,6 +198,23 @@ details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;fon
 .ime i{display:block;width:12px;height:36px;border-radius:2px 2px 0 0;background:#7b2e22}.ime i:nth-child(2n){height:31px;background:#2f4a3a}.ime i:nth-child(3n){height:39px;width:15px;background:#1d2c47}.ime i:nth-child(5n){background:#e2c25c;height:33px}.ime i:nth-child(7n){background:#5c3a4e;width:10px}
 .amb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}.amb .chip{min-height:44px}
 #clas{margin-top:14px;border-top:1px solid var(--bd);padding-top:6px}#clas>summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+
+/* ===== Chantier 41 : l'accueil devient le meuble ===== */
+#imeu{margin:18px 0 8px}#imeu .ih{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#imeu .ir{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}#imeu h2{margin:2px 0 0;font-size:1.6rem;line-height:1.1}
+#imeu select{width:auto;max-width:100%;min-height:44px;margin:0}#imeu .ich{display:flex;flex-direction:column;gap:2px}#imeu .ich label{margin:0}
+.imc{margin:14px -6px 0;border-radius:6px 6px 2px 2px;overflow:hidden;box-shadow:0 18px 30px -14px #0009;border:10px solid var(--w3);border-top:16px solid var(--w2);border-bottom:0}
+.imb{position:relative;display:flex;align-items:flex-end;gap:2px;height:150px;padding:22px 10px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;background:linear-gradient(180deg,#ffc8821f,transparent 45%,#0000002e),var(--baie,#2a1b10)}
+.imp{height:12px;background:linear-gradient(180deg,var(--w1,#b07e48),var(--w2,#8a5d32) 45%,var(--w3,#5a3a1e));box-shadow:0 8px 10px -6px #0009;position:relative;z-index:1}
+.imb .imet{position:absolute;right:10px;top:4px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--mu)}
+.imb .vi{align-self:center;margin:auto;font-size:14px;color:var(--mu)}
+.isp{position:relative;flex:none;border:0;padding:0;margin:0;cursor:pointer;overflow:hidden;border-radius:2px 2px 1px 1px;box-shadow:1px 0 0 #0007;transition:transform .2s ease,filter .2s ease,opacity .2s ease;font:inherit}
+.isp>span{position:absolute;left:0;right:0;top:9px;bottom:9px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;overflow:hidden;font:600 11px/1 var(--bf);letter-spacing:.02em;pointer-events:none}
+.isp:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+.isp.on{transform:translateY(-14px);box-shadow:0 0 0 3px #f2d27a,0 12px 18px #0009}.isp.off{filter:saturate(.4) brightness(.7);opacity:.5}
+.imx{display:flex;gap:10px;margin-top:14px}.imx .btn{flex:1;margin:0}
+.imo{display:flex;gap:12px;align-items:center;margin:12px 0 0}.imo .pv{font-size:1.15rem;font-weight:700;color:var(--pr);margin-top:2px}
+@media (prefers-reduced-motion:reduce){.isp{transition:none}}
 </style></head>
 <body>
 <main id="app"></main>
@@ -2822,6 +2839,30 @@ Bois sombre et laiton, doux pour les yeux le soir.|Dark wood and brass, easy on 
 Bois blond et mur crème, plus lisible en plein jour.|Light wood and cream walls, easier to read in daylight.|Madera clara y pared crema, más legible a plena luz.|Helles Holz und cremefarbene Wand, besser lesbar bei Tageslicht.
 Suit le réglage sombre de l'appareil, et passe en Soir de 19 h à 7 h.|Follows the device's dark setting, and switches to Evening from 7 pm to 7 am.|Sigue el ajuste oscuro del dispositivo y pasa a Noche de 19 h a 7 h.|Folgt der Dunkel-Einstellung des Geräts und wechselt von 19 bis 7 Uhr zu Abend.
 Styles classiques|Classic styles|Estilos clásicos|Klassische Stile`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
+
+/* ===== Chantier 41 : l'accueil devient le meuble (Bibliothèque immersive) ===== */
+const ISP=[['#7b2e22','#f6ead3'],['#2f4a3a','#f1e6cc'],['#1d2c47','#efe1c2'],['#8a6a3e','#fff5e2'],['#5c3a4e','#f6e8d8'],['#b8432c','#fbf1e0'],['#e2c25c','#2a2418'],['#efe9dc','#2a241c'],['#3a3f5c','#f1e6cc'],['#4d5b2f','#f6efd9'],['#6b1f1f','#e9d6a8'],['#0f1b2d','#f4e9d3']];
+const imH=x=>{let h=7;for(const c of String(x))h=(h*31+c.charCodeAt(0))%100003;return h};
+const imFus=()=>S.fu.filter(f=>shelvesOf(f.id).length);
+const imNb=f=>shelvesOf(f.id).reduce((a,s)=>a+onShelf(s.id).length,0);
+const imFu=()=>{const L=imFus();if(!L.length)return null;const c=L.find(f=>f.id===S.immFu);if(c)return c;return L.filter(f=>f.ct!==1).concat(L).reduce((a,f)=>imNb(f)>imNb(a)?f:a,L.filter(f=>f.ct!==1)[0]||L[0])};
+const imSp=(i,lit)=>{const h=imH(i.id+'|'+i.title),p=ISP[h%ISP.length],w=26+h%13,ht=96+(h>>3)%34,c=lit?(lit.has(i.id)?' on':' off'):'';
+ return '<button class="isp'+c+'" id="isp_'+i.id+'" style="width:'+w+'px;height:'+ht+'px;background-color:'+p[0]+';color:'+p[1]+';background-image:linear-gradient(90deg,#0000006b 0,#ffffff29 14%,#0000 45%,#00000052 100%),linear-gradient(180deg,#0000 6%,#e2c27799 6%,#e2c27799 8%,#0000 8%,#0000 92%,#e2c27799 92%,#e2c27799 94%,#0000 94%)" aria-label="'+esc(i.title+(i.author?', '+i.author:'')+', '+placeOf(i.shelf,i.slot))+'" onclick="openItem('+i.id+')"><span>'+esc(i.title)+'</span></button>'};
+const imMeuble=(f,lit)=>'<div class="imc">'+shelvesOf(f.id).map((sh,k)=>{const L=onShelf(sh.id).sort((a,b)=>a.slot-b.slot);return '<div class="imb"><span class="imet">Étagère '+(k+1)+'</span>'+(L.length?L.map(i=>imSp(i,lit)).join(''):'<span class="vi">Étagère vide</span>')+'</div><div class="imp"></div>'}).join('')+'</div>';
+const imTete=(f,sel)=>'<div class="ih"><div><div class="ir">'+esc(f.room||'')+'</div><h2>'+esc(f.name)+'</h2></div>'+(sel&&imFus().length>1?'<div class="ich"><label for="imsel" class="vh">Meuble affiché</label><select id="imsel" onchange="S.immFu=+this.value;save();homeRes()">'+imFus().map(x=>'<option value="'+x.id+'"'+(x.id===f.id?' selected':'')+'>'+esc((x.room?x.room+' · ':'')+x.name)+'</option>').join('')+'</select></div>':'')+'</div>';
+const imCentre=()=>{const e=document.querySelector('.isp.on');if(!e)return;const b=e.parentElement;b.scrollLeft=Math.max(0,e.offsetLeft-b.clientWidth/2+e.offsetWidth/2)};
+const hrI=homeRes;homeRes=function(){hrI();if(!imm())return;const el=$('hres');if(!el)return;const q=hq.trim();
+ if(!q){const m=$('mur'),f=imFu();if(!m||!f)return;m.outerHTML='<section id="imeu" aria-label="Meuble affiché">'+imTete(f,1)+imMeuble(f,null)+'<div class="imx"><button class="btn g" onclick="go(\'col\')">Toute la collection</button><button class="btn g" onclick="F.view=\'list\';go(\'col\')">Voir en liste</button></div></section>';return}
+ const rs=$('rs');if(!rs||typeof cherche!=='function')return;const{r}=cherche(q),h=r.find(i=>i.status==='in'&&shelfById(i.shelf));if(!h)return;const sh=shelfById(h.shelf),f=S.fu.find(x=>x.id===sh.f);if(!f||!shelvesOf(f.id).length)return;
+ const lit=new Set(r.filter(i=>i.status==='in'&&(shelfById(i.shelf)||{}).f===f.id).map(i=>i.id)),n=lit.size-1;
+ rs.insertAdjacentHTML('beforebegin','<section id="imeu" aria-label="Meuble affiché">'+imTete(f,0)+'<div class="cd imo" role="status"><div><div class="mu">'+esc(h.title)+(h.author?' · '+esc(h.author):'')+'</div><div class="pv">'+esc(placeOf(h.shelf,h.slot))+'</div>'+(n>0?'<div class="mu">'+(n>1?n+' autres livres allumés':'1 autre livre allumé')+'</div>':'')+'</div></div>'+imMeuble(f,lit)+'</section>');
+ rs.querySelectorAll('.fu3').forEach(e=>e.remove());imCentre()};
+`Meuble affiché|Bookcase shown|Mueble mostrado|Angezeigtes Regal
+Étagère vide|Empty shelf|Estante vacío|Leeres Regal
+Toute la collection|Whole collection|Toda la colección|Ganze Sammlung
+Voir en liste|View as a list|Ver en lista|Als Liste anzeigen
+1 autre livre allumé|1 other book lit up|1 libro más iluminado|1 weiteres Buch leuchtet`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
+PT.push([/^Étagère (\d+)$/,['Shelf $1','Estante $1','Regal $1']],[/^(\d+) autres livres allumés$/,['$1 other books lit up','$1 libros más iluminados','$1 weitere Bücher leuchten']]);
 /* ----- Routage et démarrage ----- */
 const EX={au:vAu,pr:vPr,inf:vInf,ser:vSer,cor:vCor,ami:vAmi,lec:vLec,car:vCar,def:vDef,bil:vBil,dat:vDat,out:vOut,pdf:vPdf,inv:vInv,dem:vDem,imx:vImx};
 const g0=go;
