@@ -281,7 +281,7 @@ addEventListener('error',e=>{if(/BF_SAVE/.test(e.message))e.preventDefault()});
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fold=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const gc=g=>{let h=0;for(const c of String(g||'?'))h=(h*31+c.charCodeAt(0))%997;return PAL[h%PAL.length]};
-const ev=(item,k,who,pl)=>S.ev.push({id:uid(),item,k,who:who||'',pl:pl||'',d:new Date().toISOString()});
+const ev=(item,k,who,pl)=>{const e={id:uid(),item,k,who:who||'',pl:pl||'',d:new Date().toISOString()};let re=0;if(pl){const i=S.it.find(x=>x.id===item);if(i&&i.shelf){e.s=i.shelf;e.n=i.slot}if(i&&i.pe&&k!=='add'){delete i.pe;re=1}}const r=S.ev.push(e);if(re)S.ev.push({id:uid(),item,k:'edit',who:'',pl:'',d:e.d,x:'re'});return r};
 const shelfById=id=>S.sh.find(s=>s.id===id);
 const shelvesOf=fid=>S.sh.filter(s=>s.f===fid).sort((a,b)=>a.lv-b.lv);
 const onShelf=id=>S.it.filter(i=>i.status==='in'&&i.shelf===id);
@@ -300,10 +300,10 @@ const backSlot=(i,sid)=>{const s=shelfById(sid),n=i.slot;return sid===i.shelf&&n
 const firstFree=()=>{for(const f of S.fu)for(const s of shelvesOf(f.id))if(free(s)>0)return s.id;return 0};
 const freeOr=i=>{const s=shelfById(i.shelf);return s&&free(s,i)>0?s.id:firstFree()};
 const lvl=s=>{const n=shelvesOf(s.f).length;return n<=1?'étagère unique':s.lv===1?'étagère du haut':s.lv===n?'étagère du bas':s.lv+'e étagère en partant du haut'};
-const placeOf=(sid,slot)=>{const s=shelfById(sid);if(!s)return 'Emplacement à définir';const f=S.fu.find(x=>x.id===s.f);return(f?(f.room?f.room+' · ':'')+f.name:'Meuble')+' · '+lvl(s)+(slot?' · place n° '+slot+' en partant de la gauche':'')};
+const placeOf=(sid,slot)=>{const s=shelfById(sid);if(!s)return 'Emplacement à définir';const f=S.fu.find(x=>x.id===s.f);return(f?(typeof maiPre==='function'?maiPre(f):'')+(f.room?f.room+' · ':'')+f.name:'Meuble')+' · '+lvl(s)+(slot?' · place n° '+slot+' en partant de la gauche':'')};
 const stat=i=>i.status==='in'?'<div class="pl">📍 '+esc(placeOf(i.shelf,i.slot))+'</div>':'<span class="bd" style="background:'+ST[i.status][1]+'">'+ST[i.status][0]+(i.who?' · '+esc(i.who):'')+'</span>';
 const cov=(i,c)=>{const src=cvU(i);
-return '<div class="cv '+(c||'')+'" style="background:'+gc(i.genre)+'"><span>'+esc(i.title)+'</span>'+(src?'<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div>'};
+return '<div class="cv '+(c||'')+'" style="background:'+gc(i.genre)+'"><span>'+esc(i.title)+'</span>'+(i.status==='in'&&i.pe?'<span class="b3pe">'+trS('Introuvable')+'</span>':'')+(src?'<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div>'};
 const card=i=>'<div class="cd it" onclick="openItem('+i.id+')">'+cov(i)+'<div class="ib"><b>'+esc(i.title)+'</b><div class="mu">'+esc([i.author,i.publisher,i.genre].filter(Boolean).join(' · ')||'—')+'</div>'+stat(i)+'</div></div>';
 const dl=(t,n,m)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m+';charset=utf-8'}));a.download=n;a.click()};
 
@@ -911,7 +911,7 @@ wlist=function(){$('wl').innerHTML=S.wi.length?S.wi.map(w=>'<div class="cd it" s
 wishAdd=function(id){const w=S.wi.find(x=>x.id===id);pre={title:w.title,author:w.author,kind:w.kind,isbn:w.isbn,cover:w.cover};edit=null;go('add')};
 
 /* ----- livres en 3D avec leur vraie couverture ----- */
-const b3=i=>{const u=cvU(i);return'<div class="b3" style="--c:'+gc(i.genre)+'"><div class="fc"><span>'+esc(i.title)+'</span>'+(u?'<img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div><div class="fl"></div><div class="fr"></div><div class="ft"></div></div>'};
+const b3=i=>{const u=cvU(i);return'<div class="b3" style="--c:'+gc(i.genre)+'"><div class="fc"><span>'+esc(i.title)+'</span>'+(i.status==='in'&&i.pe?'<span class="b3pe">'+trS('Introuvable')+'</span>':'')+(u?'<img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div><div class="fl"></div><div class="fr"></div><div class="ft"></div></div>'};
 
 /* ----- langue : menu et profil ----- */
 const FLG={fr:['🇫🇷','Français'],en:['🇬🇧','English'],es:['🇪🇸','Español'],de:['🇩🇪','Deutsch']};
@@ -3296,5 +3296,494 @@ Seulement les miens|Only mine|Solo los míos|Nur meine
 Garder ces livres sur votre compte ?|Keep these books in your account?|¿Guardar estos libros en tu cuenta?|Diese Bücher in Ihrem Konto behalten?
 Les garder|Keep them|Guardarlos|Behalten
 Connectez-vous dans Profil › Synchronisation : l'invitation s'ouvrira ensuite.|Sign in under Profile › Sync: the invitation will open next.|Inicia sesión en Perfil › Sincronización: la invitación se abrirá después.|Melden Sie sich unter Profil › Synchronisierung an: Die Einladung öffnet sich danach.`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+/* ===== Chantier 51 : retrouver plus vite (historique des emplacements, introuvable, modifier plusieurs livres) ===== */
+/* Historique : chaque arrivée sur une place est déjà notée dans S.ev (add, move, back) avec le texte de la place (pl).
+   Depuis la version 51, ces entrées portent aussi l'étagère (s) et la place (n). Rien n'est deviné : sans entrée, la date est « inconnue ».
+   Introuvable : champ facultatif pe = AAAA-MM-JJ sur un livre rangé. Sa place est gardée : c'est la dernière place connue.
+   Les anciennes versions gardent ces champs sans les afficher. */
+const PL_K=['add','move','back'];
+const jour51=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dt51=x=>{if(!x)return'';const d=/^\d{4}-\d\d-\d\d$/.test(x)?new Date(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10)):new Date(x);return isNaN(d)?'':d.toLocaleDateString(diLoc(),{day:'numeric',month:'long',year:'numeric'})};
+const peOk=i=>!!(i&&i.status==='in'&&typeof i.pe==='string'&&/^\d{4}-\d\d-\d\d$/.test(i.pe));
+/* périodes : arrivées successives à la même place regroupées ; la dernière n'est « ici » que si elle correspond vraiment à la place actuelle */
+function plHist(i){const E=S.ev.filter(e=>e&&e.item===i.id&&PL_K.includes(e.k)&&e.pl&&!isNaN(new Date(e.d))).sort((a,b)=>String(a.d)<String(b.d)?-1:String(a.d)>String(b.d)?1:0),R=[];
+ E.forEach(e=>{const k=e.s?e.s+'/'+e.n:'',last=R[R.length-1];if(last&&(last.pl===e.pl||(k&&last.k===k)))last.fin=e.d;else R.push({pl:e.pl,k,de:e.d,fin:e.d})});
+ const cur=R[R.length-1],ici=placeOf(i.shelf,i.slot),ok=!!cur&&(cur.k===i.shelf+'/'+i.slot||cur.pl===ici);
+ R.forEach((r,j)=>{if(j<R.length-1)r.au=R[j+1].de});return{depuis:ok?cur.de:'',avant:(ok?R.slice(0,-1):R).reverse()}}
+const plSec=i=>{const H=plHist(i);
+ return'<div id="plh"><h3 style="margin-top:14px">Emplacements</h3>'+
+  (H.depuis?'<p class="mu"><span>Ici depuis le</span> <span data-nt>'+dt51(H.depuis)+'</span></p>':'<p class="mu">Date d\'arrivée à cette place inconnue.</p>')+
+  (H.avant.length?'<p class="sm" style="margin:8px 0 2px"><b>Avant</b></p>'+H.avant.slice(0,10).map(r=>'<div class="plv"><span>'+esc(r.pl)+'</span><span class="mu sm">'+(r.au?'<span>du</span> <span data-nt>'+dt51(r.de)+'</span> <span>au</span> <span data-nt>'+dt51(r.au)+'</span>':'<span>depuis le</span> <span data-nt>'+dt51(r.de)+'</span>')+'</span></div>').join('')
+   :(H.depuis?'':'<p class="mu sm">L\'historique des emplacements commence avec les déplacements notés par Bookfinder.</p>'))+'</div>'};
+const EV51=Object.assign({},EV,{pe:'marqué introuvable',re:'retrouvé'});
+const evSec=i=>{const h=S.ev.filter(e=>e&&e.item===i.id&&!(PL_K.includes(e.k)&&e.pl)&&!isNaN(new Date(e.d))).sort((a,b)=>String(b.d)<String(a.d)?-1:1).slice(0,12);
+ return h.length?'<h3 style="margin-top:14px">Historique</h3>'+h.map(e=>'<div class="mu"><span data-nt>'+dt51(e.d)+'</span> · <span>'+(EV51[e.x]||EV51[e.k]||'modifié')+'</span>'+(e.who?' · <span data-nt>'+esc(e.who)+'</span>':'')+'</div>').join(''):''};
+const evNote=(id,x)=>S.ev.push({id:uid(),item:id,k:'edit',who:'',pl:'',d:new Date().toISOString(),x});
+
+const oi51=openItem;openItem=function(id){oi51(id);const i=S.it.find(x=>x.id===id),m=$('md')&&$('md').querySelector('.mc');if(!i||!m)return;
+ /* l'ancien historique (12 lignes, sans les places) est remplacé par les emplacements puis les autres événements */
+ const h=[...m.querySelectorAll('h3')].find(e=>e.textContent==='Historique'||e.textContent===trS('Historique'));
+ if(h){let n=h.nextElementSibling;while(n&&n.tagName==='DIV'&&n.classList.contains('mu')){const x=n.nextElementSibling;n.remove();n=x}h.remove()}
+ const fin=m.querySelector('.btn[onclick="closeM()"]'),sec=plSec(i)+evSec(i);if(fin)fin.insertAdjacentHTML('beforebegin',sec);else m.insertAdjacentHTML('beforeend',sec);
+ if(i.status!=='in')return;const pl=m.querySelector('.pl');
+ if(peOk(i)){if(pl)pl.insertAdjacentHTML('afterend','<div class="cd pec" id="pec"><b>Introuvable</b><p class="mu" style="margin:4px 0"><span>Marqué introuvable le</span> <span data-nt>'+dt51(i.pe)+'</span>. <span>Sa dernière place connue est gardée, ci-dessus.</span></p><div class="row w"><button class="btn" onclick="peRet('+id+')">Je l\'ai retrouvé</button></div></div>')}
+ else{const mv=$('mv'),row=mv&&mv.closest('.row');if(row)row.insertAdjacentHTML('afterend','<button class="lk" id="peb" onclick="peMet('+id+')">Je ne le trouve pas</button>')}};
+
+function peMet(id){const i=S.it.find(x=>x.id===id);if(!i||i.status!=='in')return;
+ sured('Marquer ce livre comme introuvable ?','<span data-nt>'+esc(i.title)+'</span>. <span>Sa place est gardée : c\'est la dernière place connue. Rien n\'est supprimé.</span>',()=>{BF.sync(S);const j=S.it.find(x=>x.id===id);if(!j||j.status!=='in')return toast(BF.t(20,S));j.pe=jour51();evNote(id,'pe');save();openItem(id);toast('Marqué introuvable.')},'Marquer introuvable')}
+function peRet(id){const i=S.it.find(x=>x.id===id);if(!i)return;
+ dg('<h3>Où était-il ?</h3><p class="mu" data-nt>'+esc(i.title)+'</p><div class="row w"><button class="btn" id="pe_ici">À sa place</button></div><label for="pe_s">Ailleurs : le ranger dans</label><select id="pe_s">'+shelfOpts(i.shelf,i.shelf)+'</select><div class="row w" style="margin-top:10px"><button class="btn g" id="pe_ail">Ranger ici</button><button class="btn g" onclick="dgx()">Annuler</button></div>');
+ $('pe_ici').onclick=()=>{BF.sync(S);const j=S.it.find(x=>x.id===id);dgx();if(!j)return toast(BF.t(20,S));delete j.pe;evNote(id,'re');save();openItem(id);toast('Bonne nouvelle : il est à sa place.')};
+ $('pe_ail').onclick=()=>{const sid=+$('pe_s').value;BF.sync(S);const j=S.it.find(x=>x.id===id),s=shelfById(sid);if(!j){dgx();return toast(BF.t(20,S))}
+  if(!s||sid===j.shelf){dgx();delete j.pe;evNote(id,'re');save();openItem(id);return}
+  if(hard(s)<1){toast('Cette étagère est pleine : choisissez-en une autre.');return}
+  dgx();delete j.pe;evNote(id,'re');j.shelf=sid;j.slot=nextSlot(sid);ev(id,'move','',placeOf(sid,j.slot));save();openItem(id);toast('Rangé à sa nouvelle place.')}}
+
+/* Collection : filtre « Introuvable » dans les statuts */
+const cr51=colRows;colRows=function(){if(F.status!=='pe')return cr51();F.status='';try{return cr51().filter(peOk)}finally{F.status='pe'}};
+const vc51=vCol;vCol=function(){vc51();const s=[...$('app').querySelectorAll('.bar select')].find(e=>/F\.status=/.test(e.getAttribute('onchange')||''));if(s&&!s.querySelector('option[value="pe"]'))s.insertAdjacentHTML('beforeend','<option value="pe"'+(F.status==='pe'?' selected':'')+'>Introuvable</option>');
+ const b=$('selB');if(b)b.textContent='Choisir plusieurs livres';
+ const n=S.it.filter(peOk).length,c=$('cn');if(n&&c&&F.status!=='pe')c.insertAdjacentHTML('beforebegin','<button class="lk" id="pe_l" onclick="F.status=\'pe\';vCol()"><span>Introuvables :</span> <span data-nt>'+n+'</span></button>')};
+
+/* Choisir plusieurs livres : tous les livres se cochent ; déplacer ne concerne que les livres rangés */
+const selR=i=>{const on=sel.has(i.id);return'<div class="cd it sl'+(on?' on':'')+'" role="checkbox" tabindex="0" aria-checked="'+on+'" onclick="selT('+i.id+')" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();selT('+i.id+')}" data-s="'+i.id+'"><span class="ck">'+(on?'✓':'')+'</span>'+cov(i)+'<div class="ib"><b>'+esc(i.title)+'</b><div class="mu" data-nt>'+esc([i.author,i.genre].filter(Boolean).join(' · ')||'—')+'</div>'+stat(i)+'</div></div>'};
+const cl51=colList;colList=function(){if(!selOn)return cl51();const r=colRows(),z=$('clist');$('cn').textContent=r.length+' livre'+(r.length>1?'s':'');
+ z.innerHTML='<div id="sel_l"></div><div class="cd sel" id="selbar"><b id="s_n"></b><div class="row w"><button class="btn g" onclick="selTout()">Tout cocher</button><button class="btn g" onclick="selFin();vCol()">Terminer</button></div>'+
+  '<label for="s_v">Déplacer vers</label><div class="row"><select id="s_v">'+shelfOpts(selSh||firstFree())+'</select><button class="btn" id="s_d" style="margin:0" onclick="selMv()">Déplacer</button></div>'+
+  '<div class="row w" style="margin-top:8px"><button class="btn g s51" onclick="selCh(\'genre\')">Changer le genre</button><button class="btn g s51" onclick="selCh(\'author\')">Changer l\'auteur</button><button class="btn g s51" onclick="selPe()">Introuvables</button></div></div>';
+ $('s_v').onchange=e=>{selSh=+e.target.value};flot($('sel_l'),r,selR);selN();s51n()};
+const s51n=()=>document.querySelectorAll('.s51').forEach(b=>b.disabled=!sel.size);const st51=selT;selT=function(id){st51(id);s51n()};
+selTout=function(){const r=colRows(),tous=r.every(i=>sel.has(i.id));r.forEach(i=>tous?sel.delete(i.id):sel.add(i.id));const y=scrollY;colList();scrollTo(0,y)};
+const sm51=selMv;selMv=function(){const L=S.it.filter(i=>sel.has(i.id));if(L.length&&!L.some(i=>i.status==='in'))return toast('Les livres cochés ne sont pas sur une étagère : rien à déplacer.');sm51()};
+const selL=()=>S.it.filter(i=>sel.has(i.id));
+function selCh(k){const L=selL();if(!L.length)return;const v0=[...new Set(L.map(i=>i[k]||''))],lab=k==='genre'?'Genre':'Auteur',n=L.length;
+ askd((k==='genre'?'Changer le genre de ':'Changer l\'auteur de ')+n+(n>1?' livres':' livre'),[{id:'v',l:lab,v:v0.length===1?v0[0]:'',p:v0.length>1?trS('Plusieurs valeurs aujourd\'hui'):''}],v=>{const x=String(v.v||'').trim().slice(0,200);
+  if(k==='author'&&!x){toast('Saisissez un auteur.');return false}
+  BF.sync(S);const M2=S.it.filter(i=>sel.has(i.id)&&(i[k]||'')!==x);if(!M2.length){toast('Rien à changer.');return}
+  const av=new Map(M2.map(i=>[i.id,i[k]]));M2.forEach(i=>{i[k]=x;ev(i.id,'edit')});save();colList();
+  toastA((k==='genre'?'Genre changé : ':'Auteur changé : ')+M2.length,'Annuler',()=>{BF.sync(S);let c=0;S.it.forEach(i=>{if(av.has(i.id)&&(i[k]||'')===x){const o=av.get(i.id);if(o===undefined)delete i[k];else i[k]=o;ev(i.id,'edit');c++}});save();if(tab==='col')colList();toast('Annulé : '+c)})},'Appliquer')}
+function selPe(){const L=selL(),R=L.filter(i=>i.status==='in');if(!L.length)return;if(!R.length)return toast('Les livres cochés ne sont pas sur une étagère.');const P=R.filter(peOk);
+ dg('<h3>Introuvables</h3><p class="mu">'+'<span data-nt>'+R.length+'</span> <span>'+(R.length>1?'livres rangés cochés':'livre rangé coché')+'</span>'+(L.length>R.length?' · <span>les livres sortis ne changent pas</span>':'')+'</p><div class="row w">'+(P.length<R.length?'<button class="btn" id="spe_m">Marquer introuvables</button>':'')+(P.length?'<button class="btn g" id="spe_r">Marquer retrouvés, à leur place</button>':'')+'<button class="btn g" onclick="dgx()">Annuler</button></div>');
+ const fait=(met)=>{dgx();BF.sync(S);let c=0;S.it.forEach(i=>{if(!sel.has(i.id)||i.status!=='in')return;if(met&&!peOk(i)){i.pe=jour51();evNote(i.id,'pe');c++}else if(!met&&peOk(i)){delete i.pe;evNote(i.id,'re');c++}});save();colList();toast((met?'Marqués introuvables : ':'Marqués retrouvés : ')+c)};
+ if($('spe_m'))$('spe_m').onclick=()=>fait(1);if($('spe_r'))$('spe_r').onclick=()=>fait(0)}
+
+document.head.insertAdjacentHTML('beforeend','<style>.b3pe{position:absolute;left:4px;top:4px;z-index:3;background:var(--wn,#a3361f);color:#fff;font:600 10px/1.2 system-ui,sans-serif;padding:2px 5px;border-radius:3px;max-width:90%}.bd.pe{background:var(--wn,#a3361f);color:#fff;margin-right:6px}.pec{border-left:4px solid var(--wn,#a3361f);margin:10px 0}.plv{display:flex;flex-direction:column;padding:6px 0;border-top:1px solid var(--bd)}#plh h3{margin-bottom:4px}#selbar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 -6px 20px rgba(0,0,0,.08)}#selbar .row .btn{margin:0}#selbar label{margin-top:8px}#peb{display:block;margin:8px 0}</style>');
+
+`Emplacements|Locations|Ubicaciones|Standorte
+Ici depuis le|Here since|Aquí desde el|Hier seit dem
+Date d'arrivée à cette place inconnue.|Date it arrived here unknown.|Fecha de llegada a este lugar desconocida.|Ankunftsdatum an diesem Platz unbekannt.
+Avant|Before|Antes|Vorher
+du|from|del|vom
+au|to|al|bis
+depuis le|since|desde el|seit dem
+L'historique des emplacements commence avec les déplacements notés par Bookfinder.|The location history starts with the moves recorded by Bookfinder.|El historial de ubicaciones empieza con los traslados registrados por Bookfinder.|Der Standortverlauf beginnt mit den von Bookfinder notierten Umzügen.
+marqué introuvable|marked missing|marcado como perdido|als unauffindbar markiert
+retrouvé|found|encontrado|wiedergefunden
+Introuvable|Missing|Perdido|Unauffindbar
+Marqué introuvable le|Marked missing on|Marcado como perdido el|Als unauffindbar markiert am
+Sa dernière place connue est gardée, ci-dessus.|Its last known spot is kept, above.|Se conserva su último lugar conocido, arriba.|Sein letzter bekannter Platz bleibt erhalten, oben.
+Je l'ai retrouvé|I found it|Lo he encontrado|Ich habe es gefunden
+Je ne le trouve pas|I can't find it|No lo encuentro|Ich finde es nicht
+Marquer ce livre comme introuvable ?|Mark this book as missing?|¿Marcar este libro como perdido?|Dieses Buch als unauffindbar markieren?
+Sa place est gardée : c'est la dernière place connue. Rien n'est supprimé.|Its spot is kept: it is the last known spot. Nothing is deleted.|Se conserva su lugar: es el último lugar conocido. No se elimina nada.|Sein Platz bleibt erhalten: Es ist der letzte bekannte Platz. Nichts wird gelöscht.
+Marquer introuvable|Mark missing|Marcar como perdido|Als unauffindbar markieren
+Marqué introuvable.|Marked missing.|Marcado como perdido.|Als unauffindbar markiert.
+Où était-il ?|Where was it?|¿Dónde estaba?|Wo war es?
+À sa place|In its spot|En su lugar|An seinem Platz
+Ailleurs : le ranger dans|Elsewhere: put it in|En otro sitio: guardarlo en|Woanders: einräumen in
+Ranger ici|Put it here|Guardarlo aquí|Hier einräumen
+Bonne nouvelle : il est à sa place.|Good news: it is in its spot.|Buena noticia: está en su lugar.|Gute Nachricht: Es ist an seinem Platz.
+Rangé à sa nouvelle place.|Put in its new spot.|Guardado en su nuevo lugar.|An seinem neuen Platz eingeräumt.
+Introuvables :|Missing:|Perdidos:|Unauffindbar:
+Choisir plusieurs livres|Select several books|Elegir varios libros|Mehrere Bücher auswählen
+Terminer|Done|Terminar|Fertig
+Déplacer vers|Move to|Mover a|Verschieben nach
+Changer le genre|Change genre|Cambiar el género|Genre ändern
+Changer l'auteur|Change author|Cambiar el autor|Autor ändern
+Introuvables|Missing books|Perdidos|Unauffindbar
+Les livres cochés ne sont pas sur une étagère : rien à déplacer.|The selected books are not on a shelf: nothing to move.|Los libros marcados no están en un estante: nada que mover.|Die ausgewählten Bücher stehen nicht im Regal: Nichts zu verschieben.
+Genre|Genre|Género|Genre
+Auteur|Author|Autor|Autor
+Plusieurs valeurs aujourd'hui|Several values today|Varios valores hoy|Derzeit mehrere Werte
+Saisissez un auteur.|Enter an author.|Escribe un autor.|Geben Sie einen Autor ein.
+Rien à changer.|Nothing to change.|Nada que cambiar.|Nichts zu ändern.
+Appliquer|Apply|Aplicar|Anwenden
+Annuler|Cancel|Cancelar|Abbrechen
+Les livres cochés ne sont pas sur une étagère.|The selected books are not on a shelf.|Los libros marcados no están en un estante.|Die ausgewählten Bücher stehen nicht im Regal.
+livres rangés cochés|shelved books selected|libros guardados marcados|eingeräumte Bücher ausgewählt
+livre rangé coché|shelved book selected|libro guardado marcado|eingeräumtes Buch ausgewählt
+les livres sortis ne changent pas|books that are out do not change|los libros fuera no cambian|ausgeräumte Bücher ändern sich nicht
+Marquer introuvables|Mark missing|Marcar como perdidos|Als unauffindbar markieren
+Marquer retrouvés, à leur place|Mark found, in their spot|Marcar como encontrados, en su lugar|Als gefunden markieren, an ihrem Platz`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+PT.push([/^Changer le genre de (\d+) livres?$/,['Change the genre of $1 book(s)','Cambiar el género de $1 libro(s)','Genre von $1 Buch/Büchern ändern']],[/^Changer l'auteur de (\d+) livres?$/,['Change the author of $1 book(s)','Cambiar el autor de $1 libro(s)','Autor von $1 Buch/Büchern ändern']],
+ [/^Genre changé : (\d+)$/,['Genre changed: $1','Género cambiado: $1','Genre geändert: $1']],[/^Auteur changé : (\d+)$/,['Author changed: $1','Autor cambiado: $1','Autor geändert: $1']],[/^Annulé : (\d+)$/,['Undone: $1','Deshecho: $1','Rückgängig: $1']],
+ [/^Marqués introuvables : (\d+)$/,['Marked missing: $1','Marcados como perdidos: $1','Als unauffindbar markiert: $1']],[/^Marqués retrouvés : (\d+)$/,['Marked found: $1','Marcados como encontrados: $1','Als gefunden markiert: $1']]);
+
+/* ===== Chantier 52 : statistiques et bilan de l'année en histoire ===== */
+/* Tout est calculé sur l'appareil à l'ouverture, rien n'est enregistré. Une donnée absente n'est jamais devinée :
+   chaque bloc dit combien de livres n'ont pas l'information (date de lecture, auteur, genre, date d'ajout). */
+const stB=()=>S.it.filter(i=>luA(i));
+const stMo=(y,m)=>new Date(y,m,1).toLocaleDateString(diLoc(),{month:'short'}),stMoL=(y,m)=>new Date(y,m,1).toLocaleDateString(diLoc(),{month:'long',year:'numeric'});
+const stBar=(L,tot)=>{const mx=Math.max(1,...L.map(x=>x.n));return'<div class="cd stl">'+L.map(x=>'<div class="stb"><span class="stt" data-nt>'+esc(x.t)+'</span><span class="stg" role="img" aria-label="'+esc(x.t)+' : '+x.n+'"><i style="width:'+Math.max(4,Math.round(x.n/mx*100))+'%"></i></span><b data-nt>'+x.n+'</b></div>').join('')+'</div>'};
+const stManque=(n,un,plus)=>n?'<p class="mu sm stm"><span>'+(n>1?n+' '+un[1]:'1 '+un[0])+'</span>'+(plus?' <span>'+plus+'</span>':'')+'</p>':'';
+/* premières arrivées connues : l'événement « ajouté » le plus ancien de chaque livre */
+const stAjouts=B=>{const ids=new Set(B.map(i=>i.id)),m=new Map();S.ev.forEach(e=>{if(!e||e.k!=='add'||!ids.has(e.item))return;const d=fuD(e.d);if(d&&(!m.has(e.item)||d<m.get(e.item)))m.set(e.item,d)});return m};
+function stEvo(B){const A=stAjouts(B),D=[...A.values()].sort((a,b)=>a-b),sans=B.length-A.size;
+ if(!D.length)return'<div class="cd mu">Aucune date d\'ajout connue pour l\'instant : les prochains ajouts seront comptés.</div>'+stManque(sans,['livre sans date d\'ajout','livres sans date d\'ajout']);
+ const now=new Date(),d0=D[0],mois=[];let y=d0.getFullYear(),m=d0.getMonth();while(y<now.getFullYear()||(y===now.getFullYear()&&m<=now.getMonth())){mois.push([y,m]);m++;if(m>11){m=0;y++}}
+ const pas=mois.length>36?Math.ceil(mois.length/36):1,P=[];let cum=0,k=0;mois.forEach(([y,m],j)=>{cum+=D.filter(d=>d.getFullYear()===y&&d.getMonth()===m).length;if(j%pas===0||j===mois.length-1)P.push([y,m,cum])});
+ const W=320,H=120,mx=Math.max(1,cum),pts=P.map((p,j)=>[P.length>1?Math.round(j/(P.length-1)*W):W/2,Math.round(H-p[2]/mx*(H-10))]);
+ const an=D.filter(d=>d.getFullYear()===now.getFullYear()).length,ce=D.filter(d=>d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()).length;
+ return'<div class="cd"><svg class="stv" viewBox="-6 -6 '+(W+12)+' '+(H+12)+'" role="img" aria-label="'+esc(trS('Livres ajoutés, cumul'))+' : '+cum+'"><polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>'+pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.5" fill="currentColor"/>').join('')+'</svg>'+
+  '<div class="stx mu sm"><span data-nt>'+esc(stMoL(d0.getFullYear(),d0.getMonth()))+'</span><span data-nt>'+esc(stMoL(now.getFullYear(),now.getMonth()))+'</span></div>'+
+  '<div class="stats bis"><div class="cd"><b data-nt>'+cum+'</b><span>Ajoutés avec une date</span></div><div class="cd"><b data-nt>'+an+'</b><span>Cette année</span></div><div class="cd"><b data-nt>'+ce+'</b><span>Ce mois-ci</span></div></div></div>'+
+  stManque(sans,['livre sans date d\'ajout','livres sans date d\'ajout'],'Ils étaient là avant que Bookfinder note les dates : ils ne sont pas dans la courbe.')}
+function stMois(){const L=fuLus(),now=new Date(),M12=[];for(let k=11;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k,1);M12.push([d.getFullYear(),d.getMonth(),0])}
+ L.forEach(i=>{const d=dayOf(i.luD);if(!d)return;const x=M12.find(([y,m])=>+i.luD.slice(0,4)===y&&+i.luD.slice(5,7)-1===m);if(x)x[2]++});const mx=Math.max(1,...M12.map(x=>x[2])),tot=M12.reduce((a,x)=>a+x[2],0);
+ return(tot?'<div class="cd bim" data-nt>'+M12.map(([y,m,n])=>'<div role="img" aria-label="'+esc(stMoL(y,m))+' : '+n+'"><span>'+(n||'')+'</span><i style="height:'+Math.round(n/mx*90)+'px"></i><small>'+esc(stMo(y,m))+'</small></div>').join('')+'</div>':'<div class="cd mu">Aucun livre lu avec une date sur les 12 derniers mois.</div>')+fuSD()}
+function vSta(){BF.sync(S);const B=stB(),n=B.length,k=v=>B.filter(i=>luDe(i)===v).length,sansLu=B.filter(i=>!luDe(i)).length,sansA=B.filter(i=>!String(i.author||'').trim()).length,sansG=B.filter(i=>!String(i.genre||'').trim()).length;
+ const ou=new Map();B.forEach(i=>{const s=i.status==='in'&&shelfById(i.shelf),f=s&&S.fu.find(x=>x.id===s.f),t=!s?trS('Sortis (prêtés, en lecture)'):f&&f.ct===1?trS('Cartons'):(f&&f.room)||trS('Sans pièce');ou.set(t,(ou.get(t)||0)+1)});
+ M('<button class="lk" onclick="go(\'col\')">‹ Retour</button><h1>Mes statistiques</h1><p class="mu">Calculées à l\'instant sur cet appareil, à partir de vos livres. Rien n\'est deviné : les informations manquantes sont indiquées.</p>'+
+  (n?'<div class="stats sts"><div class="cd"><b data-nt>'+n+'</b><span>'+(n>1?'Livres':'Livre')+'</span></div><div class="cd"><b data-nt>'+k('oui')+'</b><span>Lus</span></div><div class="cd"><b data-nt>'+k('cours')+'</b><span>Commencés</span></div><div class="cd"><b data-nt>'+k('non')+'</b><span>À lire</span></div></div>'+
+   stManque(sansLu,['livre sans indication de lecture','livres sans indication de lecture'])+(sansLu?'<button class="lk" onclick="go(\'lec\')">Indiquer mes lectures</button>':'')+
+   '<h2>Livres lus par mois</h2>'+stMois()+
+   '<h2>Auteurs les plus présents</h2>'+(n>sansA?stBar(biTop(B,i=>i.author).slice(0,8)):'<div class="cd mu">Aucun auteur indiqué.</div>')+stManque(sansA,['livre sans auteur','livres sans auteur'])+
+   '<h2>Genres</h2>'+(n>sansG?stBar(biTop(B,i=>i.genre).slice(0,8)):'<div class="cd mu">Aucun genre indiqué.</div>')+stManque(sansG,['livre sans genre','livres sans genre'],'Astuce : Collection › Choisir plusieurs livres › Changer le genre.')+
+   '<h2>Évolution de la bibliothèque</h2>'+stEvo(B)+
+   '<h2>Où sont vos livres</h2>'+stBar([...ou].map(([t,n])=>({t,n})).sort((a,b)=>b.n-a.n))+
+   '<div class="row w" style="margin-top:18px"><button class="btn" onclick="go(\'bil\')">Mon année</button></div>'
+  :'<div class="cd mu">Ajoutez des livres pour voir vos statistiques.</div>'))}
+EX.sta=vSta;
+const rn52=renderNav;renderNav=t=>rn52(t==='sta'?'col':t);
+const vc52=vCol;vCol=function(){vc52();const c=$('cn');if(c&&!selOn)c.insertAdjacentHTML('beforebegin','<button class="lk" onclick="go(\'sta\')">Mes statistiques</button>')};
+
+/* ----- Mon année en histoire : des écrans à faire défiler, puis une image au format story ----- */
+function anDon(y){const L=fuFin(y),mo=Array(12).fill(0);L.forEach(i=>mo[+i.luD.slice(5,7)-1]++);const mm=mo.indexOf(Math.max(...mo)),au=biTop(L,i=>i.author),ge=biTop(L,i=>i.genre),C=fuCar(y);
+ return{y,L,n:L.length,mo,mm:L.length?mm:-1,mmN:L.length?mo[mm]:0,au:au[0]&&au[0].n>1?au[0]:null,nAu:au.length,ge:ge[0]||null,sansG:L.filter(i=>!String(i.genre||'').trim()).length,co:biCo(L),C:C.length,ci:C.filter(x=>x.e.k==='c').pop(),sans:fuSans().length}}
+let anI=0,anD=null;
+function anEcr(d){const T=trS,E=[];const nm=k=>new Date(d.y,k,1).toLocaleDateString(diLoc(),{month:'long'});
+ E.push('<p class="an-k">'+T('Votre année de lecture')+'</p><p class="an-y" data-nt>'+d.y+'</p><p class="an-n" data-nt>'+d.n+'</p><p class="an-t">'+T(d.n>1?'livres lus':'livre lu')+'</p>'+(d.sans?'<p class="an-p">'+T(d.sans>1?d.sans+' livres lus sans date ne sont pas comptés.':'1 livre lu sans date n\'est pas compté.')+'</p>':''));
+ E.push('<p class="an-k">'+T('Votre mois le plus lu')+'</p><p class="an-g" data-nt>'+esc(nm(d.mm))+'</p><p class="an-t">'+T(d.mmN>1?d.mmN+' livres':'1 livre')+'</p><div class="an-m" data-nt>'+d.mo.map((n,k)=>'<div><i style="height:'+Math.round(n/Math.max(1,...d.mo)*100)+'%"></i><small>'+esc(new Date(d.y,k,1).toLocaleDateString(diLoc(),{month:'narrow'}))+'</small></div>').join('')+'</div>');
+ if(d.au)E.push('<p class="an-k">'+T('Votre auteur de l\'année')+'</p><p class="an-g" data-nt>'+esc(d.au.t)+'</p><p class="an-t">'+T(d.au.n+' livres lus')+'</p>');
+ else if(d.nAu>1)E.push('<p class="an-k">'+T('Des auteurs variés')+'</p><p class="an-n" data-nt>'+d.nAu+'</p><p class="an-t">'+T('auteurs différents')+'</p>');
+ if(d.ge)E.push('<p class="an-k">'+T('Votre genre de l\'année')+'</p><p class="an-g" data-nt>'+esc(d.ge.t)+'</p><p class="an-t">'+T(d.ge.n>1?d.ge.n+' livres':'1 livre')+'</p>'+(d.sansG?'<p class="an-p">'+T(d.sansG>1?d.sansG+' livres sans genre ne sont pas comptés.':'1 livre sans genre n\'est pas compté.')+'</p>':''));
+ if(d.co.length)E.push('<p class="an-k">'+T('Vos coups de cœur')+'</p><div class="an-c">'+d.co.map(i=>'<div>'+cov(i)+'<b data-nt>'+esc(i.title)+'</b></div>').join('')+'</div>');
+ if(d.ci)E.push('<p class="an-k">'+T('Une phrase gardée')+'</p><p class="an-q" data-nt>« '+esc(String(d.ci.e.x).slice(0,220))+' »</p><p class="an-t" data-nt>'+esc(d.ci.i.title)+'</p>');
+ E.push('<p class="an-k">'+T('En résumé')+'</p><p class="an-y" data-nt>'+d.y+'</p><ul class="an-r"><li><b data-nt>'+d.n+'</b> '+T(d.n>1?'livres lus':'livre lu')+'</li>'+(d.C?'<li><b data-nt>'+d.C+'</b> '+T(d.C>1?'textes au carnet':'texte au carnet')+'</li>':'')+(d.au?'<li>'+T('Auteur')+' : <b data-nt>'+esc(d.au.t)+'</b></li>':'')+(d.ge?'<li>'+T('Genre')+' : <b data-nt>'+esc(d.ge.t)+'</b></li>':'')+'</ul><div class="an-b"><button class="btn" onclick="anImg()">'+T('Créer l\'image à partager')+'</button><button class="btn g" onclick="anFerme()">'+T('Fermer')+'</button></div>');
+ return E}
+function anOuvre(){BF.sync(S);anD=anDon(biY);if(!anD.n)return toast('Aucun livre lu avec une date cette année-là.');const E=anEcr(anD);anI=0;let o=$('anst');if(!o){o=document.createElement('div');o.id='anst';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',trS('Mon année en histoire'));document.body.append(o)}
+ o.innerHTML='<div class="an-p0">'+E.map(()=>'<i><b></b></i>').join('')+'</div><button class="an-x" aria-label="'+esc(trS('Fermer'))+'" onclick="anFerme()">×</button>'+E.map((h,k)=>'<section class="an-e" aria-hidden="'+(k?'true':'false')+'">'+h+'</section>').join('')+'<button class="an-av" aria-label="'+esc(trS('Précédent'))+'" onclick="anVa(-1)"></button><button class="an-ap" aria-label="'+esc(trS('Suivant'))+'" onclick="anVa(1)"></button>';
+ o.classList.add('open');$('app').inert=true;document.addEventListener('keydown',anTouche);anVa(0)}
+function anVa(p){const o=$('anst');if(!o)return;const E=o.querySelectorAll('.an-e'),n=E.length;anI=Math.max(0,Math.min(n-1,anI+p));E.forEach((e,k)=>{e.classList.toggle('on',k===anI);e.setAttribute('aria-hidden',k===anI?'false':'true')});o.querySelectorAll('.an-p0 b').forEach((b,k)=>b.style.width=k<=anI?'100%':'0');
+ o.querySelector('.an-av').hidden=anI===0;o.querySelector('.an-ap').hidden=anI===n-1;const f=E[anI].querySelector('button');if(f)f.focus()}
+const anTouche=e=>{if(e.key==='ArrowRight')anVa(1);else if(e.key==='ArrowLeft')anVa(-1);else if(e.key==='Escape')anFerme()};
+function anFerme(){const o=$('anst');if(o)o.classList.remove('open');$('app').inert=false;document.removeEventListener('keydown',anTouche)}
+/* image 1080 × 1920 dessinée sur l'appareil : seulement des nombres, des titres et des noms d'auteurs ; ni place, ni note, ni photo */
+function anDessin(d){const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d'),T=trS,F='-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif';
+ g.fillStyle='#fff';g.fillRect(0,0,1080,1920);g.fillStyle='#111';g.textBaseline='alphabetic';
+ const txt=(s,x,y,taille,poids,coul,max)=>{g.font=(poids||400)+' '+taille+'px '+F;g.fillStyle=coul||'#111';let t=String(s);if(max)while(g.measureText(t).width>max&&t.length>1)t=t.slice(0,-2)+'…';g.fillText(t,x,y)};
+ g.strokeStyle='#111';g.lineWidth=4;g.strokeRect(60,60,960,1800);
+ txt('Bookfinder',110,170,40,700);txt(T('Votre année de lecture'),110,300,56,400,'#555',860);txt(String(d.y),110,440,150,800);
+ txt(String(d.n),110,730,300,800);txt(T(d.n>1?'livres lus':'livre lu'),110,810,64,400,'#333',860);
+ const mx=Math.max(1,...d.mo),bw=60;d.mo.forEach((n,k)=>{const h=Math.round(n/mx*220),x=110+k*72;g.fillStyle=n?'#111':'#ddd';g.fillRect(x,1120-Math.max(h,6),bw,Math.max(h,6));txt(new Date(d.y,k,1).toLocaleDateString(diLoc(),{month:'narrow'}).toUpperCase(),x+18,1170,30,600,'#777')});
+ let y=1250;const ligne=(k,v)=>{txt(T(k),110,y,32,400,'#666',860);txt(v,110,y+58,50,700,'#111',860);y+=128};
+ if(d.mm>=0)ligne('Mois le plus lu',new Date(d.y,d.mm,1).toLocaleDateString(diLoc(),{month:'long'}));if(d.au)ligne('Auteur de l\'année',d.au.t);if(d.ge)ligne('Genre de l\'année',d.ge.t);
+ if(d.co.length&&y<1720){txt(T('Coups de cœur'),110,y,32,400,'#666',860);d.co.forEach((i,k)=>{if(y+54+k*52<1820)txt('— '+i.title,110,y+54+k*52,38,600,'#111',860)})}
+ return c}
+function anImg(){anFerme();const c=anDessin(anD),u=c.toDataURL('image/png'),nom=trS('mon-annee-de-lecture')+'-'+anD.y+'.png';
+ dg('<h3>Image à partager</h3><p class="mu">Voici exactement l\'image qui sera partagée : vos rangements, vos notes et vos photos n\'y sont pas.</p><img class="an-i" src="'+u+'" alt="'+esc(trS('Mon année de lecture'))+' '+anD.y+'"><div class="row w">'+(navigator.share&&navigator.canShare?'<button class="btn" id="an_s">Partager</button>':'')+'<a class="btn g" id="an_d" href="'+u+'" download="'+esc(nom)+'">Enregistrer l\'image</a><button class="btn g" onclick="dgx()">Fermer</button></div>');
+ const b=$('an_s');if(b)b.onclick=()=>c.toBlob(bl=>{try{const f=new File([bl],nom,{type:'image/png'});if(navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast('Partage d\'image impossible ici : enregistrez-la.')}catch(e){toast('Partage d\'image impossible ici : enregistrez-la.')}},'image/png')}
+const vb52=vBil;vBil=function(){vb52();const h=$('app').querySelector('h1');if(!h)return;const L=fuFin(biY);
+ h.insertAdjacentHTML('afterend','<div class="row w" style="margin:6px 0 4px">'+(L.length?'<button class="btn" onclick="anOuvre()">Voir mon année en histoire</button>':'')+'<button class="btn g" onclick="go(\'sta\')">Mes statistiques</button></div>')};
+EX.bil=vBil;
+
+document.head.insertAdjacentHTML('beforeend','<style>.sts{grid-template-columns:repeat(2,1fr)}@media(min-width:620px){.sts{grid-template-columns:repeat(4,1fr)}}.stl{padding:12px 16px}.stb{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:10px;align-items:center;min-height:32px}.stt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stg{height:12px;border-radius:6px;background:var(--bd);overflow:hidden}.stg i{display:block;height:100%;background:var(--tx,#111);border-radius:6px}.stm{margin:6px 0 0}.stv{width:100%;height:auto;display:block;color:var(--tx,#111)}.stx{display:flex;justify-content:space-between;margin:4px 0 10px}.stats.bis b,.sts b{display:block;font-size:1.6em}'+
+ '#anst{position:fixed;inset:0;z-index:60;background:#fff;color:#111;display:none}#anst.open{display:block}.an-p0{position:absolute;top:calc(10px + env(safe-area-inset-top));left:14px;right:60px;display:flex;gap:4px;z-index:3}.an-p0 i{flex:1;height:4px;background:#ddd;border-radius:2px;overflow:hidden}.an-p0 b{display:block;height:100%;width:0;background:#111;transition:width .3s}.an-x{position:absolute;top:calc(2px + env(safe-area-inset-top));right:10px;z-index:4;width:44px;height:44px;border:0;background:none;font-size:32px;color:#111;cursor:pointer}'+
+ '.an-e{position:absolute;inset:0;padding:calc(70px + env(safe-area-inset-top)) 28px 40px;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(14px);transition:opacity .35s,transform .35s;pointer-events:none;max-width:560px;margin:0 auto}.an-e.on{opacity:1;transform:none;z-index:2}.an-e.on .an-b{pointer-events:auto}.an-av,.an-ap{position:absolute;top:60px;bottom:0;border:0;background:none;z-index:1;cursor:pointer;-webkit-tap-highlight-color:transparent}.an-av{left:0;width:30%}.an-ap{left:30%;right:0}'+
+ '.an-k{font-size:20px;color:#555;margin:0 0 10px}.an-y{font-size:44px;font-weight:800;margin:0}.an-n{font-size:120px;font-weight:800;line-height:1;margin:10px 0 0}.an-t{font-size:24px;margin:8px 0}.an-g{font-size:46px;font-weight:800;line-height:1.1;margin:0;overflow-wrap:anywhere}.an-p{color:#666;font-size:15px;margin-top:18px}.an-q{font-size:26px;line-height:1.35;font-style:italic;margin:0}'+
+ '.an-m{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;height:160px;align-items:end;margin-top:26px}.an-m div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.an-m i{display:block;width:100%;background:#111;border-radius:3px;min-height:3px}.an-m small{color:#777;margin-top:4px}'+
+ '.an-c{display:flex;gap:14px;flex-wrap:wrap}.an-c>div{width:100px;display:flex;flex-direction:column;gap:6px}.an-c .cv{width:100px;height:150px}.an-c b{font-size:14px;line-height:1.2}.an-r{list-style:none;padding:0;font-size:22px;line-height:1.7}.an-b{display:flex;flex-direction:column;gap:10px;margin-top:24px;position:relative;z-index:3}.an-b .btn{margin:0}.an-i{display:block;width:100%;max-width:260px;margin:10px auto;border:1px solid var(--bd);border-radius:8px}'+
+ '@media (prefers-reduced-motion:reduce){.an-e,.an-p0 b{transition:none;transform:none}}</style>');
+
+`Mes statistiques|My statistics|Mis estadísticas|Meine Statistiken
+Calculées à l'instant sur cet appareil, à partir de vos livres. Rien n'est deviné : les informations manquantes sont indiquées.|Calculated just now on this device, from your books. Nothing is guessed: missing information is shown.|Calculadas ahora mismo en este dispositivo, a partir de tus libros. No se adivina nada: se indica la información que falta.|Gerade eben auf diesem Gerät aus Ihren Büchern berechnet. Nichts wird geraten: Fehlende Angaben werden angezeigt.
+Livres|Books|Libros|Bücher
+Livre|Book|Libro|Buch
+Lus|Read|Leídos|Gelesen
+Commencés|Started|Empezados|Begonnen
+À lire|To read|Por leer|Zu lesen
+Indiquer mes lectures|Record my reading|Indicar mis lecturas|Meine Lektüre angeben
+Livres lus par mois|Books read per month|Libros leídos por mes|Gelesene Bücher pro Monat
+Aucun livre lu avec une date sur les 12 derniers mois.|No book read with a date in the last 12 months.|Ningún libro leído con fecha en los últimos 12 meses.|Kein Buch mit Datum in den letzten 12 Monaten gelesen.
+Auteurs les plus présents|Most present authors|Autores más presentes|Häufigste Autoren
+Aucun auteur indiqué.|No author given.|Ningún autor indicado.|Kein Autor angegeben.
+Genres|Genres|Géneros|Genres
+Aucun genre indiqué.|No genre given.|Ningún género indicado.|Kein Genre angegeben.
+Astuce : Collection › Choisir plusieurs livres › Changer le genre.|Tip: Collection › Select several books › Change genre.|Consejo: Colección › Elegir varios libros › Cambiar el género.|Tipp: Sammlung › Mehrere Bücher auswählen › Genre ändern.
+Évolution de la bibliothèque|How the library grew|Evolución de la biblioteca|Entwicklung der Bibliothek
+Aucune date d'ajout connue pour l'instant : les prochains ajouts seront comptés.|No known date added yet: future additions will be counted.|Aún no hay fechas de alta conocidas: se contarán las próximas.|Noch kein bekanntes Hinzufügedatum: Künftige Neuzugänge werden gezählt.
+Livres ajoutés, cumul|Books added, total|Libros añadidos, total|Hinzugefügte Bücher, gesamt
+Ajoutés avec une date|Added with a date|Añadidos con fecha|Mit Datum hinzugefügt
+Cette année|This year|Este año|Dieses Jahr
+Ce mois-ci|This month|Este mes|Diesen Monat
+Ils étaient là avant que Bookfinder note les dates : ils ne sont pas dans la courbe.|They were there before Bookfinder recorded dates: they are not in the curve.|Estaban antes de que Bookfinder anotara las fechas: no están en la curva.|Sie waren schon da, bevor Bookfinder Daten notierte: Sie sind nicht in der Kurve.
+Où sont vos livres|Where your books are|Dónde están tus libros|Wo Ihre Bücher sind
+Sortis (prêtés, en lecture)|Out (lent, being read)|Fuera (prestados, en lectura)|Ausgeräumt (verliehen, in Lektüre)
+Cartons|Boxes|Cajas|Kartons
+Sans pièce|No room|Sin habitación|Ohne Raum
+Mon année|My year|Mi año|Mein Jahr
+Ajoutez des livres pour voir vos statistiques.|Add books to see your statistics.|Añade libros para ver tus estadísticas.|Fügen Sie Bücher hinzu, um Ihre Statistiken zu sehen.
+Votre année de lecture|Your reading year|Tu año de lectura|Ihr Lesejahr
+livres lus|books read|libros leídos|gelesene Bücher
+livre lu|book read|libro leído|gelesenes Buch
+1 livre lu sans date n'est pas compté.|1 book read without a date is not counted.|1 libro leído sin fecha no se cuenta.|1 gelesenes Buch ohne Datum wird nicht gezählt.
+Votre mois le plus lu|Your biggest reading month|Tu mes de más lectura|Ihr lesestärkster Monat
+1 livre|1 book|1 libro|1 Buch
+Votre auteur de l'année|Your author of the year|Tu autor del año|Ihr Autor des Jahres
+Des auteurs variés|A variety of authors|Autores variados|Vielfältige Autoren
+auteurs différents|different authors|autores distintos|verschiedene Autoren
+Votre genre de l'année|Your genre of the year|Tu género del año|Ihr Genre des Jahres
+1 livre sans genre n'est pas compté.|1 book without a genre is not counted.|1 libro sin género no se cuenta.|1 Buch ohne Genre wird nicht gezählt.
+Vos coups de cœur|Your favourites|Tus favoritos|Ihre Lieblingsbücher
+Une phrase gardée|A sentence you kept|Una frase guardada|Ein aufbewahrter Satz
+En résumé|In short|En resumen|Kurz gesagt
+textes au carnet|notebook entries|textos en el cuaderno|Notizbucheinträge
+texte au carnet|notebook entry|texto en el cuaderno|Notizbucheintrag
+Auteur|Author|Autor|Autor
+Créer l'image à partager|Create the image to share|Crear la imagen para compartir|Bild zum Teilen erstellen
+Mon année en histoire|My year as a story|Mi año en historia|Mein Jahr als Story
+Précédent|Previous|Anterior|Zurück
+Suivant|Next|Siguiente|Weiter
+Aucun livre lu avec une date cette année-là.|No book read with a date that year.|Ningún libro leído con fecha ese año.|In diesem Jahr kein Buch mit Datum gelesen.
+Mois le plus lu|Biggest month|Mes de más lectura|Lesestärkster Monat
+Auteur de l'année|Author of the year|Autor del año|Autor des Jahres
+Genre de l'année|Genre of the year|Género del año|Genre des Jahres
+Coups de cœur|Favourites|Favoritos|Lieblingsbücher
+mon-annee-de-lecture|my-reading-year|mi-ano-de-lectura|mein-lesejahr
+Image à partager|Image to share|Imagen para compartir|Bild zum Teilen
+Voici exactement l'image qui sera partagée : vos rangements, vos notes et vos photos n'y sont pas.|This is exactly the image that will be shared: your storage, notes and photos are not in it.|Esta es exactamente la imagen que se compartirá: tus ubicaciones, notas y fotos no aparecen.|Genau dieses Bild wird geteilt: Ihre Standorte, Notizen und Fotos sind nicht enthalten.
+Mon année de lecture|My reading year|Mi año de lectura|Mein Lesejahr
+Partager|Share|Compartir|Teilen
+Enregistrer l'image|Save the image|Guardar la imagen|Bild speichern
+Partage d'image impossible ici : enregistrez-la.|Image sharing isn't possible here: save it instead.|No se puede compartir la imagen aquí: guárdala.|Bild kann hier nicht geteilt werden: Speichern Sie es.
+Voir mon année en histoire|See my year as a story|Ver mi año en historia|Mein Jahr als Story ansehen`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+PT.push([/^(\d+) livres sans indication de lecture$/,['$1 books with no reading status','$1 libros sin estado de lectura','$1 Bücher ohne Lesestatus']],[/^1 livre sans indication de lecture$/,['1 book with no reading status','1 libro sin estado de lectura','1 Buch ohne Lesestatus']],
+ [/^(\d+) livres sans auteur$/,['$1 books without an author','$1 libros sin autor','$1 Bücher ohne Autor']],[/^1 livre sans auteur$/,['1 book without an author','1 libro sin autor','1 Buch ohne Autor']],
+ [/^(\d+) livres sans genre$/,['$1 books without a genre','$1 libros sin género','$1 Bücher ohne Genre']],[/^1 livre sans genre$/,['1 book without a genre','1 libro sin género','1 Buch ohne Genre']],
+ [/^(\d+) livres sans date d'ajout$/,['$1 books without a date added','$1 libros sin fecha de alta','$1 Bücher ohne Hinzufügedatum']],[/^1 livre sans date d'ajout$/,['1 book without a date added','1 libro sin fecha de alta','1 Buch ohne Hinzufügedatum']],
+ [/^(\d+) livres lus sans date ne sont pas comptés\.$/,['$1 books read without a date are not counted.','$1 libros leídos sin fecha no se cuentan.','$1 gelesene Bücher ohne Datum werden nicht gezählt.']],
+ [/^(\d+) livres sans genre ne sont pas comptés\.$/,['$1 books without a genre are not counted.','$1 libros sin género no se cuentan.','$1 Bücher ohne Genre werden nicht gezählt.']],
+ [/^(\d+) livres lus$/,['$1 books read','$1 libros leídos','$1 gelesene Bücher']],[/^(\d+) livres$/,['$1 books','$1 libros','$1 Bücher']]);
+
+/* ===== Chantier 53 : collections, lieux, contenu des cartons ===== */
+/* Collections : chaque définition est un événement {item:0,k:'col',who:nom} de S.ev, donc synchronisée et gardée par les anciennes versions.
+   Un livre en fait partie par un champ c_<id>=1 (fusion champ par champ). Une collection ne touche jamais l'étagère, la place ni le statut.
+   Lieux : définition {item:0,k:'mai',who:nom} ; un meuble ou un carton porte mai=<id>. Sans mai : domicile principal. */
+const colsL=()=>S.ev.filter(e=>e&&e.item===0&&e.k==='col'&&String(e.who||'').trim()).sort((a,b)=>String(a.d)<String(b.d)?-1:String(a.d)>String(b.d)?1:a.id-b.id);
+const colK=c=>'c_'+c.id,colIn=(i,c)=>i[colK(c)]===1,colLiv=c=>S.it.filter(i=>colIn(i,c));
+const n53=(n,un,pl,zero)=>n?(n>1?n+' '+pl:'1 '+un):zero;
+function nomOk53(L,n,sauf,msg){n=String(n||'').trim().slice(0,40);if(!n){toast('Indiquez un nom.');return''}if(L.some(c=>c.id!==sauf&&fold(c.who)===fold(n))){toast(msg);return''}return n}
+function colCree(n){const c={id:uid(),item:0,k:'col',who:n,pl:'',d:new Date().toISOString()};S.ev.push(c);return c}
+const COLI=['Mes classiques','À offrir','Mes préférés','Pour les vacances','À relire'];
+const sug53=(L,T)=>{const e=$('d_n');if(!e)return;e.maxLength=40;const R=T.filter(x=>!L.some(c=>fold(c.who)===fold(trS(x))));if(R.length)e.insertAdjacentHTML('afterend','<div class="chips c53i">'+R.map(x=>'<button type="button" class="chip" onclick="$(\'d_n\').value=this.textContent;$(\'d_n\').focus()">'+x+'</button>').join('')+'</div>')};
+function colNouv(apres){askd('Nouvelle collection',[{id:'n',l:'Nom',p:'Ex. Mes classiques'}],v=>{BF.sync(S);const n=nomOk53(colsL(),v.n,0,'Une collection porte déjà ce nom.');if(!n)return false;const c=colCree(n);save();toast('Collection créée.');setTimeout(()=>{if(apres)apres(c);else{clId=c.id;go('cl1')}})},'Créer');sug53(colsL(),COLI)}
+const colMos=c=>{const L=colLiv(c).slice(0,4);return'<div class="c53m" aria-hidden="true">'+[0,1,2,3].map(k=>L[k]?cov(L[k]):'<span class="c53v"></span>').join('')+'</div>'};
+let clId=0;
+function vCls(){BF.sync(S);const C=colsL();M('<button class="lk" onclick="go(\'col\')">‹ Retour</button><h1>Mes collections</h1><p class="mu">Regroupez vos livres comme vous voulez. Un livre peut être dans plusieurs collections, et il ne bouge pas de son étagère.</p>'+
+ '<div class="c53g">'+C.map(c=>'<button class="c53c" onclick="clId='+c.id+';go(\'cl1\')">'+colMos(c)+'<b data-nt>'+esc(c.who)+'</b><span class="mu sm">'+n53(colLiv(c).length,'livre','livres','Vide')+'</span></button>').join('')+
+ '<button class="c53c c53n" onclick="colNouv()"><span class="c53pl" aria-hidden="true">+</span><b>Nouvelle collection</b></button></div>')}
+function vCl1(){BF.sync(S);const c=colsL().find(x=>x.id===clId);if(!c)return go('cls');const L=colLiv(c).sort((a,b)=>fold(a.title)<fold(b.title)?-1:1);
+ M('<button class="lk" onclick="go(\'cls\')">‹ Mes collections</button><h1 data-nt>'+esc(c.who)+'</h1><p class="mu"><span>'+n53(L.length,'livre','livres','Vide')+'</span> · <span>Les livres restent à leur place.</span></p>'+
+  '<div class="row w"><button class="btn" onclick="colAj('+c.id+')">Ajouter des livres</button><button class="btn g" onclick="colRen('+c.id+')">Renommer</button><button class="btn g" onclick="colSup('+c.id+')">Supprimer la collection</button></div><div id="c53l"></div>');
+ const z=$('c53l');if(!L.length){z.innerHTML='<div class="cd mu">Aucun livre pour l\'instant. Ajoutez-en ici, depuis la fiche d\'un livre, ou en en choisissant plusieurs dans Ma collection.</div>';return}
+ flot(z,L,i=>'<div class="cd it c53r"><div class="c53o" onclick="openItem('+i.id+')">'+cov(i)+'<div class="ib"><span data-nt><b>'+esc(i.title)+'</b><span class="mu">'+esc(i.author||'')+'</span></span>'+(i.status==='in'?'<span class="mu sm">📍 '+esc(placeOf(i.shelf,i.slot))+'</span>':stat(i))+'</div></div><button class="lk" onclick="colRet('+c.id+','+i.id+')" aria-label="'+esc(trS('Retirer de la collection'))+' : '+esc(i.title)+'">Retirer</button></div>')}
+function colAj(cid){const c=colsL().find(x=>x.id===cid);if(!c)return;const P=new Set();
+ dg('<h3><span>Ajouter à</span> « <span data-nt>'+esc(c.who)+'</span> »</h3><input class="big" id="c53q" placeholder="Titre, auteur…" aria-label="Chercher un livre"><div id="c53k" class="c53pk"></div><div class="row w"><button class="btn" id="c53ok" style="margin:0">Ajouter</button><button class="btn g" style="margin:0" onclick="dgx()">Annuler</button></div>');
+ const maj=()=>{const b=$('c53ok');b.textContent=trS('Ajouter')+(P.size?' ('+P.size+')':'');b.disabled=!P.size};
+ const rd=()=>{const q=fold($('c53q').value.trim()),R=S.it.filter(i=>!colIn(i,c)&&(!q||fold([i.title,i.author,i.isbn].join(' ')).includes(q))).sort((a,b)=>fold(a.title)<fold(b.title)?-1:1),z=$('c53k');
+  z.innerHTML=R.slice(0,80).map(i=>'<label class="c53x"><input type="checkbox" value="'+i.id+'"'+(P.has(i.id)?' checked':'')+'><span data-nt><b>'+esc(i.title)+'</b> <span class="mu">'+esc(i.author||'')+'</span></span></label>').join('')+(R.length>80?'<p class="mu sm">Tapez un titre ou un auteur pour voir les autres livres.</p>':'')+(R.length?'':'<p class="mu">Aucun livre à ajouter.</p>');
+  z.querySelectorAll('input').forEach(x=>x.onchange=()=>{x.checked?P.add(+x.value):P.delete(+x.value);maj()})};
+ $('c53q').oninput=rd;rd();maj();
+ $('c53ok').onclick=()=>{BF.sync(S);const c2=colsL().find(x=>x.id===cid);dgx();if(!c2)return toast('Cette collection n\'existe plus.');let n=0;S.it.forEach(i=>{if(P.has(i.id)&&!colIn(i,c2)){i[colK(c2)]=1;n++}});save();toast(n>1?n+' livres ajoutés.':'1 livre ajouté.');if(tab==='cl1')vCl1()}}
+function colRet(cid,id){BF.sync(S);const c=colsL().find(x=>x.id===cid),i=S.it.find(x=>x.id===id);if(!c||!i)return vCl1();delete i[colK(c)];save();vCl1();
+ toastA('Retiré de la collection.','Annuler',()=>{BF.sync(S);const j=S.it.find(x=>x.id===id),d=colsL().find(x=>x.id===cid);if(j&&d){j[colK(d)]=1;save()}if(tab==='cl1')vCl1()})}
+function colRen(cid){const c=colsL().find(x=>x.id===cid);if(!c)return;askd('Renommer la collection',[{id:'n',l:'Nom',v:c.who}],v=>{BF.sync(S);const d=colsL().find(x=>x.id===cid);if(!d){toast('Cette collection n\'existe plus.');return}const n=nomOk53(colsL(),v.n,cid,'Une collection porte déjà ce nom.');if(!n)return false;d.who=n;save();setTimeout(vCl1)},'Enregistrer');const e=$('d_n');if(e)e.maxLength=40}
+function colSup(cid){const c=colsL().find(x=>x.id===cid);if(!c)return;sured(trS('Supprimer la collection ?'),'<span data-nt>« '+esc(c.who)+' »</span> · <span>Les livres restent dans votre bibliothèque, à leur place. Seul ce regroupement disparaît.</span>',()=>{BF.sync(S);const d=colsL().find(x=>x.id===cid);if(!d)return go('cls');const k=colK(d),ids=S.it.filter(i=>i[k]===1).map(i=>i.id);
+  S.ev=S.ev.filter(e=>e!==d);S.it.forEach(i=>{delete i[k]});save();go('cls');toastA('Collection supprimée.','Annuler',()=>{BF.sync(S);if(!S.ev.some(e=>e&&e.id===d.id))S.ev.push(d);S.it.forEach(i=>{if(ids.includes(i.id))i[k]=1});save();if(tab==='cls')vCls()})},'Supprimer')}
+/* dans la fiche du livre */
+const colSec=i=>{const C=colsL();return'<div id="c53f"><h3 style="margin-top:14px">Collections</h3><div class="chips">'+C.map(c=>{const on=colIn(i,c);return'<button class="chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-c="'+c.id+'" onclick="colBas('+i.id+','+c.id+')" data-nt>'+esc(c.who)+'</button>'}).join('')+'<button class="chip c53a" onclick="colNouv(c=>{BF.sync(S);const j=S.it.find(x=>x.id==='+i.id+');if(j){j[colK(c)]=1;save()}openItem('+i.id+')})">+ Nouvelle collection</button></div>'+(C.length?'':'<p class="mu sm">Une collection regroupe des livres sans les déplacer.</p>')+'</div>'};
+function colBas(id,cid){BF.sync(S);const i=S.it.find(x=>x.id===id),c=colsL().find(x=>x.id===cid);if(!i)return closeM();if(!c)return openItem(id);const k=colK(c);if(i[k]===1)delete i[k];else i[k]=1;save();const z=$('c53f');if(z){z.outerHTML=colSec(i);const b=document.querySelector('#c53f [data-c="'+cid+'"]');if(b)b.focus()}}
+const oi53=openItem;openItem=function(id){oi53(id);const i=S.it.find(x=>x.id===id),m=$('md');if(!i||!m||!m.classList.contains('open')||$('c53f'))return;
+ const h=[...m.querySelectorAll('h3')].find(e=>e.textContent==='Emplacements'||e.textContent===trS('Emplacements')),fin=m.querySelector('.btn[onclick="closeM()"]');
+ if(h&&h.parentNode!==m.querySelector('.mc'))h.parentNode.insertAdjacentHTML('beforebegin',colSec(i));else if(fin)fin.insertAdjacentHTML('beforebegin',colSec(i));else m.querySelector('.mc').insertAdjacentHTML('beforeend',colSec(i))};
+/* plusieurs livres à la fois */
+const cl53=colList;colList=function(){cl53();if(!selOn)return;const b=$('selbar'),r=b&&b.querySelector('.s51');if(r&&!$('s_col')){r.parentNode.insertAdjacentHTML('beforeend','<button class="btn g s51" id="s_col" onclick="selCol()">Collection</button>');s51n()}};
+function selCol(){const n=S.it.filter(i=>sel.has(i.id)).length;if(!n)return;const C=colsL();
+ dg('<h3>'+(n>1?n+' livres cochés':'1 livre coché')+'</h3><p class="mu">Ils restent à leur place : seule la collection change.</p>'+(C.length?'<label for="sc_c">Collection</label><select id="sc_c" data-nt>'+C.map(c=>'<option value="'+c.id+'">'+esc(c.who)+'</option>').join('')+'<option value="0">'+esc(trS('+ Nouvelle collection'))+'</option></select>':'')+
+  '<div id="sc_nz"'+(C.length?' style="display:none"':'')+'><label for="sc_n">Nom de la nouvelle collection</label><input id="sc_n" maxlength="40" placeholder="Ex. À offrir"></div><div class="row w"><button class="btn" id="sc_a" style="margin:0">Ajouter à la collection</button>'+(C.length?'<button class="btn g" id="sc_r" style="margin:0">Retirer de la collection</button>':'')+'<button class="btn g" style="margin:0" onclick="dgx()">Annuler</button></div>');
+ const s=$('sc_c'),neuf=()=>!s||s.value==='0';if(s)s.onchange=()=>{$('sc_nz').style.display=neuf()?'':'none';if($('sc_r'))$('sc_r').style.display=neuf()?'none':'';if(neuf())$('sc_n').focus()};
+ const fait=aj=>{BF.sync(S);let c;if(neuf()){const m=nomOk53(colsL(),$('sc_n').value,0,'Une collection porte déjà ce nom.');if(!m)return;c=colCree(m)}else c=colsL().find(x=>x.id===+s.value);if(!c){dgx();return toast('Cette collection n\'existe plus.')}
+  const k=colK(c),av=new Map();S.it.forEach(i=>{if(sel.has(i.id)){av.set(i.id,i[k]);if(aj)i[k]=1;else delete i[k]}});save();dgx();const m=av.size;
+  toastA((aj?(m>1?m+' livres ajoutés à':'1 livre ajouté à'):(m>1?m+' livres retirés de':'1 livre retiré de'))+' « '+c.who+' »','Annuler',()=>{BF.sync(S);S.it.forEach(i=>{if(av.has(i.id)){if(av.get(i.id)===1)i[k]=1;else delete i[k]}});save();toast('C\'est annulé.')})};
+ $('sc_a').onclick=()=>fait(1);if($('sc_r'))$('sc_r').onclick=()=>fait(0)}
+/* accès depuis Ma collection */
+const vc53=vCol;vCol=function(){vc53();const c=$('cn');if(!c||selOn)return;const C=colsL();
+ c.insertAdjacentHTML('beforebegin','<div class="c53s" role="group" aria-label="'+esc(trS('Mes collections'))+'"><button class="chip on" onclick="go(\'cls\')">Mes collections</button>'+C.map(x=>'<button class="chip" onclick="clId='+x.id+';go(\'cl1\')" data-nt>'+esc(x.who)+' <span class="mu">'+colLiv(x).length+'</span></button>').join('')+(C.length?'':'<button class="chip" onclick="colNouv()">+ Nouvelle collection</button>')+'</div>')};
+
+/* ----- Lieux : domicile principal, résidence secondaire, chez des proches… ----- */
+const maisL=()=>S.ev.filter(e=>e&&e.item===0&&e.k==='mai'&&String(e.who||'').trim()).sort((a,b)=>String(a.d)<String(b.d)?-1:String(a.d)>String(b.d)?1:a.id-b.id);
+const maiDe=f=>f&&f.mai?maisL().find(m=>m.id===f.mai)||null:null,maiK=f=>maiDe(f)?String(f.mai):'0',maiNom0=()=>trS('Domicile principal');
+/* appelé par placeOf : sans dépendance, car placeOf peut servir avant ce bloc */
+function maiPre(f){if(!f||!f.mai||typeof S!=='object'||!S||!Array.isArray(S.ev))return'';const m=S.ev.find(e=>e&&e.item===0&&e.k==='mai'&&e.id===f.mai);return m&&String(m.who||'').trim()?m.who+' · ':''}
+let maiF='';
+const MAII=['Résidence secondaire','Chez mes parents','Appartement','Garde-meuble'];
+function maiAj(){askd('Nouveau lieu',[{id:'n',l:'Nom du lieu',p:'Ex. Maison de campagne'}],v=>{BF.sync(S);const n=nomOk53(maisL(),v.n,0,'Un lieu porte déjà ce nom.');if(!n)return false;S.ev.push({id:uid(),item:0,k:'mai',who:n,pl:'',d:new Date().toISOString()});save();toast('Lieu ajouté.');setTimeout(()=>tab==='rg'?vRg():go('rg'))},'Ajouter');sug53(maisL(),MAII)}
+const maiN=k=>S.fu.filter(f=>maiK(f)===k).length;
+function maiGere(){const H=maisL(),l=k=>'<span class="mu sm">'+n53(maiN(k),'rangement','rangements','Aucun rangement')+'</span>';
+ dg('<h3>Mes lieux</h3><p class="mu">Un lieu regroupe des meubles et des cartons : domicile, résidence secondaire, chez des proches…</p><div class="cd c53z"><b>'+esc(maiNom0())+'</b>'+l('0')+'</div>'+
+  H.map(m=>'<div class="cd c53z"><b data-nt>'+esc(m.who)+'</b>'+l(String(m.id))+'<div class="row w"><button class="btn g" style="margin:0" onclick="maiRen('+m.id+')">Renommer</button><button class="btn g" style="margin:0" onclick="maiSup('+m.id+')">Supprimer</button></div></div>').join('')+
+  '<div class="row w"><button class="btn" style="margin:0" onclick="maiAj()">Ajouter un lieu</button><button class="btn g" style="margin:0" onclick="dgx()">Fermer</button></div>')}
+function maiRen(id){const m=maisL().find(x=>x.id===id);if(!m)return;askd('Renommer le lieu',[{id:'n',l:'Nom du lieu',v:m.who}],v=>{BF.sync(S);const d=maisL().find(x=>x.id===id);if(!d)return;const n=nomOk53(maisL(),v.n,id,'Un lieu porte déjà ce nom.');if(!n)return false;d.who=n;save();setTimeout(()=>{vRg();maiGere()})},'Enregistrer');const e=$('d_n');if(e)e.maxLength=40}
+function maiSup(id){const m=maisL().find(x=>x.id===id);if(!m)return;const n=maiN(String(id));
+ sured(trS('Supprimer ce lieu ?'),'<span data-nt>« '+esc(m.who)+' »</span> · <span>'+(n?(n>1?n+' rangements reviennent au domicile principal.':'1 rangement revient au domicile principal.'):'Il ne contient aucun rangement.')+'</span> <span>Aucun livre ne bouge.</span>',()=>{BF.sync(S);const d=maisL().find(x=>x.id===id);if(!d)return vRg();const F=S.fu.filter(f=>f.mai===id).map(f=>f.id);
+  S.ev=S.ev.filter(e=>e!==d);S.fu.forEach(f=>{if(F.includes(f.id))delete f.mai});if(maiF===String(id))maiF='';save();vRg();toastA('Lieu supprimé.','Annuler',()=>{BF.sync(S);if(!S.ev.some(e=>e&&e.id===d.id))S.ev.push(d);S.fu.forEach(f=>{if(F.includes(f.id))f.mai=d.id});save();if(tab==='rg')vRg()})},'Supprimer')}
+function maiMet(fid){const f=S.fu.find(x=>x.id===fid),H=maisL();if(!f||!H.length)return;const cur=maiK(f);
+ dg('<h3>Changer de lieu</h3><p class="mu"><span data-nt>'+esc(f.name)+'</span> · <span>Les livres gardent leur étagère et leur place.</span></p><label for="mm_s">Lieu</label><select id="mm_s" data-nt>'+[['0',maiNom0()]].concat(H.map(m=>[String(m.id),m.who])).map(([k,t])=>'<option value="'+k+'"'+(k===cur?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select><div class="row w"><button class="btn" id="mm_ok" style="margin:0">Enregistrer</button><button class="btn g" style="margin:0" onclick="dgx()">Annuler</button></div>');
+ $('mm_ok').onclick=()=>{BF.sync(S);const g=S.fu.find(x=>x.id===fid),v=$('mm_s').value;dgx();if(!g)return toast(BF.t(18,S));if(v==='0'||!maisL().some(m=>String(m.id)===v))delete g.mai;else g.mai=+v;save();toast('Lieu enregistré.');tab==='dem'?vDem():tab==='ctv'?vCtv():vRg()}}
+const fc53=furCard;furCard=function(f){if(maiF!==''&&maiK(f)!==maiF)return'';const h=fc53(f);if(!maisL().length)return h;const m=maiDe(f);
+ return h.replace('<p class="mu">','<p class="mu sm c53lieu">📍 <span data-nt>'+esc(m?m.who:maiNom0())+'</span> <button class="lk" onclick="maiMet('+f.id+')">Changer de lieu</button></p><p class="mu">')};
+const vr53=vRg;vRg=function(){const H=maisL();if(maiF&&maiF!=='0'&&!H.some(m=>String(m.id)===maiF))maiF='';if(!H.length)maiF='';vr53();const h=$('app').querySelector('h1');if(!h)return;
+ h.insertAdjacentHTML('afterend',H.length?'<div class="chips c53h" role="group" aria-label="'+esc(trS('Lieux'))+'">'+[['','Tous les lieux'],['0',maiNom0()]].concat(H.map(m=>[String(m.id),m.who])).map(([k,t])=>'<button class="chip'+(maiF===k?' on':'')+'" aria-pressed="'+(maiF===k)+'" onclick="maiF=\''+k+'\';vRg()">'+(k?'<span data-nt>'+esc(t)+'</span> <span class="mu">'+maiN(k)+'</span>':t)+'</button>').join('')+'<button class="chip" onclick="maiGere()">Gérer les lieux</button></div>'
+  :'<button class="lk c53h" onclick="maiAj()">+ Ajouter un autre lieu (résidence secondaire, chez des proches…)</button>');
+ if(maiF!==''&&S.fu.length&&!$('app').querySelector('[id^="fu_"]')){const c=$('app').querySelector('.c53h');if(c)c.insertAdjacentHTML('afterend','<div class="cd mu">Aucun rangement dans ce lieu pour l\'instant.</div>')}
+ const r=$('r_r');if(H.length&&r&&!$('r_m')){const lb=r.previousElementSibling;(lb&&lb.tagName==='LABEL'?lb:r).insertAdjacentHTML('beforebegin','<label for="r_m">Lieu</label><select id="r_m" data-nt>'+[['0',maiNom0()]].concat(H.map(m=>[String(m.id),m.who])).map(([k,t])=>'<option value="'+k+'"'+(k===(maiF||'0')?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>')}};
+const af53=addFu;addFu=function(){const m=$('r_m'),v=m?m.value:'0',n=S.fu.length;af53();if(S.fu.length>n&&v!=='0'&&maisL().some(x=>String(x.id)===v)){S.fu[S.fu.length-1].mai=+v;save();vRg()}};
+
+/* ----- Cartons : le QR code ouvre leur contenu ----- */
+let ctId=0;
+const ctLiv=f=>shelvesOf(f.id).flatMap(s=>onShelf(s.id).sort((a,b)=>a.slot-b.slot));
+function vCtv(){BF.sync(S);const f=S.fu.find(x=>x.id===ctId);if(!f)return go(tab==='ctv'?'rg':tab);const L=ctLiv(f),m=maiDe(f),ct=f.ct===1;
+ M('<button class="lk" onclick="go(\''+(ct?'dem':'rg')+'\')">‹ Retour</button><h1 data-nt>'+esc(f.name)+'</h1><p class="mu"><span>'+n53(L.length,'livre','livres',ct?'Ce carton est vide.':'Vide')+'</span>'+(m||maisL().length?' · <span data-nt>'+esc(m?m.who:maiNom0())+'</span>':'')+(f.room&&!ct?' · <span data-nt>'+esc(f.room)+'</span>':'')+(f.memo?' · <span data-nt>'+esc(f.memo)+'</span>':'')+'</p>'+
+  (L.length>8?'<input class="big" id="ct_q" placeholder="Chercher dans ce carton" aria-label="Chercher dans ce carton">':'')+'<div id="ct_l"></div><div class="row w" style="margin-top:14px">'+(ct&&L.length?'<button class="btn g" onclick="go(\'dem\');dmDeb('+f.id+')">Déballer</button>':'')+(maisL().length?'<button class="btn g" onclick="maiMet('+f.id+')">Changer de lieu</button>':'')+'<button class="btn g" onclick="qrFu('+f.id+')">Étiquette</button></div>');
+ const rd=()=>{const q=$('ct_q')?fold($('ct_q').value.trim()):'',R=L.filter(i=>!q||fold([i.title,i.author,i.isbn].join(' ')).includes(q)),z=$('ct_l');z.innerHTML='';
+  if(!R.length){if(L.length)z.innerHTML='<div class="cd mu">Aucun livre ne correspond.</div>';return}
+  flot(z,R,i=>'<div class="cd it lul" onclick="openItem('+i.id+')">'+cov(i)+'<div class="ib"><span data-nt><b>'+esc(i.title)+'</b><span class="mu">'+esc(i.author||'')+'</span></span><span class="mu sm"><span>'+(ct?'Rang dans le carton :':'Place :')+'</span> <span data-nt>'+(i.slot>0?i.slot:'—')+'</span></span></div></div>')};
+ if($('ct_q'))$('ct_q').oninput=rd;rd()}
+const of53=ouvreFu;ouvreFu=function(){const m=/^#meuble-(\d+)$/.exec(location.hash),f=m&&!BF.unreadable()&&S.fu.find(x=>x.id===+m[1]);if(!f||f.ct!==1)return of53();
+ history.replaceState(null,'',location.pathname+location.search);dgx();$('md').classList.remove('open');ctId=f.id;go('ctv')};
+const qf53=qrFu;qrFu=function(id){qf53(id);const f=S.fu.find(x=>x.id===id),o=$('dg');if(!f||f.ct!==1||!o)return;const p=[...o.querySelectorAll('p.mu')].find(e=>/^Collez|^Stick|^Pega|^Kleben/.test(e.textContent));
+ if(p){p.textContent=trS('Collez cette étiquette sur le carton. Visez-la avec l\'appareil photo du téléphone pour voir son contenu.');p.insertAdjacentHTML('afterend','<button class="btn g" style="width:100%" onclick="dgx();ctId='+id+';go(\'ctv\')">Voir le contenu</button>')}
+ const b=o.querySelector('button[onclick^="qrPr(S.fu"]');if(b)b.remove()};
+qrPr=function(ids){let p=$('prt');if(!p){p=document.createElement('div');p.id='prt';document.body.append(p)}
+ p.innerHTML=ids.map(id=>S.fu.find(f=>f.id===id)).filter(Boolean).map(f=>{const m=maiDe(f);let x='';if(f.ct===1){const L=ctLiv(f);x=L.length?'<ol class="etl">'+L.slice(0,12).map(i=>'<li>'+esc(i.title)+'</li>').join('')+'</ol>'+(L.length>12?'<span>'+esc(trS('Et encore')+' '+(L.length-12))+'</span>':''):''}
+  return'<div class="etq">'+QR.svg(qrU(f.id))+esc(f.name)+(f.room?'<span>'+esc(f.room)+'</span>':'')+(m?'<span>'+esc(m.who)+'</span>':'')+x+'</div>'}).join('');window.print()};
+const vd53=vDem;vDem=function(){vd53();const H=maisL().length;ctx().forEach(f=>{const b=$('app').querySelector('button[onclick="qrFu('+f.id+')"]');if(!b)return;b.insertAdjacentHTML('beforebegin','<button class="btn g" onclick="ctId='+f.id+';go(\'ctv\')">Voir le contenu</button>');
+ if(H){const c=b.closest('.cd'),p=c&&c.querySelector('p.mu');if(p)p.insertAdjacentHTML('beforeend',' · <span data-nt>'+esc((maiDe(f)||{who:maiNom0()}).who)+'</span> <button class="lk" onclick="maiMet('+f.id+')">Changer de lieu</button>')}})};
+EX.cls=vCls;EX.cl1=vCl1;EX.ctv=vCtv;EX.dem=vDem;
+const rn53=renderNav;renderNav=t=>rn53(t==='cls'||t==='cl1'?'col':t==='ctv'?'rg':t);
+
+document.head.insertAdjacentHTML('beforeend','<style>.c53g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;margin-top:14px}@media(min-width:620px){.c53g{grid-template-columns:repeat(3,minmax(0,1fr))}}'+
+ '.c53c{display:flex;flex-direction:column;gap:4px;text-align:left;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;min-width:0}.c53c b{overflow-wrap:anywhere;line-height:1.25;margin-top:4px}'+
+ '.c53m{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--bd)}.c53m>.cv{width:100%!important;height:100%!important;border-radius:0!important;margin:0!important;min-width:0;box-shadow:none!important}.c53m>.cv span{font-size:10px}.c53m .b3pe{display:none}.c53v{background:var(--bg,#fff);opacity:.6}'+
+ '.c53pl{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:2px dashed var(--bd);border-radius:14px;font-size:44px;font-weight:300}'+
+ '.c53s{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin:4px 0 2px;scrollbar-width:none}.c53s .chip{flex:none}.c53i{margin-top:8px}'+
+ '.c53r{align-items:center}.c53o{display:flex;gap:12px;flex:1;min-width:0;cursor:pointer;align-items:flex-start}.c53r .lk{flex:none;min-height:44px}'+
+ '.c53pk{max-height:46vh;overflow:auto;margin:8px 0}.c53x{display:flex;gap:12px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--bd);min-height:44px;cursor:pointer}.c53x input{width:22px;height:22px;flex:none}'+
+ '.c53h{margin:8px 0 4px}.c53lieu{margin:2px 0 6px}.c53z b{display:block}.c53z .row{margin-top:8px}#prt .etl{font-size:8pt;text-align:left;margin:4px 0 0;padding-left:1.4em;line-height:1.25}</style>');
+
+`Nouvelle collection|New collection|Nueva colección|Neue Sammlung
+Nom|Name|Nombre|Name
+Ex. Mes classiques|E.g. My classics|Ej. Mis clásicos|Z. B. Meine Klassiker
+Indiquez un nom.|Please enter a name.|Indica un nombre.|Bitte geben Sie einen Namen ein.
+Une collection porte déjà ce nom.|A collection already has this name.|Ya hay una colección con ese nombre.|Eine Sammlung trägt bereits diesen Namen.
+Créer|Create|Crear|Erstellen
+Collection créée.|Collection created.|Colección creada.|Sammlung erstellt.
+Mes classiques|My classics|Mis clásicos|Meine Klassiker
+À offrir|To give|Para regalar|Zum Verschenken
+Mes préférés|My favourites|Mis preferidos|Meine Lieblinge
+Pour les vacances|For the holidays|Para las vacaciones|Für den Urlaub
+À relire|To reread|Para releer|Nochmal lesen
+Mes collections|My collections|Mis colecciones|Meine Sammlungen
+Regroupez vos livres comme vous voulez. Un livre peut être dans plusieurs collections, et il ne bouge pas de son étagère.|Group your books however you like. A book can be in several collections, and it stays on its shelf.|Agrupa tus libros como quieras. Un libro puede estar en varias colecciones y no se mueve de su estante.|Gruppieren Sie Ihre Bücher, wie Sie möchten. Ein Buch kann in mehreren Sammlungen sein und bleibt in seinem Regal.
+Vide|Empty|Vacía|Leer
+‹ Mes collections|‹ My collections|‹ Mis colecciones|‹ Meine Sammlungen
+Les livres restent à leur place.|The books stay where they are.|Los libros se quedan en su sitio.|Die Bücher bleiben an ihrem Platz.
+Ajouter des livres|Add books|Añadir libros|Bücher hinzufügen
+Supprimer la collection|Delete the collection|Eliminar la colección|Sammlung löschen
+Aucun livre pour l'instant. Ajoutez-en ici, depuis la fiche d'un livre, ou en en choisissant plusieurs dans Ma collection.|No books yet. Add some here, from a book's page, or by selecting several in My collection.|Aún no hay libros. Añádelos aquí, desde la ficha de un libro o eligiendo varios en Mi colección.|Noch keine Bücher. Fügen Sie hier welche hinzu, über die Seite eines Buches oder durch Auswahl mehrerer in Meine Sammlung.
+Retirer de la collection|Remove from the collection|Quitar de la colección|Aus der Sammlung entfernen
+Retirer|Remove|Quitar|Entfernen
+Ajouter à|Add to|Añadir a|Hinzufügen zu
+Titre, auteur…|Title, author…|Título, autor…|Titel, Autor…
+Chercher un livre|Search for a book|Buscar un libro|Ein Buch suchen
+Ajouter|Add|Añadir|Hinzufügen
+Tapez un titre ou un auteur pour voir les autres livres.|Type a title or author to see the other books.|Escribe un título o autor para ver los demás libros.|Geben Sie einen Titel oder Autor ein, um die anderen Bücher zu sehen.
+Aucun livre à ajouter.|No books to add.|No hay libros para añadir.|Keine Bücher zum Hinzufügen.
+Cette collection n'existe plus.|This collection no longer exists.|Esta colección ya no existe.|Diese Sammlung gibt es nicht mehr.
+1 livre ajouté.|1 book added.|1 libro añadido.|1 Buch hinzugefügt.
+Retiré de la collection.|Removed from the collection.|Quitado de la colección.|Aus der Sammlung entfernt.
+Renommer la collection|Rename the collection|Renombrar la colección|Sammlung umbenennen
+Supprimer la collection ?|Delete the collection?|¿Eliminar la colección?|Sammlung löschen?
+Les livres restent dans votre bibliothèque, à leur place. Seul ce regroupement disparaît.|The books stay in your library, where they are. Only this grouping disappears.|Los libros se quedan en tu biblioteca, en su sitio. Solo desaparece esta agrupación.|Die Bücher bleiben in Ihrer Bibliothek an ihrem Platz. Nur diese Gruppierung verschwindet.
+Collection supprimée.|Collection deleted.|Colección eliminada.|Sammlung gelöscht.
+Collections|Collections|Colecciones|Sammlungen
++ Nouvelle collection|+ New collection|+ Nueva colección|+ Neue Sammlung
+Une collection regroupe des livres sans les déplacer.|A collection groups books without moving them.|Una colección agrupa libros sin moverlos.|Eine Sammlung gruppiert Bücher, ohne sie zu verschieben.
+Collection|Collection|Colección|Sammlung
+1 livre coché|1 book selected|1 libro marcado|1 Buch ausgewählt
+Ils restent à leur place : seule la collection change.|They stay where they are: only the collection changes.|Se quedan en su sitio: solo cambia la colección.|Sie bleiben an ihrem Platz: Nur die Sammlung ändert sich.
+Nom de la nouvelle collection|Name of the new collection|Nombre de la nueva colección|Name der neuen Sammlung
+Ex. À offrir|E.g. To give|Ej. Para regalar|Z. B. Zum Verschenken
+Ajouter à la collection|Add to the collection|Añadir a la colección|Zur Sammlung hinzufügen
+C'est annulé.|Undone.|Deshecho.|Rückgängig gemacht.
+Domicile principal|Main home|Domicilio principal|Hauptwohnsitz
+Résidence secondaire|Second home|Segunda residencia|Zweitwohnsitz
+Chez mes parents|At my parents'|En casa de mis padres|Bei meinen Eltern
+Appartement|Flat|Apartamento|Wohnung
+Garde-meuble|Storage unit|Guardamuebles|Lager
+Nouveau lieu|New place|Nuevo lugar|Neuer Ort
+Nom du lieu|Name of the place|Nombre del lugar|Name des Ortes
+Ex. Maison de campagne|E.g. Country house|Ej. Casa de campo|Z. B. Landhaus
+Un lieu porte déjà ce nom.|A place already has this name.|Ya hay un lugar con ese nombre.|Ein Ort trägt bereits diesen Namen.
+Lieu ajouté.|Place added.|Lugar añadido.|Ort hinzugefügt.
+Aucun rangement|No storage|Ningún mueble|Kein Möbel
+1 rangement|1 piece of storage|1 mueble|1 Möbel
+Mes lieux|My places|Mis lugares|Meine Orte
+Un lieu regroupe des meubles et des cartons : domicile, résidence secondaire, chez des proches…|A place groups furniture and boxes: home, second home, at relatives'…|Un lugar agrupa muebles y cajas: domicilio, segunda residencia, en casa de familiares…|Ein Ort fasst Möbel und Kartons zusammen: Zuhause, Zweitwohnsitz, bei Angehörigen…
+Supprimer|Delete|Eliminar|Löschen
+Ajouter un lieu|Add a place|Añadir un lugar|Ort hinzufügen
+Fermer|Close|Cerrar|Schließen
+Renommer le lieu|Rename the place|Renombrar el lugar|Ort umbenennen
+Supprimer ce lieu ?|Delete this place?|¿Eliminar este lugar?|Diesen Ort löschen?
+1 rangement revient au domicile principal.|1 piece of storage goes back to the main home.|1 mueble vuelve al domicilio principal.|1 Möbel kehrt zum Hauptwohnsitz zurück.
+Il ne contient aucun rangement.|It contains no storage.|No contiene ningún mueble.|Er enthält keine Möbel.
+Aucun livre ne bouge.|No book moves.|Ningún libro se mueve.|Kein Buch wird bewegt.
+Lieu supprimé.|Place deleted.|Lugar eliminado.|Ort gelöscht.
+Changer de lieu|Change place|Cambiar de lugar|Ort ändern
+Les livres gardent leur étagère et leur place.|The books keep their shelf and spot.|Los libros conservan su estante y su sitio.|Die Bücher behalten ihr Regal und ihren Platz.
+Lieu|Place|Lugar|Ort
+Lieu enregistré.|Place saved.|Lugar guardado.|Ort gespeichert.
+Lieux|Places|Lugares|Orte
+Tous les lieux|All places|Todos los lugares|Alle Orte
+Gérer les lieux|Manage places|Gestionar lugares|Orte verwalten
++ Ajouter un autre lieu (résidence secondaire, chez des proches…)|+ Add another place (second home, at relatives'…)|+ Añadir otro lugar (segunda residencia, en casa de familiares…)|+ Weiteren Ort hinzufügen (Zweitwohnsitz, bei Angehörigen…)
+Aucun rangement dans ce lieu pour l'instant.|No storage in this place yet.|Aún no hay muebles en este lugar.|Noch keine Möbel an diesem Ort.
+Ce carton est vide.|This box is empty.|Esta caja está vacía.|Dieser Karton ist leer.
+Chercher dans ce carton|Search this box|Buscar en esta caja|In diesem Karton suchen
+Déballer|Unpack|Desembalar|Auspacken
+Étiquette|Label|Etiqueta|Etikett
+Aucun livre ne correspond.|No book matches.|Ningún libro coincide.|Kein Buch passt.
+Rang dans le carton :|Position in the box:|Posición en la caja:|Position im Karton:
+Place :|Spot:|Sitio:|Platz:
+Collez cette étiquette sur le carton. Visez-la avec l'appareil photo du téléphone pour voir son contenu.|Stick this label on the box. Point your phone's camera at it to see what's inside.|Pega esta etiqueta en la caja. Apunta la cámara del teléfono para ver su contenido.|Kleben Sie dieses Etikett auf den Karton. Richten Sie die Handykamera darauf, um den Inhalt zu sehen.
+Voir le contenu|See contents|Ver el contenido|Inhalt ansehen
+Et encore|And|Y|Und noch`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+PT.push([/^(\d+) livres ajoutés\.$/,['$1 books added.','$1 libros añadidos.','$1 Bücher hinzugefügt.']],
+ [/^(\d+) livres ajoutés à « (.+) »$/,['$1 books added to “$2”','$1 libros añadidos a «$2»','$1 Bücher zu „$2“ hinzugefügt']],[/^1 livre ajouté à « (.+) »$/,['1 book added to “$1”','1 libro añadido a «$1»','1 Buch zu „$1“ hinzugefügt']],
+ [/^(\d+) livres retirés de « (.+) »$/,['$1 books removed from “$2”','$1 libros quitados de «$2»','$1 Bücher aus „$2“ entfernt']],[/^1 livre retiré de « (.+) »$/,['1 book removed from “$1”','1 libro quitado de «$1»','1 Buch aus „$1“ entfernt']],
+ [/^(\d+) livres cochés$/,['$1 books selected','$1 libros marcados','$1 Bücher ausgewählt']],[/^(\d+) rangements$/,['$1 pieces of storage','$1 muebles','$1 Möbel']],
+ [/^(\d+) rangements reviennent au domicile principal\.$/,['$1 pieces of storage go back to the main home.','$1 muebles vuelven al domicilio principal.','$1 Möbel kehren zum Hauptwohnsitz zurück.']],
+ [/^Ajouter \((\d+)\)$/,['Add ($1)','Añadir ($1)','Hinzufügen ($1)']]);
+
 save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open],#prdg.open'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>

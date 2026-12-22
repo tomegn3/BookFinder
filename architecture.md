@@ -157,3 +157,32 @@ Ambiance Jour toute blanche et épurée (règles `html[data-sty][data-t=immjour]
 
 ## Chantier 43 : une seule apparence
 `imm()` vaut toujours vrai et `ambS()` toujours faux : `thm()` donne toujours `immjour`. La carte Apparence (#appa) est retirée de Profil. Les anciennes valeurs `S.look`, `S.amb`, `S.theme` restent dans les données mais ne servent plus. Le code des anciens styles reste dans app.html, inutilisé. Site : section #styles et lien « Styles » retirés ; aide et FAQ disent qu'il n'y a qu'une apparence.
+
+## Chantier 51 : retrouver plus vite
+- `ev(item,k,who,pl)` note aussi l'étagère (`s`) et la place (`n`) quand un emplacement est donné. Les anciens événements, sans `s`/`n`, restent lus par leur texte `pl`.
+- Fiche : « Emplacements » (`plHist`) regroupe les événements add/move/back. « Ici depuis le » n'apparaît que si le dernier groupe correspond à la place actuelle ; sinon la date est dite inconnue, jamais devinée. « Avant » liste les places précédentes avec leurs dates.
+- Introuvable : champ `pe` (date) sur un livre rangé, avec un badge `.b3pe`. Tout déplacement l'efface et note `{k:'edit',x:'re'}`. « Je l'ai retrouvé » le remet à sa place ou ailleurs. Filtre « Introuvable » dans Ma collection.
+- Plusieurs livres : liste `#sel_l` et barre `#selbar` (Tout cocher, Terminer, Déplacer, Changer le genre ou l'auteur avec Annuler, Introuvables). Seul un livre rangé est déplacé.
+
+## Chantier 52 : statistiques et bilan
+- Écran `sta` (Ma collection › Mes statistiques), calculé à chaque ouverture, rien d'enregistré. Livres possédés = `luA`. Lus par mois sur 12 mois (`luD`). Auteurs et genres (`biTop`). Évolution d'après le premier événement `add` de chaque livre. Où sont les livres.
+- Chaque bloc indique combien de livres n'ont pas l'information (lecture, date de fin, auteur, genre, date d'ajout). Ils sont exclus, jamais devinés.
+- Mon année (`bil`) : « Voir mon année en histoire » ouvre `#anst`, des écrans à faire défiler (toucher à droite ou à gauche, flèches, Échap). `anDessin` dessine sur l'appareil une image PNG 1080 × 1920, avec seulement des nombres, des titres et des noms d'auteurs. Partage par `navigator.share({files})` quand c'est possible, sinon « Enregistrer l'image ».
+- `EX.bil` est réaffecté, car la table `EX` gardait l'ancienne fonction.
+
+## Chantier 53 : collections, lieux, cartons
+- **Collections :**
+  - Une définition est un événement `{item:0,k:'col',who:nom}` dans `S.ev`. Elle est donc synchronisée, gardée par la fusion (`item` absent des livres) et conservée par les anciennes versions.
+  - Un livre appartient à une collection par un champ `c_<id>=1`, fusionné champ par champ.
+  - Une collection ne touche jamais `shelf`, `slot` ni `status`. Un livre peut être dans plusieurs collections sans être copié.
+  - Écrans `cls` (grille) et `cl1` (détail). Section « Collections » dans la fiche. Bouton « Collection » dans la barre de sélection. Supprimer et retirer proposent Annuler.
+- **Lieux :**
+  - Une définition est un événement `{item:0,k:'mai',who:nom}`. Un meuble ou un carton porte `mai=<id>` ; sans ce champ, il est au domicile principal.
+  - `placeOf` commence par le nom du lieu quand ce n'est pas le domicile principal, grâce à `maiPre`, une fonction sans dépendance, donc sûre avant le chargement du bloc.
+  - Rangements : puces de filtre (`maiF`), « Gérer les lieux », « Changer de lieu », et choix du lieu à la création d'un meuble.
+  - Supprimer un lieu ramène ses meubles au domicile principal. Aucun livre ne bouge.
+- **Cartons :**
+  - L'étiquette QR d'un carton (`#meuble-<id>`) ouvre l'écran `ctv` : son contenu dans l'ordre, avec une recherche au-delà de 8 livres, Déballer et Étiquette. Le QR d'un meuble ordinaire ouvre toujours Rangements.
+  - L'étiquette imprimée d'un carton liste ses 12 premiers titres.
+  - Le scanner intégré lit seulement les codes EAN-13 : un QR se vise avec l'appareil photo du téléphone.
+- `EX.dem` est réaffecté pour la même raison que `EX.bil`.
