@@ -130,7 +130,9 @@ async function ecrire(uid,d,R){const P=part(d),s=JSON.stringify(Object.assign({f
  const body=JSON.stringify({writes:W});if(b&&poids(body)>MAXE)throw err('gros');
  const r=await fs(col,{method:'POST',body});
  if(r.s===200){if(b)vus=neuf;return true}const c=r.j.error&&r.j.error.status;if(r.s===409||c==='FAILED_PRECONDITION'||c==='NOT_FOUND'&&R)return false;throw err('panne')}
-async function envoiePhotos(uid,M,R){const la=R?photos(R):new Set();for(const p of photos(M)){if(la.has(p)||!phs.has(p))continue;const n=doc(uid)+'/photos/'+p.slice(3),r=await fs('projects/'+CFG.project+'/databases/(default)/documents:commit',{method:'POST',body:JSON.stringify({writes:[{update:{name:n,fields:{d:{stringValue:phs.get(p)}}}}]})});if(r.s!==200)throw err('panne')}}
+/* compte gratuit : 30 photos au plus sur le compte ; les autres restent sur l'appareil */
+const MAXPH=30;
+async function envoiePhotos(uid,M,R){const la=R?photos(R):new Set();let nb=la.size;for(const p of photos(M)){if(la.has(p)||!phs.has(p))continue;if(nb>=MAXPH)continue;nb++;const n=doc(uid)+'/photos/'+p.slice(3),r=await fs('projects/'+CFG.project+'/databases/(default)/documents:commit',{method:'POST',body:JSON.stringify({writes:[{update:{name:n,fields:{d:{stringValue:phs.get(p)}}}}]})});if(r.s!==200)throw err('panne')}}
 async function prendPhotos(uid,R){for(const p of photos(R)){if(phs.has(p))continue;const r=await fs(doc(uid)+'/photos/'+p.slice(3));const v=r.s===200&&r.j.fields&&r.j.fields.d&&r.j.fields.d.stringValue;if(v&&v.startsWith('data:image/')){phs.set(p,v);refs.set(v,p)}else if(r.s!==404&&r.s!==200)throw err('panne')}}
 
 /* ----- un passage complet ----- */
@@ -163,7 +165,7 @@ async function passe(ok){const id=etat().uid;if(!id)return'arret';
   if(R&&R.lots&&pareil(M,R.d)&&get(K)===L.raw)dernier={uid:id,v:R.v,raw:L.raw};return'ok'}
  throw err('panne')}
 const seul=f=>navigator.locks&&navigator.locks.request?navigator.locks.request('bf3_synchro',f):f();
-function lance(ok){if(!CFG.key||!etat().rt)return Promise.resolve('arret');if(encours){encore=true;return ok?encours.then(()=>lance(ok)):encours}
+function lance(ok){if(!CFG.key||!etat().rt)return Promise.resolve('arret');if(!etat().ve){if(!ok&&etat().pb==='mail'&&Date.now()-vm<300000)return Promise.resolve('mail');vm=Date.now();return seul(()=>confirme()).then(v=>{affiche();return v?lance(ok):'mail'},x=>{affiche();return x&&x.c||'panne'})}if(encours){encore=true;return ok?encours.then(()=>lance(ok)):encours}
  etape='encours';affiche();
  encours=seul(()=>passe(ok)).catch(x=>{const c=x&&x.c||'panne';if(c!=='arret'){const e=etat();if(e.uid){e.pb=c;if(c==='session')delete e.rt;try{garde(e)}catch(y){}}}return c}).then(r=>{encours=null;etape='';affiche();if(r==='choix')demande();else if(r==='ok'){notes();try{window.BFS.apres()}catch(x){}}/* réseau pas encore revenu : quelques essais rapprochés avant le rythme normal */
  if(r==='ok')rate=0;if(encore){encore=false;plus(500)}else if((r==='reseau'||r==='panne')&&rate<4)plus([2000,4000,8000,15000][rate++]);return r});return encours}
@@ -172,7 +174,29 @@ const change=()=>{try{const e=etat();if(e.rt&&e.bi&&!e.base)return true;return!!
 function sortir(){const e=etat();jeton=null;choix=null;mem={};vus=new Map();dernier={};del(ST);del('bf3_amis');del('bf3_profil');if(e.bi)grand.ote(e.bi).catch(()=>{});return e}
 async function grandAvant(){let raw=null;try{raw=await grand.lit('avant-synchro')}catch(x){}if(typeof raw!=='string'||!pj(raw))return false;sortir();if(!set(K,raw))return false;location.reload();return true}
 function avant(){const a=pj(get(AV));if(!a&&get(AVI)!==null)return grandAvant();if(!a||typeof a.raw!=='string')return false;sortir();if(!set(K,a.raw))return false;location.reload();return true}
-window.BFS={on:()=>!!CFG.key,etat:()=>{const e=etat();return{email:e.email||'',ok:!!e.rt,pb:e.pb||'',last:e.last||'',etape,choix,attente:change(),avant:(pj(get(AV))||pj(get(AVI))||{}).d||''}},connecte,oubli,lance,sortir,avant,notes:()=>etat().notes||[],lu:()=>{const e=etat();delete e.notes;if(e.uid)garde(e)},reunir3,premier,serre,pareil,decoupe,lots,apres:()=>{},
+
+let vm=0;
+/* ----- Chantier 46 : inscription, adresse confirmée, suppression du compte ----- */
+const erA=m=>/EMAIL_EXISTS/.test(m)?'existe':/WEAK_PASSWORD/.test(m)?'faible':/INVALID_EMAIL|MISSING_EMAIL/.test(m)?'adresse':/ADMIN_ONLY|OPERATION_NOT_ALLOWED/.test(m)?'ferme':/TOO_MANY/.test(m)?'essais':/QUOTA|LIMIT/.test(m)?'quota':'panne';
+async function envoieLien(t){const r=await post(CFG.auth+'/accounts:sendOobCode?key='+CFG.key,{requestType:'VERIFY_EMAIL',idToken:t},{'X-Firebase-Locale':'fr'});if(r.s!==200)throw err(erA(String(r.j.error&&r.j.error.message||'')))}
+async function inscrit(email,mdp){const r=await post(CFG.auth+'/accounts:signUp?key='+CFG.key,{email,password:mdp,returnSecureToken:true});
+ if(r.s!==200)throw err(erA(String(r.j.error&&r.j.error.message||'')));
+ jeton={t:r.j.idToken,f:Date.now()+(+r.j.expiresIn||3600)*1000,uid:r.j.localId};garde({uid:r.j.localId,email:r.j.email||email,rt:r.j.refreshToken,pb:'mail'});
+ try{await envoieLien(r.j.idToken)}catch(x){}}
+async function verifie(){await envoieLien(await clef())}
+/* l'adresse est-elle confirmée ? On redemande un jeton neuf : les règles lisent la confirmation dans le jeton */
+async function confirme(){const t=await clef(true),r=await post(CFG.auth+'/accounts:lookup?key='+CFG.key,{idToken:t});if(r.s!==200)throw err('panne');
+ const u=(r.j.users||[])[0]||{},v=u.emailVerified===true,e=etat();if(v){e.ve=1;if(e.pb==='mail')e.pb=''}else e.pb='mail';garde(e);return v}
+/* tout ce que ce compte a écrit, puis le compte lui-même ; les livres restent sur l'appareil */
+async function supprime(mdp){const e0=etat();if(!e0.email)throw err('session');await connecte(e0.email,mdp);const uid=etat().uid,R='projects/'+CFG.project+'/databases/(default)/documents',N=[];
+ for(let tok='',k=0;k<50;k++){const r=await fs(doc(uid)+'/photos?pageSize=300&mask.fieldPaths=n'+(tok?'&pageToken='+encodeURIComponent(tok):''));if(r.s===404)break;if(r.s!==200)throw err('panne');(r.j.documents||[]).forEach(d=>N.push(d.name));tok=r.j.nextPageToken||'';if(!tok)break}
+ const cherche=async(chemin,c,champ,op)=>{const q={from:[{collectionId:c}],limit:500};if(champ)q.where={fieldFilter:{field:{fieldPath:champ},op,value:{stringValue:uid}}};const r=await fs(chemin+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:q})});if(r.s!==200)throw err('panne');let l=[];try{l=JSON.parse(r.x)}catch(y){throw err('panne')}return(Array.isArray(l)?l:[]).filter(x=>x&&x.document).map(x=>x.document.name)};
+ for(const d of await cherche(R,'discussions','u','ARRAY_CONTAINS')){const id=d.split('/').pop();for(const c of['messages','prets'])N.push(...await cherche(R+'/discussions/'+id,c));N.push(d)}
+ N.push(...await cherche(R,'liens','u','ARRAY_CONTAINS'),...await cherche(R,'invitations','de','EQUAL'));
+ N.push(doc(uid),R+'/partages/'+uid,R+'/prives/'+uid);
+ for(let i=0;i<N.length;i+=400){const r=await fs(R+':commit',{method:'POST',body:JSON.stringify({writes:N.slice(i,i+400).map(n=>({delete:n}))})});if(r.s!==200)throw err('panne')}
+ const r=await post(CFG.auth+'/accounts:delete?key='+CFG.key,{idToken:await clef()});if(r.s!==200)throw err('panne');sortir();return N.length}
+window.BFS={on:()=>!!CFG.key,etat:()=>{const e=etat();return{email:e.email||'',ok:!!e.rt,pb:e.pb||'',last:e.last||'',etape,choix,attente:change(),avant:(pj(get(AV))||pj(get(AVI))||{}).d||''}},connecte,oubli,lance,inscrit,verifie,confirme,supprime,maxPh:()=>MAXPH,sortir,avant,notes:()=>etat().notes||[],lu:()=>{const e=etat();delete e.notes;if(e.uid)garde(e)},reunir3,premier,serre,pareil,decoupe,lots,apres:()=>{},
  /* pour amis.js et profil.js : même connexion, mêmes messages d'erreur */
  api:{fs,h96,uid:()=>{const e=etat();return e.rt?e.uid:''},racine:()=>'projects/'+CFG.project+'/databases/(default)/documents'}};
 

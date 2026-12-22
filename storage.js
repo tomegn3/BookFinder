@@ -94,7 +94,7 @@ async function grandRemplace(next){for(let k=0;k<5;k++){const old=get(K);
 async function grandAnnule(){let p=null;try{p=await grand.lit('avant-import')}catch(e){}if(typeof p!=='string'||!parse(p)||!set(K,p)){alert(t(14));return false}
  base=p;del(PREVI);await grand.ote('avant-import').catch(()=>{});location.reload();return true}
 function undo(){const p=get(PREV);if(p===null)return get(PREVI)===null?false:grandAnnule();if(!set(K,p)){alert(t(14));return false}base=p;try{localStorage.removeItem(PREV)}catch(e){}location.reload();return true}
-/* connecté à la synchronisation (comptes créés par le propriétaire) : pas de limite */
+/* connecté à la synchronisation : pas de limite de livres (chantier 46 : comptes gratuits ouverts à tous) */
 const relie=()=>{try{return!!JSON.parse(get('bf3_synchro')).rt}catch(e){return false}};
 /* forfait : seuls les livres possédés occupent un emplacement (ni donnés, ni vendus) */
 const MAX={free:30,dec:250,conf:500,prem:9999},gone=i=>i.status==='given'||i.status==='sold';
