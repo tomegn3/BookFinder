@@ -3885,5 +3885,136 @@ Les vitrines ne sont pas encore activées sur ce service.|Shelves are not activa
 Vitrine : si vous créez une vitrine, son titre et la liste des livres montrés (titre, auteur, type, ISBN, couverture de catalogue, genre) sont enregistrés chez Firebase. Toute personne qui a le lien peut les lire, sans compte. Le lien n'est cherchable nulle part. « Couper le lien » ou « Supprimer mon compte » l'efface aussitôt.|Shelf: if you create a shelf, its title and the list of books shown (title, author, type, ISBN, catalogue cover, genre) are stored with Firebase. Anyone with the link can read them, without an account. The link cannot be found by searching anywhere. "Turn off the link" or "Delete my account" erases it at once.|Escaparate: si creas un escaparate, su título y la lista de libros mostrados (título, autor, tipo, ISBN, portada de catálogo, género) se guardan en Firebase. Cualquier persona con el enlace puede leerlos, sin cuenta. El enlace no se puede encontrar buscando. «Desactivar el enlace» o «Eliminar mi cuenta» lo borra al instante.|Regal: Wenn Sie ein Regal erstellen, werden sein Titel und die Liste der gezeigten Bücher (Titel, Autor, Art, ISBN, Katalog-Cover, Genre) bei Firebase gespeichert. Jede Person mit dem Link kann sie lesen, ohne Konto. Der Link ist nirgends über eine Suche auffindbar. „Link abschalten“ oder „Mein Konto löschen“ löscht es sofort.`.split('\n').forEach(l=>{const x=l.split('|');if(x.length===4&&!TD[x[0]])TD[x[0]]=x.slice(1)});
 PT.push([/^(\d+) livres$/,['$1 books','$1 libros','$1 Bücher']]);
 
+/* ----- Chantier 56 : ce que voient les amis se choisit par meuble ou collection (plus les livres un par un) ; coups de cœur au choix ----- */
+/* le choix → numéros et lignes, au plus 5 000 livres et 900 000 caractères, par ordre alphabétique */
+BA.calc=sel=>{const vu=new Set(),L=[],add=i=>{if(i&&!vu.has(i.id)&&!BF.gone(i)&&String(i.title||'').trim()){vu.add(i.id);L.push(i)}};
+ (sel&&sel.s||[]).forEach(s=>{if(BFV.existe(S,s))BFV.livres(S,s).forEach(add)});const m=new Set(sel&&sel.m||[]);S.it.forEach(i=>{if(m.has(i.id))add(i)});
+ L.sort((a,b)=>String(a.title).localeCompare(String(b.title),undefined,{sensitivity:'base',numeric:true})||a.id-b.id);
+ const R=[],ids=[];let n=8;for(const i of L){if(R.length>=BA.MAXL)break;const r=BP.rang(i);if(!r[0])continue;const j=JSON.stringify(r).length+1;if(n+j>900000)break;n+=j;R.push(r);ids.push(i.id)}
+ return{ids,R,tous:L.length}};
+const am56Sel=()=>AM&&AM.d&&AM.d.moi?AM.d.moi.sel||BA.choix('',AM.d.moi.ids):{s:[],m:[]};
+const am56Pub=(p,sel,ok,ap)=>{BF.sync(S);const c=BA.calc(sel);return amFait(()=>BA.publie(AM.d.moi,p,c.ids,c.R,sel),ok,ap)};
+const am56Nb=n=>n>1?n+' livres':n===1?'1 livre':'aucun livre';
+const am56Fu=()=>S.fu.slice().sort((a,b)=>String(a.room||'').localeCompare(String(b.room||''))||String(a.name).localeCompare(String(b.name)));
+/* ce qui est partagé, en mots */
+function am56Quoi(sel){const t=[];(sel.s||[]).forEach(s=>{if(!BFV.existe(S,s))return;if(s==='a'){t.push(trS('Toute la bibliothèque'));return}const id=+s.slice(1),o=s[0]==='f'?S.fu.find(x=>x.id===id):colsL().find(c=>c.id===id);if(o)t.push(s[0]==='f'?o.name:o.who)});
+ const m=(sel.m||[]).filter(id=>S.it.some(i=>i.id===id&&!BF.gone(i))).length;return{t,m}}
+/* ----- écran principal : la carte « Ma liste partagée » et les coups de cœur ----- */
+const am56L0=amListe;amListe=function(){am56L0();const r=$('ami');if(!r||!AM||!AM.d)return;const b=r.querySelector('button[onclick="amChoix()"]'),cd=b&&b.closest('.cd');
+ if(cd){const sel=am56Sel(),q=am56Quoi(sel),n=BA.lignes(AM.d.moi.d).length;cd.querySelector('h3').textContent='Ce que voient vos amis';
+  cd.querySelector('p').outerHTML='<p>'+(n?(n>1?'Vos amis voient <span data-nt>'+n+'</span> livres.':'Vos amis voient 1 livre.'):'Vous ne partagez aucun livre.')+'</p>'+
+   (q.t.length?'<p class="mu sm"><span>Partagé :</span> <span data-nt>'+esc(q.t.join(' · '))+'</span></p>':'')+(q.m?'<p class="mu sm">'+(q.m>1?'<span data-nt>'+q.m+'</span> <span>livres choisis un par un</span>':'<span>1 livre choisi un par un</span>')+'</p>':'');
+  b.textContent='Choisir ce que je partage';b.setAttribute('onclick','am56Choix()');const ap=cd.querySelector('button[onclick="amApercu()"]');if(ap)ap.setAttribute('onclick','am56Apercu()')}
+ const D=AM.d,on=!!D.moi.co,nC=am56CoR().length,h='<div class="cd" id="am56c"><h3>Coups de cœur</h3><label class="amc"><input type="checkbox" id="am56o"'+(on?' checked':'')+' onchange="am56Coeur(this.checked)"> Montrer mes coups de cœur à mes amis</label>'+
+  '<p class="mu sm">Vos livres notés 4 ou 5 étoiles ('+(nC>1?'<span data-nt>'+nC+'</span> <span>livres</span>':'<span>'+am56Nb(nC)+'</span>')+'), même hors de ce que vous partagez. En échange, vous voyez ceux de vos amis qui ont aussi coché la case. Jamais vos notes écrites ni vos rangements.</p>'+(on?am56Leurs():'')+'</div>';
+ const di=$('dia');if(di)di.insertAdjacentHTML('afterend',h)};
+/* livres aimés par des amis, que vous n'avez pas : les plus aimés d'abord */
+let am56T=[];function am56Leurs(){const M=new Map();(AM.d.amis||[]).forEach(a=>(a.co||[]).forEach(i=>{const k=BA.coeur.cles(i)[1]||BA.coeur.cles(i)[0];if(!k)return;const e=M.get(k)||{i,q:[]};if(!e.q.includes(a.p||''))e.q.push(a.p||'');M.set(k,e)}));
+ am56T=[...M.values()].filter(e=>!S.it.some(a=>!BF.gone(a)&&amMeme(a,e.i))).sort((a,b)=>b.q.length-a.q.length||String(a.i.title).localeCompare(String(b.i.title))).slice(0,30);
+ if(!(AM.d.amis||[]).some(a=>a.co))return'<p class="mu sm">Aucun de vos amis n\'a encore coché la case.</p>';
+ if(!am56T.length)return'<p class="mu sm">Vous avez déjà tous les coups de cœur de vos amis.</p>';
+ return'<h4>Les coups de cœur de vos amis</h4>'+am56T.map((e,n)=>'<div class="it aml">'+cov({title:e.i.title,genre:'',cover:e.i.cover,isbn:e.i.isbn,noC:1})+'<div class="ib"><b data-nt>'+esc(e.i.title)+'</b><div class="mu sm" data-nt>'+esc(e.i.author)+'</div><div class="mu sm">♥ <span>Aimé par</span> <span data-nt>'+esc(e.q.map(p=>p||trS('un ami')).join(', '))+'</span></div><div id="am56w'+n+'">'+am56EnvT(e.i,n)+'</div></div></div>').join('')}
+const am56EnvT=(i,n)=>S.wi.some(a=>amMeme(a,i))?'<span class="mu">✓ Dans votre wishlist</span>':'<button class="lk" onclick="am56Envie('+n+')">Ajouter à ma wishlist</button>';
+function am56Envie(n){const e=am56T[n];if(!e)return;const i=e.i;BF.sync(S);if(!S.wi.some(w=>amMeme(w,i))){S.wi.unshift({id:uid(),title:i.title,author:i.author,kind:i.kind,cover:i.cover,isbn:i.isbn});save()}const w=$('am56w'+n);if(w)w.innerHTML=am56EnvT(i,n);toast('Ajouté à votre wishlist.')}
+const am56CoR=()=>S.it.filter(i=>(i.rating||0)>=4&&String(i.title||'').trim()).sort((a,b)=>(b.rating||0)-(a.rating||0)||String(a.title).localeCompare(String(b.title))).map(BP.rang).filter(r=>r[0]);
+function am56Coeur(on){BF.sync(S);if(on)amFait(()=>BA.coeur.pose(am56CoR()),'Vos coups de cœur sont visibles par vos amis.');
+ else amFait(()=>BA.coeur.ote(),'Vos coups de cœur ne sont plus visibles.')}
+/* ----- choisir : meubles, collections, et les livres un par un ----- */
+function am56Choix(){if(!AM||!AM.d)return;BF.sync(S);const sel=am56Sel(),on=new Set(sel.s),fu=am56Fu(),co=colsL();
+ const ca=(v,l,n)=>'<label class="amc am56k"><input type="checkbox" value="'+v+'"'+(on.has(v)?' checked':'')+'> <span data-nt>'+l+'</span> <span class="mu sm">('+(n>1?'<span data-nt>'+n+'</span> <span>livres</span>':'<span>'+am56Nb(n)+'</span>')+')</span></label>';
+ const q=am56Quoi(sel).m;
+ const o=dg('<h3>Ce que voient vos amis</h3><p class="mu">Cochez des meubles ou des collections. Un livre que vous y rangez plus tard apparaît tout seul chez vos amis ; un livre que vous en sortez disparaît.</p><div class="am56l">'+
+  ca('a',esc(trS('Toute la bibliothèque')),BFV.livres(S,'a').length)+
+  (fu.length?'<h4>Meubles</h4>'+fu.map(f=>ca('f'+f.id,esc(f.name)+(f.room?' · '+esc(f.room):''),BFV.livres(S,'f'+f.id).length)).join(''):'')+
+  (co.length?'<h4>Collections</h4>'+co.map(c=>ca('c'+c.id,esc(c.who),BFV.livres(S,'c'+c.id).length)).join(''):'')+'</div>'+
+  '<p class="mu sm">'+(q?(q>1?'<span data-nt>'+q+'</span> <span>livres choisis un par un</span>':'<span>1 livre choisi un par un</span>'):'<span>Aucun livre choisi un par un</span>')+' · <button class="lk" id="am56u">Choisir des livres un par un</button></p>'+
+  '<p class="mu sm" id="am56n" role="status"></p><p class="mu sm">Vos amis voient le titre, l\'auteur, le type, l\'ISBN et la couverture de catalogue. Jamais où sont vos livres, vos prêts, vos notes ni vos photos.</p>'+
+  '<div class="row" style="margin-top:14px"><button class="btn g" style="margin:0" onclick="dgx()">Annuler</button><button class="btn" style="margin:0" id="am56ok">Enregistrer</button></div>');
+ const lu=()=>({s:[...o.querySelectorAll('.am56l input:checked')].map(x=>x.value),m:sel.m.slice()});
+ const maj=()=>{const c=BA.calc(lu()),n=c.R.length;o.querySelector('#am56n').innerHTML=(n?(n>1?'<span>Vos amis verront</span> <span data-nt>'+n+'</span> <span>livres.</span>':'<span>Vos amis verront 1 livre.</span>'):'<span>Vos amis ne verront aucun livre.</span>')+(n<c.tous?' <span>Au plus 5 000 livres : les premiers par ordre alphabétique.</span>':'')};
+ o.querySelectorAll('.am56l input').forEach(x=>x.onchange=maj);maj();
+ o.querySelector('#am56u').onclick=()=>{dgx();amChoix()};
+ o.querySelector('#am56ok').onclick=()=>{const s=lu();am56Pub(AM.d.moi.p,s,'C\'est enregistré.')}}
+/* livres un par un : on part des livres déjà choisis un par un (pas de ceux des meubles cochés) */
+amChoix=function(){if(!AM||!AM.d)return;const m=am56Sel().m;BF.sync(S);F={kind:'',status:'',sort:'title',view:F.view,q:''};go('col');sel.clear();S.it.forEach(i=>{if(m.includes(i.id)&&!BF.gone(i))sel.add(i.id)});selOn='a';vCol();scrollTo(0,0)};
+const am56Ap=(L,max)=>amLiv(L.slice(0,max))+(L.length>max?'<p class="mu sm">'+'<span>… et</span> <span data-nt>'+(L.length-max)+'</span> <span>autres livres.</span></p>':'');
+amEnvoi=function(){BF.sync(S);const L=parL().filter(i=>!BF.gone(i)),s0=am56Sel(),sel={s:s0.s.slice(),m:L.map(i=>i.id)},c=BA.calc(sel);
+ const o=dg('<h3>'+(c.R.length?'Vos amis verront cette liste':'Ne plus partager aucun livre ?')+'</h3>'+(c.R.length?'<div class="parl">'+am56Ap(BA.lignes(BA.enc(c.R)),100)+'</div><p class="mu">'+(sel.s.length?'Avec les meubles et collections déjà cochés. ':'')+'La liste suit votre bibliothèque : un titre corrigé est corrigé chez vos amis, un livre donné ou supprimé disparaît.</p>':'<p class="mu">Vos amis verront une liste vide.</p>')+'<div class="row w"><button class="btn" id="am_ok">'+(c.R.length?'Partager avec mes amis':'Ne plus partager')+'</button><button class="btn g" onclick="dgx()">Retour</button></div>');
+ o.querySelector('#am_ok').onclick=()=>am56Pub(AM.d.moi.p,sel,c.R.length?'Liste partagée.':'Plus aucun livre partagé.',()=>{selFin();go('ami')})};
+function am56Apercu(){const L=BA.lignes(AM.d.moi.d);dg('<h3>Ce que vos amis voient</h3><p><b data-nt>'+esc(AM.d.moi.p)+'</b></p><div class="parl">'+am56Ap(L,200)+'</div><button class="btn" style="width:100%" onclick="dgx()">Fermer</button>')}
+amPseudo=function(){askd('Changer de pseudo',[{id:'p',l:'Votre pseudo',v:AM.d.moi.p}],v=>{const p=BA.pseudo(v.p);if(!p){toast('Pseudo non valide : 2 à 20 caractères, sans @ : / < >.');return false}if(p!==AM.d.moi.p)am56Pub(p,am56Sel(),'Pseudo changé.')});const i=$('d_p');if(i)i.maxLength=20};
+const am56D0=amDebut;amDebut=function(){am56D0();const r=$('ami');if(!r)return;[...r.querySelectorAll('.cd p')].forEach(p=>{if(p.textContent.indexOf('vous choisissez chaque livre')>0)p.textContent='Un petit cercle privé, sur invitation. Au départ, rien n\'est partagé : vous choisissez les meubles, les collections ou les livres.'})};
+/* ----- la liste d'un ami : recherche, par paquets de 120, et ses coups de cœur ----- */
+let am56F={q:'',c:0,n:120};
+const am56Act=(i,n)=>n<(amA&&amA.n0!=null?amA.n0:1e9)?amAct2(i,n):amAct(i,n);
+amEnvie=function(n){const i=amA&&amA.it[n];if(!i)return;BF.sync(S);if(!S.wi.some(w=>amMeme(w,i))){S.wi.unshift({id:uid(),title:i.title,author:i.author,kind:i.kind,cover:i.cover,isbn:i.isbn});save()}const w=$('aw'+n);if(w)w.innerHTML=am56Act(i,n);toast('Ajouté à votre wishlist.')};
+amVoir=function(k){const a=AM.d.amis[k];if(!a)return;const co=a.co||[],nC=co.length,ck=new Set(co.flatMap(i=>BA.coeur.cles(i))),aime=i=>BA.coeur.cles(i).some(x=>ck.has(x));
+ const hors=co.filter(i=>!a.it.some(j=>amMeme(j,i)));amA=Object.assign({},a,{it:a.it.concat(hors),n0:a.it.length,aime});amVu=a.id;am56F={q:'',c:0,n:120};BF.sync(S);
+ amM(amHaut(esc(a.p||'Ami sans pseudo'),'amVu=\'\';amListe()')+'<p class="mu">'+(a.it.length?(a.it.length>1?'<span data-nt>'+a.it.length+'</span> <span>livres</span>':'<span>1 livre</span>'):'Aucun livre partagé pour le moment.')+'</p>'+diBt()+
+  (nC?'<div class="row w"><button class="btn g" id="am56t" aria-pressed="false" onclick="am56Tri()">♥ <span>Ses coups de cœur</span> <span data-nt>('+nC+')</span></button></div>':'')+
+  (a.it.length>12||nC?'<label for="am56q" class="mu sm">Chercher dans sa liste</label><input id="am56q" type="search" autocomplete="off" oninput="am56F.q=this.value;am56F.n=120;am56Va()">':'')+
+  '<div id="am56v"></div>'+(a.it.length?'<p class="mu">Ce que vous ajoutez à votre wishlist n\'est pas envoyé à votre ami.</p>':'')+
+  '<div class="cd"><h3>Gérer cette personne</h3><div class="row w"><button class="btn g" onclick="amRetire()">Retirer de mes amis</button><button class="btn g" onclick="amBloque()">Bloquer</button><button class="btn g" onclick="amSignale()">Signaler</button></div></div></div>');am56Va();scrollTo(0,0)};
+function am56Tri(){am56F.c=am56F.c?0:1;am56F.n=120;const b=$('am56t');if(b){b.setAttribute('aria-pressed',am56F.c?'true':'false');b.classList.toggle('on',!!am56F.c)}am56Va()}
+function am56Va(){const v=$('am56v');if(!v||!amA)return;const q=fold(am56F.q||'').trim();
+ let L=amA.it.map((i,n)=>({i,n})).filter(x=>am56F.c?amA.aime(x.i):x.n<amA.n0);if(q)L=L.filter(x=>fold(x.i.title+' '+x.i.author).includes(q));
+ if(!L.length){v.innerHTML=amA.it.length?'<p class="mu" role="status">Aucun livre trouvé.</p>':'';return}
+ const P=L.slice(0,am56F.n);
+ v.innerHTML='<div class="cd">'+P.map(x=>{const i=x.i,n=x.n;return'<div class="it aml">'+cov({title:i.title,genre:'',cover:i.cover,isbn:i.isbn,noC:1})+'<div class="ib"><b>'+esc(i.title)+'</b>'+(amA.aime(i)?' <span class="am56h" title="'+esc(trS('Coup de cœur'))+'">♥</span>':'')+'<div class="mu sm">'+esc(i.author)+'</div>'+(n>=amA.n0?'<div class="mu sm">Coup de cœur, pas dans sa liste partagée</div>':'')+'<div id="aw'+n+'">'+am56Act(i,n)+'</div></div></div>'}).join('')+'</div>'+
+  (L.length>P.length?'<button class="btn g" style="width:100%" onclick="am56F.n+=120;am56Va()">Afficher plus</button>':'')}
+/* ----- « Aimé par vos amis » sur la fiche d'un livre ----- */
+const oi56=openItem;openItem=function(id){oi56(id);const i=S.it.find(x=>x.id===id),m=$('md')&&$('md').querySelector('.mc');if(!i||!m||$('am56a')||!BA.coeur.on())return;
+ const q=BA.coeur.aimePar(i);if(!q.length)return;const e=$('lu_f')||m.querySelector('.mc>.it');const h='<p class="mu sm" id="am56a">♥ <span>Aimé par vos amis :</span> <span data-nt>'+esc(q.map(p=>p||trS('un ami')).join(', '))+'</span></p>';
+ if(e)e.insertAdjacentHTML('afterend',h);else m.insertAdjacentHTML('afterbegin',h)};
+/* après une synchronisation réussie : coups de cœur à jour, et relevé de ceux des amis deux fois par jour au plus */
+const ap56=BFS.apres;BFS.apres=function(){const r=ap56.apply(this,arguments);try{if(BA.local()&&BA.coeur.on()&&!BF.unreadable()){BF.sync(S);BA.coeur.suit(am56CoR());BA.coeur.releve()}}catch(e){}return r};
+(()=>{const st=document.createElement('style');st.textContent='.am56k{display:flex;gap:8px;align-items:baseline;margin:8px 0;font-size:15px}.am56k .mu.sm{font-size:13px}.am56l h4{margin:14px 0 4px}.am56l{max-height:46vh;overflow:auto}.am56h{color:#c0392b}#am56t.on{border-color:currentColor;font-weight:600}#am56c h4{margin:16px 0 6px}#am56q{width:100%;margin:6px 0 10px}';document.head.appendChild(st)})();
+COMPTE47.push('Coups de cœur : seulement si vous cochez la case dans Amis, la liste de vos livres notés 4 ou 5 (titre, auteur, type, ISBN, couverture de catalogue) est enregistrée chez Firebase. Seuls vos amis qui ont aussi coché la case peuvent la lire. Décocher la case ou « Supprimer mon compte » l\'efface aussitôt.');
+`Ce que voient vos amis|What your friends see|Lo que ven tus amigos|Was Ihre Freunde sehen
+Vos amis voient 1 livre.|Your friends see 1 book.|Tus amigos ven 1 libro.|Ihre Freunde sehen 1 Buch.
+Vos amis voient|Your friends see|Tus amigos ven|Ihre Freunde sehen
+Partagé :|Shared:|Compartido:|Geteilt:
+livres choisis un par un|books picked one by one|libros elegidos uno a uno|einzeln ausgewählte Bücher
+1 livre choisi un par un|1 book picked one by one|1 libro elegido uno a uno|1 einzeln ausgewähltes Buch
+Aucun livre choisi un par un|No book picked one by one|Ningún libro elegido uno a uno|Kein einzeln ausgewähltes Buch
+Choisir ce que je partage|Choose what I share|Elegir lo que comparto|Auswählen, was ich teile
+Choisir des livres un par un|Pick books one by one|Elegir libros uno a uno|Bücher einzeln auswählen
+Cochez des meubles ou des collections. Un livre que vous y rangez plus tard apparaît tout seul chez vos amis ; un livre que vous en sortez disparaît.|Tick pieces of furniture or collections. A book you put there later appears for your friends on its own; a book you take out disappears.|Marca muebles o colecciones. Un libro que guardes ahí más tarde aparece solo para tus amigos; un libro que saques desaparece.|Kreuzen Sie Möbel oder Sammlungen an. Ein Buch, das Sie später dort einräumen, erscheint von selbst bei Ihren Freunden; ein Buch, das Sie herausnehmen, verschwindet.
+Meubles|Furniture|Muebles|Möbel
+Collections|Collections|Colecciones|Sammlungen
+Toute la bibliothèque|The whole library|Toda la biblioteca|Die ganze Bibliothek
+Vos amis verront|Your friends will see|Tus amigos verán|Ihre Freunde sehen dann
+livres.|books.|libros.|Bücher.
+Vos amis verront 1 livre.|Your friends will see 1 book.|Tus amigos verán 1 libro.|Ihre Freunde sehen dann 1 Buch.
+Vos amis ne verront aucun livre.|Your friends will see no books.|Tus amigos no verán ningún libro.|Ihre Freunde sehen dann kein Buch.
+Au plus 5 000 livres : les premiers par ordre alphabétique.|5,000 books at most: the first ones in alphabetical order.|Como máximo 5.000 libros: los primeros por orden alfabético.|Höchstens 5.000 Bücher: die ersten in alphabetischer Reihenfolge.
+Vos amis voient le titre, l'auteur, le type, l'ISBN et la couverture de catalogue. Jamais où sont vos livres, vos prêts, vos notes ni vos photos.|Your friends see the title, author, type, ISBN and catalogue cover. Never where your books are, your loans, your notes or your photos.|Tus amigos ven el título, el autor, el tipo, el ISBN y la portada de catálogo. Nunca dónde están tus libros, tus préstamos, tus notas ni tus fotos.|Ihre Freunde sehen Titel, Autor, Art, ISBN und Katalog-Cover. Nie, wo Ihre Bücher stehen, Ihre Ausleihen, Notizen oder Fotos.
+Enregistrer|Save|Guardar|Speichern
+C'est enregistré.|Saved.|Guardado.|Gespeichert.
+aucun livre|no books|ningún libro|kein Buch
+1 livre|1 book|1 libro|1 Buch
+Coups de cœur|Favourites|Favoritos|Lieblingsbücher
+Montrer mes coups de cœur à mes amis|Show my favourites to my friends|Mostrar mis favoritos a mis amigos|Meine Lieblingsbücher meinen Freunden zeigen
+Vos livres notés 4 ou 5 étoiles (|Your books rated 4 or 5 stars (|Tus libros con 4 o 5 estrellas (|Ihre Bücher mit 4 oder 5 Sternen (
+), même hors de ce que vous partagez. En échange, vous voyez ceux de vos amis qui ont aussi coché la case. Jamais vos notes écrites ni vos rangements.|), even outside what you share. In return, you see those of your friends who also ticked the box. Never your written notes or where your books are.|), incluso fuera de lo que compartes. A cambio, ves los de tus amigos que también marcaron la casilla. Nunca tus notas escritas ni dónde guardas tus libros.|), auch außerhalb dessen, was Sie teilen. Im Gegenzug sehen Sie die Ihrer Freunde, die das Kästchen ebenfalls angekreuzt haben. Nie Ihre geschriebenen Notizen oder wo Ihre Bücher stehen.
+Les coups de cœur de vos amis|Your friends' favourites|Los favoritos de tus amigos|Die Lieblingsbücher Ihrer Freunde
+Aimé par|Loved by|Le encantó a|Geliebt von
+un ami|a friend|un amigo|ein Freund
+Aimé par vos amis :|Loved by your friends:|Les encantó a tus amigos:|Von Ihren Freunden geliebt:
+Aucun de vos amis n'a encore coché la case.|None of your friends has ticked the box yet.|Ninguno de tus amigos ha marcado la casilla todavía.|Noch keiner Ihrer Freunde hat das Kästchen angekreuzt.
+Vous avez déjà tous les coups de cœur de vos amis.|You already have all your friends' favourites.|Ya tienes todos los favoritos de tus amigos.|Sie haben schon alle Lieblingsbücher Ihrer Freunde.
+Vos coups de cœur sont visibles par vos amis.|Your friends can now see your favourites.|Tus amigos ya pueden ver tus favoritos.|Ihre Freunde sehen jetzt Ihre Lieblingsbücher.
+Vos coups de cœur ne sont plus visibles.|Your favourites are no longer visible.|Tus favoritos ya no son visibles.|Ihre Lieblingsbücher sind nicht mehr sichtbar.
+Ses coups de cœur|Their favourites|Sus favoritos|Lieblingsbücher
+Chercher dans sa liste|Search their list|Buscar en su lista|In der Liste suchen
+Aucun livre trouvé.|No book found.|Ningún libro encontrado.|Kein Buch gefunden.
+Coup de cœur|Favourite|Favorito|Lieblingsbuch
+Coup de cœur, pas dans sa liste partagée|Favourite, not in their shared list|Favorito, no está en su lista compartida|Lieblingsbuch, nicht in der geteilten Liste
+… et|… and|… y|… und
+autres livres.|more books.|libros más.|weitere Bücher.
+Avec les meubles et collections déjà cochés. |Together with the furniture and collections already ticked. |Junto con los muebles y colecciones ya marcados. |Zusammen mit den bereits angekreuzten Möbeln und Sammlungen.
+Un petit cercle privé, sur invitation. Au départ, rien n'est partagé : vous choisissez les meubles, les collections ou les livres.|A small private circle, by invitation. At first nothing is shared: you choose the furniture, the collections or the books.|Un pequeño círculo privado, por invitación. Al principio no se comparte nada: tú eliges los muebles, las colecciones o los libros.|Ein kleiner privater Kreis, auf Einladung. Anfangs wird nichts geteilt: Sie wählen die Möbel, die Sammlungen oder die Bücher.
+Coups de cœur : seulement si vous cochez la case dans Amis, la liste de vos livres notés 4 ou 5 (titre, auteur, type, ISBN, couverture de catalogue) est enregistrée chez Firebase. Seuls vos amis qui ont aussi coché la case peuvent la lire. Décocher la case ou « Supprimer mon compte » l'efface aussitôt.|Favourites: only if you tick the box in Friends, the list of your books rated 4 or 5 (title, author, type, ISBN, catalogue cover) is stored with Firebase. Only your friends who also ticked the box can read it. Unticking the box or "Delete my account" erases it at once.|Favoritos: solo si marcas la casilla en Amigos, la lista de tus libros con 4 o 5 estrellas (título, autor, tipo, ISBN, portada de catálogo) se guarda en Firebase. Solo tus amigos que también marcaron la casilla pueden leerla. Desmarcar la casilla o «Eliminar mi cuenta» la borra al instante.|Lieblingsbücher: Nur wenn Sie das Kästchen unter Freunde ankreuzen, wird die Liste Ihrer mit 4 oder 5 bewerteten Bücher (Titel, Autor, Art, ISBN, Katalog-Cover) bei Firebase gespeichert. Nur Ihre Freunde, die das Kästchen ebenfalls angekreuzt haben, können sie lesen. Das Kästchen abwählen oder „Mein Konto löschen“ löscht sie sofort.`.split('\n').forEach(l=>{const x=l.split('|');if(x.length===4&&!TD[x[0]])TD[x[0]]=x.slice(1)});
+
 save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open],#prdg.open'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>

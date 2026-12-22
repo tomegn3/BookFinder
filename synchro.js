@@ -188,7 +188,7 @@ function lance(ok){if(!CFG.key||!etat().rt)return Promise.resolve('arret');if(!e
  if(r==='ok')rate=0;if(encore){encore=false;plus(500)}else if((r==='reseau'||r==='panne')&&rate<4)plus([2000,4000,8000,15000][rate++]);return r});return encours}
 let minu=null,rate=0;const plus=ms=>{clearTimeout(minu);minu=setTimeout(()=>{if(choix)return;const e=etat();if(!e.rt)return;lance()},ms)};
 const change=()=>{try{const e=etat();if(e.rt&&e.bi&&!e.base)return true;return!!(e.rt&&e.base&&!pareil(e.base,serre(pj(get(K))||{})))}catch(e){return false}};
-function sortir(){const e=etat();jeton=null;choix=null;mem={};vus=new Map();dernier={};del(ST);del('bf3_amis');del('bf3_profil');if(e.bi)grand.ote(e.bi).catch(()=>{});return e}
+function sortir(){const e=etat();jeton=null;choix=null;mem={};vus=new Map();dernier={};del(ST);del('bf3_amis');del('bf3_coeur');del('bf3_coeurs');del('bf3_profil');if(e.bi)grand.ote(e.bi).catch(()=>{});return e}
 async function grandAvant(){let raw=null;try{raw=await grand.lit('avant-synchro')}catch(x){}if(typeof raw!=='string'||!pj(raw))return false;sortir();if(!set(K,raw))return false;location.reload();return true}
 function avant(){const a=pj(get(AV));if(!a&&get(AVI)!==null)return grandAvant();if(!a||typeof a.raw!=='string')return false;sortir();if(!set(K,a.raw))return false;location.reload();return true}
 
@@ -228,7 +228,7 @@ async function supprime(mdp){const e0=etat();if(!e0.email)throw err('session');i
  const cherche=async(chemin,c,champ,op)=>{const q={from:[{collectionId:c}],limit:500};if(champ)q.where={fieldFilter:{field:{fieldPath:champ},op,value:{stringValue:uid}}};const r=await fs(chemin+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:q})});if(r.s!==200)throw err('panne');let l=[];try{l=JSON.parse(r.x)}catch(y){throw err('panne')}return(Array.isArray(l)?l:[]).filter(x=>x&&x.document).map(x=>x.document.name)};
  for(const d of await cherche(R,'discussions','u','ARRAY_CONTAINS')){const id=d.split('/').pop();for(const c of['messages','prets'])N.push(...await cherche(R+'/discussions/'+id,c));N.push(d)}
  N.push(...await cherche(R,'liens','u','ARRAY_CONTAINS'),...await cherche(R,'invitations','de','EQUAL'));
- N.push(doc(uid),R+'/partages/'+uid,R+'/prives/'+uid);
+ N.push(doc(uid),R+'/partages/'+uid,R+'/prives/'+uid,R+'/coeurs/'+uid);
  for(let i=0;i<N.length;i+=400){const r=await fs(R+':commit',{method:'POST',body:JSON.stringify({writes:N.slice(i,i+400).map(n=>({delete:n}))})});if(r.s!==200)throw err('panne')}
  const r=await post(CFG.auth+'/accounts:delete?key='+CFG.key,{idToken:await clef()});if(r.s!==200)throw err('panne');sortir();return N.length}
 window.BFS={on:()=>!!CFG.key,etat:()=>{const e=etat();return{email:e.email||'',ok:!!e.rt,gg:!!e.gg,fo:e.fo||'',fn:e.fn||'',exf:e.exf||'',ve:!!e.ve,pb:e.pb||'',last:e.last||'',etape,choix,attente:change(),avant:(pj(get(AV))||pj(get(AVI))||{}).d||''}},connecte,oubli,lance,google:()=>!!GCID,googleVa,googleRetour,inscrit,verifie,confirme,supprime,maxPh:()=>MAXPH,sortir,avant,notes:()=>etat().notes||[],lu:()=>{const e=etat();delete e.notes;if(e.uid)garde(e)},reunir3,premier,serre,pareil,decoupe,lots,apres:()=>{},

@@ -195,3 +195,11 @@ Ambiance Jour toute blanche et épurée (règles `html[data-sty][data-t=immjour]
 - Après chaque synchronisation réussie (`BFS.apres`), `BFV.suit` réécrit seulement les vitrines dont le contenu a changé. Une requête par session pour connaître ses vitrines ; après une erreur, pause de 10 minutes.
 - « Supprimer mon compte » efface aussi les vitrines (`synchro.js` appelle `BFV.efface`).
 - Carte « Vitrines » dans Profil, après le foyer. Règles : `regles-firestore-chantier55.txt` (à coller **avant** de publier, sinon la carte affiche « pas encore activées »).
+
+## Chantier 56 : amis par meuble ou collection, coups de cœur
+- Ce que voient les amis se choisit par meubles et collections (et toujours livres un par un) : `prives/{uid}.s` = `{v:1, s:['a'|'f<id>'|'c<id>'], m:[numéros]}`. `prives.d` garde la liste complète des numéros montrés, pour les anciennes versions.
+- `partages/{uid}.d` : jusqu'à 5 000 livres et 900 000 caractères, par ordre alphabétique. `BA.calc(sel)` (dans `app.html`) calcule numéros et lignes ; `BA.suit` s'en sert après chaque synchronisation : un livre rangé dans un meuble coché apparaît tout seul.
+- Coups de cœur (case décochée au départ) : `coeurs/{uid}` = `{d: [1, lignes]}`, livres notés 4 ou 5, 2 000 au plus. Lisible seulement par un ami **qui a aussi** son document `coeurs` (règle Firebase). Décocher efface le document.
+- « Aimé par vos amis » sur la fiche d'un livre : repère local `bf3_coeurs` (pseudos et clés ISBN / titre+auteur), relevé à l'ouverture de l'écran Amis et au plus deux fois par jour après une synchronisation.
+- La liste d'un ami : recherche, paquets de 120, filtre « Ses coups de cœur ». « Supprimer mon compte » et « Quitter et tout effacer » effacent aussi `coeurs/{uid}`.
+- Règles : `regles-firestore-chantier56.txt` (à coller **avant** de publier).
