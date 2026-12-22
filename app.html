@@ -4144,5 +4144,23 @@ recoInto=async function(){const el=$('reco');if(!el||!S.it.length)return;const G
 /* une modification des goûts redemande les suggestions à la prochaine visite de Découvrir */
 PT.push([/^Selon vos goûts : (.+)$/,['Based on your tastes: $1','Según tus gustos: $1','Nach Ihrem Geschmack: $1']]);
 
+/* ----- Chantier 60 : finitions (VoiceOver, traduction, contraste, doigts, recherche des grandes bibliothèques) ----- */
+/* couvertures de remplacement un peu plus foncées : titre blanc lisible (contraste ≥ 4,5) */
+PAL.splice(0,PAL.length,'#827263','#6a7965','#996a54','#7d6b82','#5d7a7f','#9a6670','#837350','#6b7585','#837346');
+/* (la clé de traduction est sans « + » : trS met de côté les signes du début) */
+/* la langue annoncée à VoiceOver suit celle de l'appli ; chaque champ reçoit le nom de son étiquette */
+const a60=()=>{const lg=['fr','en','es','de'].includes(S.lang)?S.lang:'fr';if(document.documentElement.lang!==lg)document.documentElement.lang=lg;
+ document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea').forEach(e=>{
+  if(e.hasAttribute('aria-label')&&!e.dataset.a60)return;if(e.id&&document.querySelector('label[for="'+e.id+'"]'))return;if(e.closest('label'))return;
+  let p=e.previousElementSibling;if(!p||p.tagName!=='LABEL'){const q=e.parentElement&&e.parentElement.firstElementChild;p=q&&q.tagName==='LABEL'?q:null;if(!p&&e.parentElement&&e.parentElement.firstElementChild===e){const z=e.parentElement.previousElementSibling;if(z&&z.tagName==='LABEL')p=z}}
+  let t=p?p.textContent.trim():'';if(!t&&e.tagName==='SELECT'){const oc=e.getAttribute('onchange')||'';if(/F\.sort/.test(oc))t=trS('Trier la collection');else if(/F\.status/.test(oc))t=trS('Filtrer par statut')}
+  if(t&&e.getAttribute('aria-label')!==t){e.setAttribute('aria-label',t);e.dataset.a60=1}})};
+let a60t=0;new MutationObserver(()=>{if(!a60t)a60t=setTimeout(()=>{a60t=0;try{a60()}catch(e){}},0)}).observe(document.body,{childList:true,subtree:true});a60();
+`Trier la collection|Sort the collection|Ordenar la colección|Sammlung sortieren
+Filtrer par statut|Filter by status|Filtrar por estado|Nach Status filtern
+Ajouter un autre lieu (résidence secondaire, chez des proches…)|Add another place (second home, at relatives'…)|Añadir otro lugar (segunda residencia, en casa de familiares…)|Weiteren Ort hinzufügen (Zweitwohnsitz, bei Angehörigen…)`.split('\n').forEach(l=>{const x=l.split('|');if(x.length===4&&!TD[x[0]])TD[x[0]]=x.slice(1)});
+/* zones de toucher plus grandes sans changer le dessin */
+(()=>{const st=document.createElement('style');st.textContent='.chip{position:relative}.chip::after{content:"";position:absolute;left:-2px;right:-2px;top:-7px;bottom:-7px}.rcb{min-height:44px}a.br{display:inline-flex;align-items:center;min-height:44px}';document.head.append(st)})();
+
 save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open],#prdg.open'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>

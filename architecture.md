@@ -214,3 +214,9 @@ Ambiance Jour toute blanche et épurée (règles `html[data-sty][data-t=immjour]
 - `recoInto` est remplacé : les suggestions « Selon vos goûts : … » viennent d'abord des genres aimés (2 au plus), sinon du genre le plus présent qui n'est pas évité.
 - Les livres du catalogue dont le genre (`genreOf`) ou les catégories correspondent à un genre évité sont écartés, de même que les livres de vos genres évités comme point de départ « Parce que vous avez… ».
 - La mémoire des suggestions (`bf3reco`) tient compte des goûts : un changement de goût donne de nouvelles suggestions.
+
+## Chantier 60 : finitions (bilan qualité du 2026-12-22)
+- `a60` : `<html lang>` suit `S.lang` ; tout champ sans nom reçoit l'étiquette qui le précède en `aria-label` (repère `data-a60`), le tri de la collection « Trier la collection ». Relancé à chaque changement de l'écran (MutationObserver).
+- `PAL` (couvertures de remplacement) un peu plus foncé : contraste du titre blanc ≥ 4,5.
+- Puces : zone de toucher agrandie par un `::after` invisible ; `.rcb` et le logo font au moins 44 px de haut.
+- Traduction ajoutée : « + Ajouter un autre lieu… ».
