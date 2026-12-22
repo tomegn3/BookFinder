@@ -74,3 +74,4 @@ Légende : ✅ fait · 🚩 prêt · 🔄 en cours · 📥 à faire
 - Refonte immersive : chantier 40 (fondations : mur, bois, laiton, ambiances) fait. Suivants : accueil en meuble et livre qui s'allume, fiche, ajouter, rangements, profil.
 
 - [x] Chantier 41 : l'accueil devient le meuble (tranches dessinées, livre cherché allumé, choix du meuble, vue en liste). Style immersif seulement.
+- [x] Chantier 42 : retouches du meuble (blanc au lieu du crème, titres entiers sur les tranches, boutons pour choisir le meuble).

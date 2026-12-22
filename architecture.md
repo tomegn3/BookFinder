@@ -150,3 +150,7 @@ Une couche de `app.html` (« Ajout simplifié ») réorganise le formulaire cons
 
 ## Chantier 41 : accueil en forme de meuble
 En style immersif, `homeRes` remplace le mur de couvertures (`#mur`) par `#imeu` : le meuble choisi (`S.immFu`, sinon celui qui a le plus de livres, hors cartons) dessiné étagère par étagère, une tranche par livre (`.isp`, couleur et taille tirées du titre, rien de stocké). Pendant une recherche, le meuble du premier livre rangé trouvé s'affiche au-dessus des résultats : les livres trouvés de ce meuble sont allumés (`.on`), les autres éteints (`.off`), et un encadré donne la place. Le petit plan `drawFu` n'est plus ajouté aux résultats dans ce cas. Styles classiques : rien ne change.
+
+## Chantier 42 : retouches du meuble
+Ambiance Jour en blanc (fond, cartes, intérieur du meuble presque blanc) ; encadrés blancs en Soir. Tranches : `imTx` choisit la taille (11, 10 ou 9 px) puis 2 ou 3 lignes en élargissant la tranche ; au-delà, titre raccourci avec « … » (le titre complet reste dans le nom lu et la fiche). Choix du meuble : boutons `.imfb` (aria-pressed) au lieu du menu déroulant.
+Ambiance Jour toute blanche et épurée (règles `html[data-sty][data-t=immjour]`) : en-tête, barre du bas et meuble blancs, étagères en simple trait gris, boutons noirs, tranches à plat. Pendant une recherche, seules les étagères qui contiennent un livre trouvé sont montrées.

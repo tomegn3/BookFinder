@@ -174,12 +174,12 @@ details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;fon
 
 /* ===== Chantier 40 : Bibliothèque immersive (mur, bois, laiton) ===== */
 [data-t=immsoir]{--bg:#1f160f;--cd:#2c2017;--fg:#f4ead8;--mu:#cdb895;--pr:#f2d27a;--pf:#2a1b10;--bd:#4a3626;--ok:#8fd19e;--wn:#f0b56b;--sh:#8a5d32;--bf:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--tt:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;--r1:16px;--r2:24px;--r3:12px;--nv:#4a2e17;--no:#f6d98a;--nm:#eedcbc;--a1:#3a2616;--a2:#8a5d32;--a3:#f2d27a;--w1:#b07e48;--w2:#8a5d32;--w3:#5a3a1e;--baie:#2a1b10;--n1:#6b4526;--n2:#432914}
-[data-t=immjour]{--bg:#f3e9d8;--cd:#fffaf0;--fg:#2a1b10;--mu:#5f4a36;--pr:#8c3b1f;--pf:#fff;--bd:#dccbb0;--ok:#2d6a4f;--wn:#a5531c;--sh:#c49c64;--bf:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--tt:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;--r1:16px;--r2:24px;--r3:12px;--nv:#c9a46f;--no:#1d120a;--nm:#3a2614;--a1:#efe2cb;--a2:#c49c64;--a3:#8c3b1f;--w1:#dcbf90;--w2:#c49c64;--w3:#9a7342;--baie:#e9dcc4;--n1:#d6b685;--n2:#bf9a64}
+[data-t=immjour]{--bg:#ffffff;--cd:#ffffff;--fg:#1c1c1c;--mu:#666666;--pr:#1c1c1c;--pf:#fff;--bd:#e8e8e8;--ok:#2d6a4f;--wn:#a5531c;--sh:#ededed;--bf:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--tt:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;--r1:16px;--r2:24px;--r3:12px;--nv:#1c1c1c;--no:#1c1c1c;--nm:#6b6b6b;--a1:#ffffff;--a2:#e8e8e8;--a3:#1c1c1c;--w1:#e3e3e3;--w2:#d6d6d6;--w3:#e3e3e3;--baie:#ffffff;--n1:#ffffff;--n2:#ffffff}
 [data-sty][data-t=immsoir]{color-scheme:dark}
 [data-sty]:is([data-t=immsoir],[data-t=immjour]) body{background:linear-gradient(180deg,var(--a1) 0,var(--bg) 520px) no-repeat,var(--bg)}
 [data-sty]:is([data-t=immsoir],[data-t=immjour]) :is(h1,h2,h3),[data-sty]:is([data-t=immsoir],[data-t=immjour]) #bfh .br{font-weight:600;letter-spacing:0}
 [data-sty]:is([data-t=immsoir],[data-t=immjour]) #bfh{background:var(--a1);border-bottom:4px solid var(--w2);box-shadow:0 6px 10px -6px #0008}
-[data-sty][data-t=immsoir] .cd{background:#f3e8d4;color:#2a1b10;border-color:#dccbb0;color-scheme:light;box-shadow:0 10px 24px -14px #000c;--bg:#fbf5ea;--cd:#fffaf0;--fg:#2a1b10;--mu:#6a5240;--pr:#8c3b1f;--pf:#fff;--bd:#dccbb0;--ok:#2d6a4f;--wn:#a5531c;--sh:#c49c64}
+[data-sty][data-t=immsoir] .cd{background:#ffffff;color:#2a1b10;border-color:#e4ddd2;color-scheme:light;box-shadow:0 10px 24px -14px #000c;--bg:#ffffff;--cd:#ffffff;--fg:#2a1b10;--mu:#6a5240;--pr:#8c3b1f;--pf:#fff;--bd:#dccbb0;--ok:#2d6a4f;--wn:#a5531c;--sh:#c49c64}
 [data-sty][data-t=immjour] .cd{box-shadow:0 10px 22px -16px #5a3a1e99}
 [data-sty]:is([data-t=immsoir],[data-t=immjour]) .btn:not(.g),[data-sty]:is([data-t=immsoir],[data-t=immjour]) nav button:nth-child(3) b{background:linear-gradient(180deg,#ecd08e,#c9a15b 55%,#a88340);color:#2a1b10;border:1px solid #7d5f2a;box-shadow:inset 0 1px 0 #fff8,0 2px 6px #0005}
 [data-sty]:is([data-t=immsoir],[data-t=immjour]) .rq input{background:linear-gradient(180deg,#ecd08e,#c9a15b 55%,#a88340);border:1px solid #7d5f2a;color:#2a1b10;box-shadow:inset 0 1px 0 #fff8,0 3px 8px #0004}
@@ -204,17 +204,46 @@ details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;fon
 #imeu .ir{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}#imeu h2{margin:2px 0 0;font-size:1.6rem;line-height:1.1}
 #imeu select{width:auto;max-width:100%;min-height:44px;margin:0}#imeu .ich{display:flex;flex-direction:column;gap:2px}#imeu .ich label{margin:0}
 .imc{margin:14px -6px 0;border-radius:6px 6px 2px 2px;overflow:hidden;box-shadow:0 18px 30px -14px #0009;border:10px solid var(--w3);border-top:16px solid var(--w2);border-bottom:0}
-.imb{position:relative;display:flex;align-items:flex-end;gap:2px;height:150px;padding:22px 10px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;background:linear-gradient(180deg,#ffc8821f,transparent 45%,#0000002e),var(--baie,#2a1b10)}
+.imb{position:relative;display:flex;align-items:flex-end;gap:2px;height:176px;padding:22px 10px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;background:linear-gradient(180deg,#ffc8821f,transparent 45%,#0000002e),var(--baie,#2a1b10)}
 .imp{height:12px;background:linear-gradient(180deg,var(--w1,#b07e48),var(--w2,#8a5d32) 45%,var(--w3,#5a3a1e));box-shadow:0 8px 10px -6px #0009;position:relative;z-index:1}
 .imb .imet{position:absolute;right:10px;top:4px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--mu)}
 .imb .vi{align-self:center;margin:auto;font-size:14px;color:var(--mu)}
 .isp{position:relative;flex:none;border:0;padding:0;margin:0;cursor:pointer;overflow:hidden;border-radius:2px 2px 1px 1px;box-shadow:1px 0 0 #0007;transition:transform .2s ease,filter .2s ease,opacity .2s ease;font:inherit}
-.isp>span{position:absolute;left:0;right:0;top:9px;bottom:9px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;overflow:hidden;font:600 11px/1 var(--bf);letter-spacing:.02em;pointer-events:none}
+.isp>span{position:absolute;left:3px;right:3px;top:10px;bottom:10px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;overflow:hidden;font-family:var(--bf);font-weight:600;line-height:1.05;letter-spacing:0;text-align:center;pointer-events:none}.isp>span.l2{white-space:normal;overflow-wrap:anywhere}
 .isp:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
 .isp.on{transform:translateY(-14px);box-shadow:0 0 0 3px #f2d27a,0 12px 18px #0009}.isp.off{filter:saturate(.4) brightness(.7);opacity:.5}
 .imx{display:flex;gap:10px;margin-top:14px}.imx .btn{flex:1;margin:0}
 .imo{display:flex;gap:12px;align-items:center;margin:12px 0 0}.imo .pv{font-size:1.15rem;font-weight:700;color:var(--pr);margin-top:2px}
+.imf{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:2px 16px 4px}.imf::-webkit-scrollbar{display:none}
+.imfb{flex:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:48px;padding:6px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--cd);color:var(--fg);font:inherit;text-align:left;cursor:pointer;box-shadow:0 2px 6px #0002}
+.imfb b{font-size:15px;font-weight:600}.imfb small{font-size:12px;color:var(--mu)}
+.imfb[aria-pressed=true]{background:linear-gradient(180deg,#ecd08e,#c9a15b 55%,#a88340);border-color:#7d5f2a;color:#2a1b10}.imfb[aria-pressed=true] small{color:#3d2c14}
+.imfb:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.isp{transition:none}}
+/* Chantier 42 : ambiance Jour toute blanche et épurée */
+html[data-sty][data-t=immjour] body{background:#fff}
+html[data-sty][data-t=immjour] #bfh{background:#fff;border-bottom:1px solid #ececec;box-shadow:none}
+html[data-sty][data-t=immjour] nav{background:#fff;border-top:1px solid #ececec;box-shadow:none}
+html[data-sty][data-t=immjour] nav .on{text-decoration:none;font-weight:700}
+html[data-sty][data-t=immjour] .btn:not(.g),html[data-sty][data-t=immjour] nav button:nth-child(3) b{background:#1c1c1c;color:#fff;border:0;box-shadow:none}
+html[data-sty][data-t=immjour] .btn.g{background:#fff;color:#1c1c1c;border:1px solid #dcdcdc;box-shadow:none}
+html[data-sty][data-t=immjour] .rq input{background:#f4f4f4;border:1px solid #e8e8e8;color:#1c1c1c;box-shadow:none}
+html[data-sty][data-t=immjour] .rq input::placeholder{color:#777}
+html[data-sty][data-t=immjour] .rq input:focus{border-color:#1c1c1c;outline:2px solid #1c1c1c;outline-offset:2px}
+html[data-sty][data-t=immjour] .cd{box-shadow:none;border:1px solid #ececec}
+html[data-sty][data-t=immjour] .chip{background:#fff;border-color:#e3e3e3;box-shadow:none}
+html[data-sty][data-t=immjour] .imc{margin:14px 0 0;border:0;border-radius:0;box-shadow:none;overflow:visible}
+html[data-sty][data-t=immjour] .imb{background:#fff;padding-top:24px}
+html[data-sty][data-t=immjour] .imp{height:2px;background:#d4d4d4;box-shadow:none}
+html[data-sty][data-t=immjour] .imb .imet{font-weight:600;letter-spacing:0;color:#707070}
+html[data-sty][data-t=immjour] .isp{background-image:none!important;box-shadow:none;border-radius:2px}
+html[data-sty][data-t=immjour] .isp.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #1c1c1c;transform:translateY(-12px)}
+html[data-sty][data-t=immjour] .isp.off{filter:saturate(.25);opacity:.35}
+html[data-sty][data-t=immjour] .imfb{box-shadow:none;border-color:#e3e3e3;background:#fff}
+html[data-sty][data-t=immjour] .imfb[aria-pressed=true]{background:#1c1c1c;border-color:#1c1c1c;color:#fff}
+html[data-sty][data-t=immjour] .imfb[aria-pressed=true] small{color:#cfcfcf}
+html[data-sty][data-t=immjour] .imo .pv{color:#1c1c1c}
+
 </style></head>
 <body>
 <main id="app"></main>
@@ -2819,7 +2848,7 @@ const styC=k=>{S.look='classique';sty(k);fxr()};
 const pfGo=id=>{save();const y=scrollY;go('pf');scrollTo(0,y);fxr();const b=$(id);if(b)b.focus({preventScroll:true})};
 const immOn=()=>{S.look='imm';pfGo('sty_imm')};
 const ambSet=k=>{S.amb=k;S.look='imm';pfGo('amb_'+k)};
-const AMB=[['soir','Soir','Bois sombre et laiton, doux pour les yeux le soir.'],['jour','Jour','Bois blond et mur crème, plus lisible en plein jour.'],['auto','Automatique',"Suit le réglage sombre de l'appareil, et passe en Soir de 19 h à 7 h."]];
+const AMB=[['soir','Soir','Bois sombre et laiton, doux pour les yeux le soir.'],['jour','Jour','Blanc et épuré, plus lisible en plein jour.'],['auto','Automatique',"Suit le réglage sombre de l'appareil, et passe en Soir de 19 h à 7 h."]];
 const vpI=vPf;vPf=function(){vpI();const a=$('appa');if(!a)return;const h=a.querySelector('h3');if(!h)return;
  const d=document.createElement('details');d.id='clas';d.open=!imm();d.innerHTML='<summary>Styles classiques</summary>';[...a.childNodes].filter(n=>n!==h).forEach(n=>d.append(n));a.append(d);
  d.querySelectorAll('.sty[id^=sty_]').forEach(b=>{const k=b.id.slice(4);b.setAttribute('aria-checked',String(!imm()&&S.theme===k));b.setAttribute('onclick',"styC('"+k+"')")});
@@ -2836,7 +2865,7 @@ Soir|Evening|Noche|Abend
 Jour|Day|Día|Tag
 Automatique|Automatic|Automático|Automatisch
 Bois sombre et laiton, doux pour les yeux le soir.|Dark wood and brass, easy on the eyes in the evening.|Madera oscura y latón, suave para la vista por la noche.|Dunkles Holz und Messing, angenehm für die Augen am Abend.
-Bois blond et mur crème, plus lisible en plein jour.|Light wood and cream walls, easier to read in daylight.|Madera clara y pared crema, más legible a plena luz.|Helles Holz und cremefarbene Wand, besser lesbar bei Tageslicht.
+Blanc et épuré, plus lisible en plein jour.|White and minimal, easier to read in daylight.|Blanco y sobrio, más legible a plena luz.|Weiß und schlicht, besser lesbar bei Tageslicht.
 Suit le réglage sombre de l'appareil, et passe en Soir de 19 h à 7 h.|Follows the device's dark setting, and switches to Evening from 7 pm to 7 am.|Sigue el ajuste oscuro del dispositivo y pasa a Noche de 19 h a 7 h.|Folgt der Dunkel-Einstellung des Geräts und wechselt von 19 bis 7 Uhr zu Abend.
 Styles classiques|Classic styles|Estilos clásicos|Klassische Stile`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
 
@@ -2846,10 +2875,14 @@ const imH=x=>{let h=7;for(const c of String(x))h=(h*31+c.charCodeAt(0))%100003;r
 const imFus=()=>S.fu.filter(f=>shelvesOf(f.id).length);
 const imNb=f=>shelvesOf(f.id).reduce((a,s)=>a+onShelf(s.id).length,0);
 const imFu=()=>{const L=imFus();if(!L.length)return null;const c=L.find(f=>f.id===S.immFu);if(c)return c;return L.filter(f=>f.ct!==1).concat(L).reduce((a,f)=>imNb(f)>imNb(a)?f:a,L.filter(f=>f.ct!==1)[0]||L[0])};
-const imSp=(i,lit)=>{const h=imH(i.id+'|'+i.title),p=ISP[h%ISP.length],w=26+h%13,ht=96+(h>>3)%34,c=lit?(lit.has(i.id)?' on':' off'):'';
- return '<button class="isp'+c+'" id="isp_'+i.id+'" style="width:'+w+'px;height:'+ht+'px;background-color:'+p[0]+';color:'+p[1]+';background-image:linear-gradient(90deg,#0000006b 0,#ffffff29 14%,#0000 45%,#00000052 100%),linear-gradient(180deg,#0000 6%,#e2c27799 6%,#e2c27799 8%,#0000 8%,#0000 92%,#e2c27799 92%,#e2c27799 94%,#0000 94%)" aria-label="'+esc(i.title+(i.author?', '+i.author:'')+', '+placeOf(i.shelf,i.slot))+'" onclick="openItem('+i.id+')"><span>'+esc(i.title)+'</span></button>'};
-const imMeuble=(f,lit)=>'<div class="imc">'+shelvesOf(f.id).map((sh,k)=>{const L=onShelf(sh.id).sort((a,b)=>a.slot-b.slot);return '<div class="imb"><span class="imet">Étagère '+(k+1)+'</span>'+(L.length?L.map(i=>imSp(i,lit)).join(''):'<span class="vi">Étagère vide</span>')+'</div><div class="imp"></div>'}).join('')+'</div>';
-const imTete=(f,sel)=>'<div class="ih"><div><div class="ir">'+esc(f.room||'')+'</div><h2>'+esc(f.name)+'</h2></div>'+(sel&&imFus().length>1?'<div class="ich"><label for="imsel" class="vh">Meuble affiché</label><select id="imsel" onchange="S.immFu=+this.value;save();homeRes()">'+imFus().map(x=>'<option value="'+x.id+'"'+(x.id===f.id?' selected':'')+'>'+esc((x.room?x.room+' · ':'')+x.name)+'</option>').join('')+'</select></div>':'')+'</div>';
+const imTx=(t,L)=>{t=String(t||'').trim();const c=x=>x.length*.56;for(const f of[11,10,9]){if(c(t)*f<=L)return{t,f,n:1,w:Math.ceil(f*1.05)+14}}
+ for(const n of[2,3]){const f=n===2?9.5:9;if(c(t)*f<=L*n*.9)return{t,f,n,w:Math.ceil(n*f*1.1)+12}}
+ const f=9,m=Math.floor(L*3*.9/(f*.56))-1;return{t:t.slice(0,m).trim()+'…',f,n:3,w:Math.ceil(3*f*1.1)+12}};
+const imSp=(i,lit)=>{const h=imH(i.id+'|'+i.title),p=ISP[h%ISP.length],ht=128+(h>>3)%26,c=lit?(lit.has(i.id)?' on':' off'):'',z=imTx(i.title,ht-20),w=Math.max(26+h%9,z.w);
+ return '<button class="isp'+c+'" id="isp_'+i.id+'" style="width:'+w+'px;height:'+ht+'px;background-color:'+p[0]+';color:'+p[1]+';background-image:linear-gradient(90deg,#0000006b 0,#ffffff29 14%,#0000 45%,#00000052 100%),linear-gradient(180deg,#0000 6%,#e2c27799 6%,#e2c27799 8%,#0000 8%,#0000 92%,#e2c27799 92%,#e2c27799 94%,#0000 94%)" aria-label="'+esc(i.title+(i.author?', '+i.author:'')+', '+placeOf(i.shelf,i.slot))+'" onclick="openItem('+i.id+')"><span'+(z.n>1?' class="l2"':'')+' style="font-size:'+z.f+'px">'+esc(z.t)+'</span></button>'};
+const imMeuble=(f,lit)=>'<div class="imc">'+shelvesOf(f.id).map((sh,k)=>[sh,k]).filter(([sh])=>!lit||onShelf(sh.id).some(i=>lit.has(i.id))).map(([sh,k])=>{const L=onShelf(sh.id).sort((a,b)=>a.slot-b.slot);return '<div class="imb"><span class="imet">Étagère '+(k+1)+'</span>'+(L.length?L.map(i=>imSp(i,lit)).join(''):'<span class="vi">Étagère vide</span>')+'</div><div class="imp"></div>'}).join('')+'</div>';
+const imTete=(f,sel)=>'<div class="ih"><div><div class="ir">'+esc(f.room||'')+'</div><h2>'+esc(f.name)+'</h2></div></div>'+(sel&&imFus().length>1?'<div class="imf" role="group" aria-label="Meuble affiché">'+imFus().map(x=>'<button class="imfb" aria-pressed="'+(x.id===f.id)+'" onclick="imChoix('+x.id+')"><b>'+esc(x.name)+'</b>'+(x.room?'<small>'+esc(x.room)+'</small>':'')+'</button>').join('')+'</div>':'');
+const imChoix=id=>{S.immFu=id;save();homeRes();const b=document.querySelector('.imfb[aria-pressed=true]');if(b)b.focus({preventScroll:true})};
 const imCentre=()=>{const e=document.querySelector('.isp.on');if(!e)return;const b=e.parentElement;b.scrollLeft=Math.max(0,e.offsetLeft-b.clientWidth/2+e.offsetWidth/2)};
 const hrI=homeRes;homeRes=function(){hrI();if(!imm())return;const el=$('hres');if(!el)return;const q=hq.trim();
  if(!q){const m=$('mur'),f=imFu();if(!m||!f)return;m.outerHTML='<section id="imeu" aria-label="Meuble affiché">'+imTete(f,1)+imMeuble(f,null)+'<div class="imx"><button class="btn g" onclick="go(\'col\')">Toute la collection</button><button class="btn g" onclick="F.view=\'list\';go(\'col\')">Voir en liste</button></div></section>';return}
