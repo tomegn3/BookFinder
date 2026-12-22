@@ -171,6 +171,33 @@ details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;fon
 #prdg .btn{display:flex;width:100%;min-height:46px;text-align:center;text-decoration:none}#prdg .lk{display:inline-flex;align-items:center;min-height:44px;margin-right:12px}#prdg .chip{min-height:44px;padding:7px 14px}#prdg .chip[aria-pressed=true]{border-color:var(--pr);color:var(--fg);box-shadow:inset 0 0 0 1px var(--pr)}#prdg h3:focus{outline:0}#prdg .mc{overscroll-behavior:contain;padding-bottom:calc(18px + env(safe-area-inset-bottom))}#prdg .ic{width:20px;height:20px;flex:none}
 .pr-li{list-style:none;margin:0;padding:0}.pr-li li{display:flex;gap:12px;border-top:1px solid var(--bd);padding:12px 0 2px}.pr-li .ib{flex:1;min-width:0;overflow-wrap:anywhere}.pr-di{font-weight:700;white-space:nowrap}
 .pr-at{display:flex;gap:12px;align-items:center;margin:20px 0}.pr-rd{width:22px;height:22px;border:3px solid var(--bd);border-top-color:var(--fg);border-radius:50%;animation:pr_tour 1s linear infinite;flex:none}@keyframes pr_tour{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.pr-rd{animation:none;border-top-color:var(--bd)}}
+
+/* ===== Chantier 40 : Bibliothèque immersive (mur, bois, laiton) ===== */
+[data-t=immsoir]{--bg:#1f160f;--cd:#2c2017;--fg:#f4ead8;--mu:#cdb895;--pr:#f2d27a;--pf:#2a1b10;--bd:#4a3626;--ok:#8fd19e;--wn:#f0b56b;--sh:#8a5d32;--bf:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--tt:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;--r1:16px;--r2:24px;--r3:12px;--nv:#4a2e17;--no:#f6d98a;--nm:#eedcbc;--a1:#3a2616;--a2:#8a5d32;--a3:#f2d27a;--w1:#b07e48;--w2:#8a5d32;--w3:#5a3a1e;--baie:#2a1b10;--n1:#6b4526;--n2:#432914}
+[data-t=immjour]{--bg:#f3e9d8;--cd:#fffaf0;--fg:#2a1b10;--mu:#5f4a36;--pr:#8c3b1f;--pf:#fff;--bd:#dccbb0;--ok:#2d6a4f;--wn:#a5531c;--sh:#c49c64;--bf:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--tt:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;--r1:16px;--r2:24px;--r3:12px;--nv:#c9a46f;--no:#1d120a;--nm:#3a2614;--a1:#efe2cb;--a2:#c49c64;--a3:#8c3b1f;--w1:#dcbf90;--w2:#c49c64;--w3:#9a7342;--baie:#e9dcc4;--n1:#d6b685;--n2:#bf9a64}
+[data-sty][data-t=immsoir]{color-scheme:dark}
+[data-sty]:is([data-t=immsoir],[data-t=immjour]) body{background:linear-gradient(180deg,var(--a1) 0,var(--bg) 520px) no-repeat,var(--bg)}
+[data-sty]:is([data-t=immsoir],[data-t=immjour]) :is(h1,h2,h3),[data-sty]:is([data-t=immsoir],[data-t=immjour]) #bfh .br{font-weight:600;letter-spacing:0}
+[data-sty]:is([data-t=immsoir],[data-t=immjour]) #bfh{background:var(--a1);border-bottom:4px solid var(--w2);box-shadow:0 6px 10px -6px #0008}
+[data-sty][data-t=immsoir] .cd{background:#f3e8d4;color:#2a1b10;border-color:#dccbb0;color-scheme:light;box-shadow:0 10px 24px -14px #000c;--bg:#fbf5ea;--cd:#fffaf0;--fg:#2a1b10;--mu:#6a5240;--pr:#8c3b1f;--pf:#fff;--bd:#dccbb0;--ok:#2d6a4f;--wn:#a5531c;--sh:#c49c64}
+[data-sty][data-t=immjour] .cd{box-shadow:0 10px 22px -16px #5a3a1e99}
+[data-sty]:is([data-t=immsoir],[data-t=immjour]) .btn:not(.g),[data-sty]:is([data-t=immsoir],[data-t=immjour]) nav button:nth-child(3) b{background:linear-gradient(180deg,#ecd08e,#c9a15b 55%,#a88340);color:#2a1b10;border:1px solid #7d5f2a;box-shadow:inset 0 1px 0 #fff8,0 2px 6px #0005}
+[data-sty]:is([data-t=immsoir],[data-t=immjour]) .rq input{background:linear-gradient(180deg,#ecd08e,#c9a15b 55%,#a88340);border:1px solid #7d5f2a;color:#2a1b10;box-shadow:inset 0 1px 0 #fff8,0 3px 8px #0004}
+[data-sty]:is([data-t=immsoir],[data-t=immjour]) .rq input::placeholder{color:#3d2c14}
+[data-sty]:is([data-t=immsoir],[data-t=immjour]) .rq input:focus{border-color:#2a1b10;outline:2px solid var(--pr);outline-offset:2px}
+[data-sty]:is([data-t=immsoir],[data-t=immjour]) nav{background:linear-gradient(180deg,var(--n1),var(--n2));border-top:3px solid var(--w1);box-shadow:0 -8px 18px #0006}
+[data-sty]:is([data-t=immsoir],[data-t=immjour]) nav .on{text-decoration:underline;text-underline-offset:3px}
+[data-sty]:is([data-t=immsoir],[data-t=immjour]) .mur{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 0;margin:0 -16px;padding:12px 11px 0;background:linear-gradient(180deg,#ffc8821f,transparent 40%),var(--baie);border-left:8px solid var(--w3);border-right:8px solid var(--w3)}
+[data-sty]:is([data-t=immsoir],[data-t=immjour]) .mur .gi{padding:0 5px;border-bottom:9px solid var(--w2);box-shadow:0 12px 12px -10px #000a}
+[data-sty]:is([data-t=immsoir],[data-t=immjour]) .mur .cv{border-radius:3px 3px 0 0;box-shadow:0 0 10px #0007;font-size:10px}
+[data-sty]:is([data-t=immsoir],[data-t=immjour]) .mur .gi>:is(b,.mu){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+@media(min-width:600px){[data-sty]:is([data-t=immsoir],[data-t=immjour]) .mur{grid-template-columns:repeat(6,minmax(0,1fr));margin:0}}
+.ime{display:block;height:132px;border-radius:14px;overflow:hidden;background:#2a1b10;border:6px solid #6e4a2f;border-top-width:10px;box-sizing:border-box;margin-bottom:8px;box-shadow:0 0 0 1px #8885}
+.sty[aria-checked=true] .ime{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--fg)}
+.ime .r{display:flex;align-items:flex-end;gap:2px;height:46px;padding:0 10px;border-bottom:7px solid #8a5d32;background:linear-gradient(180deg,#ffc88226,transparent)}
+.ime i{display:block;width:12px;height:36px;border-radius:2px 2px 0 0;background:#7b2e22}.ime i:nth-child(2n){height:31px;background:#2f4a3a}.ime i:nth-child(3n){height:39px;width:15px;background:#1d2c47}.ime i:nth-child(5n){background:#e2c25c;height:33px}.ime i:nth-child(7n){background:#5c3a4e;width:10px}
+.amb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}.amb .chip{min-height:44px}
+#clas{margin-top:14px;border-top:1px solid var(--bd);padding-top:6px}#clas>summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 </style></head>
 <body>
 <main id="app"></main>
@@ -192,8 +219,9 @@ const DEF={theme:'papier',bio:'',favs:[],fu:[],sh:[],it:[],ev:[],wi:[]};
 const TARIFS=false;
 /* thème « Automatique » : suit le réglage clair ou sombre de l'appareil */
 /* styles complets : couleurs, lettres, formes et disposition des livres */
-const STY=[['edito','Éditorial'],['mini','Minimaliste'],['premium','Premium sombre'],['contemp','Contemporain']],styl=()=>STY.some(x=>x[0]===S.theme);
-const sombre=matchMedia('(prefers-color-scheme:dark)'),thm=()=>S.theme==='auto'?(sombre.matches?'noir':'blanc'):S.theme;
+const STY=[['edito','Éditorial'],['mini','Minimaliste'],['premium','Premium sombre'],['contemp','Contemporain']],styl=()=>imm()||STY.some(x=>x[0]===S.theme);
+/* Chantier 40 : la Bibliothèque immersive est le style par défaut (S.look absent) ; S.amb = auto, soir ou jour */
+const sombre=matchMedia('(prefers-color-scheme:dark)'),imm=()=>!S.look||S.look==='imm',ambS=()=>{const a=S.amb||'auto';if(a!=='auto')return a==='soir';const h=new Date().getHours();return sombre.matches||h>=19||h<7},thm=()=>imm()?(ambS()?'immsoir':'immjour'):S.theme==='auto'?(sombre.matches?'noir':'blanc'):S.theme;
 let S=BF.load();
 S=Object.assign({},DEF,S||{});
 let tab='home',hq='',F={kind:'',status:'',sort:'title',view:'grid',q:''},edit=null,pre={},fk='book',fcov='',gres=[],_u=0;
@@ -1195,7 +1223,7 @@ const vh7=vHome;vHome=function(){vh7();const e=$('hres');if(e&&pose()&&!S.it.len
 const vp7=vPf;vPf=function(){vp7();const A=[...$('app').querySelectorAll('.cd')],a=A.find(e=>{const h=e.querySelector('h3');return h&&h.textContent==='Apparence'});if(!a)return;
  a.insertAdjacentHTML('beforebegin','<div class="cd"><h3>'+tr('wi')+'</h3><p class="mu">Les livres que vous aimeriez avoir.</p><button class="btn g" onclick="go(\'wi\')">Ouvrir</button></div>');
  if(!pose())a.insertAdjacentHTML('afterend','<div class="cd" id="inst"><h3>Installer sur l\'iPhone</h3><p class="mu">Dans Safari, touchez Partager, puis « Sur l\'écran d\'accueil » (parfois sous « En voir plus »).</p><p class="mu">L\'appli installée démarre vide : connectez-y la synchronisation pour retrouver vos livres.</p></div>')};
-const coul=()=>{if(S.theme==='auto')document.documentElement.dataset.t=thm()};if(sombre.addEventListener)sombre.addEventListener('change',coul);else sombre.addListener(coul);
+const coul=()=>{if(S.theme==='auto'||imm())document.documentElement.dataset.t=thm()};if(sombre.addEventListener)sombre.addEventListener('change',coul);else sombre.addListener(coul);
 /* sw.js garde l'appli consultable sans Internet ; activé ici car cette page est toujours relue après une mise à jour */
 if(window.isSecureContext&&navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('offline',()=>toast('Hors connexion : vos livres restent consultables.'));
@@ -1620,7 +1648,7 @@ const colS=colList;colList=function(){if(selOn||!styl()||F.view!=='grid')return 
 /* Rangements : les meubles d'abord, le formulaire ensuite */
 const vrM=vRg;vRg=function(){vrM();const c=$('app').querySelector('.cd'),h=c&&c.querySelector('h3');if(!S.fu.length||!h||h.textContent!=='Ajouter un meuble')return;c.id='nvm';$('app').append(c);$('app').querySelector('h1').insertAdjacentHTML('afterend','<button class="btn g" onclick="$(\'nvm\').scrollIntoView({block:\'center\'});$(\'nvm\').querySelector(\'input\').focus()">Ajouter un meuble</button>')};
 /* Éditorial : un livre à la une, celui en cours de lecture sinon le dernier ajouté */
-const hrU=homeRes;homeRes=function(){hrU();const m=$('mur');if(!m||S.theme!=='edito'||hq.trim())return;const L=S.it.slice().sort((a,b)=>b.id-a.id),c=L.find(i=>i.status==='reading'),i=c||L[0];
+const hrU=homeRes;homeRes=function(){hrU();const m=$('mur');if(!m||thm()!=='edito'||hq.trim())return;const L=S.it.slice().sort((a,b)=>b.id-a.id),c=L.find(i=>i.status==='reading'),i=c||L[0];
  m.insertAdjacentHTML('beforebegin','<div class="une" id="une" onclick="openItem('+i.id+')">'+cov(i,'big')+'<div><div class="mu">'+(c?'En lecture':'Dernier ajout')+'</div><h3>'+esc(i.title)+'</h3><div class="mu">'+esc(i.author)+'</div><button class="btn">Voir la fiche</button></div></div>');const g=[...m.querySelectorAll('.gi')].find(e=>(e.getAttribute('onclick')||'').includes('openItem('+i.id+')'));if(g)g.remove()};
 
 /* Apparence : aperçu des quatre styles, puis les couleurs déjà proposées */
@@ -1644,7 +1672,7 @@ function imgP(k,inp){const f=inp.files[0];inp.value='';if(!f)return;const[w,h]=I
 
 /* signature de chaque style dans l'en-tête */
 const LOGO={edito:'<rect width="64" height="64" rx="10" fill="#8a2438"/><path d="M32 18c-6-5-13-6-20-5v33c7-1 14 0 20 5 6-5 13-6 20-5V13c-7-1-14 0-20 5z" fill="#fbf6ec"/><path d="M32 18v33" stroke="#8a2438" stroke-width="2"/><path d="M40 11v19l4-4 4 4V12z" fill="#d79a3c"/>',mini:'<path d="M8 10h12v44H8zM26 10h12v44H26z" fill="#0a0a0a"/><path d="M44 10h12v44H44z" fill="#1746ff"/>',premium:'<circle cx="32" cy="32" r="31" fill="#1a2b26" stroke="#d8e6c3" stroke-width="1.500"/><path d="M20 46V18M28 46V18M36 46V18" stroke="#d8e6c3" stroke-width="3.500"/><path d="m42 46 6-26" stroke="#fff" stroke-width="3.500"/>',contemp:'<path d="M8 8h30a14 14 0 0 1 9 24 14 14 0 0 1-9 24H8z" fill="#ff4d2e"/><circle cx="33" cy="21" r="6" fill="#fff"/><circle cx="33" cy="43" r="6" fill="#1c1240"/><path d="M8 8h9v48H8z" fill="#1c1240"/>'};
-const hdL=hdr;hdr=function(){hdL();const s=styl()&&document.querySelector('#bfh .br svg');if(s){s.setAttribute('viewBox','0 0 64 64');s.innerHTML=LOGO[S.theme]}};
+const hdL=hdr;hdr=function(){hdL();const s=styl()&&document.querySelector('#bfh .br svg');if(s){s.setAttribute('viewBox','0 0 64 64');s.innerHTML=LOGO[imm()?'imm':S.theme]}};
 `Choisissez un style. Vos livres ne changent pas.|Choose a style. Your books do not change.|Elige un estilo. Tus libros no cambian.|Wählen Sie einen Stil. Ihre Bücher ändern sich nicht.
 Ou gardez la présentation classique et changez ses couleurs :|Or keep the classic layout and change its colours:|O conserva la presentación clásica y cambia sus colores:|Oder behalten Sie die klassische Darstellung und ändern Sie die Farben:
 Style de l'application|App style|Estilo de la aplicación|Stil der App
@@ -2765,6 +2793,35 @@ Annuler|Undo|Deshacer|Rückgängig
 Comment déménager sans perdre mes livres ?|How do I move house without losing my books?|¿Cómo mudarme sin perder mis libros?|Wie ziehe ich um, ohne meine Bücher zu verlieren?
 Dans Collection › Outils pratiques › Déménager, mettez chaque meuble en carton : les livres gardent leur ordre et la recherche dit dans quel carton ils sont. Collez l'étiquette sur le carton. À l'arrivée, déballez chaque carton sur une étagère de vos nouveaux meubles.|In Collection › Practical tools › Moving house, pack each bookcase into a box: books keep their order and search tells you which box they are in. Stick the label on the box. When you arrive, unpack each box onto a shelf of your new bookcases.|En Colección › Herramientas prácticas › Mudanza, mete cada mueble en una caja: los libros mantienen su orden y la búsqueda dice en qué caja están. Pega la etiqueta en la caja. Al llegar, desempaqueta cada caja en un estante de tus nuevos muebles.|Unter Sammlung › Praktische Werkzeuge › Umzug packen Sie jedes Möbel in einen Karton: Die Reihenfolge bleibt, und die Suche zeigt, in welchem Karton ein Buch ist. Kleben Sie das Etikett auf den Karton. Am Ziel packen Sie jeden Karton in ein Regal Ihrer neuen Möbel aus.`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
 PT.push([/^Le (\d{1,2}[\/.]\d{1,2}[\/.]\d{4})$/,['$1','$1','$1']],[/^vérifiée le (.+?)( · (\d+) absents?)?$/,['checked on $1$2','revisado el $1$2','geprüft am $1$2']],[/^(\d+) là, (\d+) absents?, (\d+) à vérifier$/,['$1 here, $2 missing, $3 to check','$1 están, $2 faltan, $3 por revisar','$1 da, $2 fehlen, $3 offen']],[/^Place (\d+)$/,['Spot $1','Sitio $1','Platz $1']],[/^Mettre (\d+) livres? en carton \?$/,['Pack $1 book(s) in a box?','¿Meter $1 libro(s) en una caja?','$1 Buch/Bücher einpacken?']],[/^Carton (\d+)$/,['Box $1','Caja $1','Karton $1']],[/^Livres importés (\d+)$/,['Imported books $1','Libros importados $1','Importierte Bücher $1']],[/^(\d+) livres? à ajouter$/,['$1 book(s) to add','$1 libro(s) para añadir','$1 Buch/Bücher hinzuzufügen']],[/^(\d+) déjà chez vous$/,['$1 already in your library','$1 ya en tu biblioteca','$1 schon vorhanden']],[/^(\d+) sans titre$/,['$1 without a title','$1 sin título','$1 ohne Titel']],[/^Votre forfait permet d'en ajouter (\d+)\.$/,['Your plan allows $1 more.','Tu plan permite añadir $1.','Ihr Tarif erlaubt noch $1.']],[/^Importer (\d+) livres?( \?)?$/,['Import $1 book(s)$2','Importar $1 libro(s)$2','$1 Buch/Bücher importieren$2']],[/^(\d+) livres importés\.$/,['$1 books imported.','$1 libros importados.','$1 Bücher importiert.']],[/^(\d+) places?$/,['$1 place(s)','$1 sitio(s)','$1 Platz/Plätze']]);
+
+/* ===== Chantier 40 : Bibliothèque immersive, ambiance et styles classiques ===== */
+LOGO.imm='<rect width="64" height="64" rx="12" fill="#2a1b10"/><path d="M6 50h52v6H6zM6 28h52v5H6z" fill="#b07e48"/><path d="M12 28V12h6v16zM20 28V14h5v14zM27 28V10h7v18zM38 28V15h5v13zM12 50V35h6v15zM21 50V33h6v17zM30 50V37h5v13z" fill="#e2c25c"/><path d="m40 50 5-15 5 2-5 13z" fill="#f2d27a"/>';
+const fxI=fxr;fxr=function(){if(imm()){document.querySelectorAll('.fx').forEach(e=>e.remove());return}fxI()};
+const sT0=setTh;setTh=function(k){const t=TH.find(x=>x[0]===k);if(t&&t[3]&&!paid())return sT0(k);S.look='classique';sT0(k);fxr()};
+const styC=k=>{S.look='classique';sty(k);fxr()};
+const pfGo=id=>{save();const y=scrollY;go('pf');scrollTo(0,y);fxr();const b=$(id);if(b)b.focus({preventScroll:true})};
+const immOn=()=>{S.look='imm';pfGo('sty_imm')};
+const ambSet=k=>{S.amb=k;S.look='imm';pfGo('amb_'+k)};
+const AMB=[['soir','Soir','Bois sombre et laiton, doux pour les yeux le soir.'],['jour','Jour','Bois blond et mur crème, plus lisible en plein jour.'],['auto','Automatique',"Suit le réglage sombre de l'appareil, et passe en Soir de 19 h à 7 h."]];
+const vpI=vPf;vPf=function(){vpI();const a=$('appa');if(!a)return;const h=a.querySelector('h3');if(!h)return;
+ const d=document.createElement('details');d.id='clas';d.open=!imm();d.innerHTML='<summary>Styles classiques</summary>';[...a.childNodes].filter(n=>n!==h).forEach(n=>d.append(n));a.append(d);
+ d.querySelectorAll('.sty[id^=sty_]').forEach(b=>{const k=b.id.slice(4);b.setAttribute('aria-checked',String(!imm()&&S.theme===k));b.setAttribute('onclick',"styC('"+k+"')")});
+ if(imm())d.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));
+ const am=S.amb||'auto',n=AMB.find(x=>x[0]===am)||AMB[2];
+ h.insertAdjacentHTML('afterend','<div role="radiogroup" aria-label="Style de l\'application"><button class="sty" id="sty_imm" role="radio" aria-checked="'+imm()+'" onclick="immOn()" style="width:100%"><span class="ime" aria-hidden="true"><span class="r">'+'<i></i>'.repeat(11)+'</span><span class="r">'+'<i></i>'.repeat(9)+'</span></span>Bibliothèque immersive</button></div><p class="mu">Le bois, les étagères et vos livres, comme chez vous.</p>'+
+  (imm()?'<h4 style="margin:14px 0 0">Ambiance</h4><div class="amb" role="radiogroup" aria-label="Ambiance de l\'application">'+AMB.map(x=>'<button class="chip'+(am===x[0]?' on':'')+'" id="amb_'+x[0]+'" role="radio" aria-checked="'+(am===x[0])+'" onclick="ambSet(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div><p class="mu">'+n[2]+'</p>':''))};
+setInterval(()=>{if(imm()&&(S.amb||'auto')==='auto'){const t=thm();if(document.documentElement.dataset.t!==t)document.documentElement.dataset.t=t}},6e5);
+`Bibliothèque immersive|Immersive library|Biblioteca inmersiva|Immersive Bibliothek
+Le bois, les étagères et vos livres, comme chez vous.|Wood, shelves and your books, just like at home.|Madera, estanterías y tus libros, como en casa.|Holz, Regale und Ihre Bücher, wie zu Hause.
+Ambiance|Mood|Ambiente|Stimmung
+Ambiance de l'application|App mood|Ambiente de la aplicación|Stimmung der App
+Soir|Evening|Noche|Abend
+Jour|Day|Día|Tag
+Automatique|Automatic|Automático|Automatisch
+Bois sombre et laiton, doux pour les yeux le soir.|Dark wood and brass, easy on the eyes in the evening.|Madera oscura y latón, suave para la vista por la noche.|Dunkles Holz und Messing, angenehm für die Augen am Abend.
+Bois blond et mur crème, plus lisible en plein jour.|Light wood and cream walls, easier to read in daylight.|Madera clara y pared crema, más legible a plena luz.|Helles Holz und cremefarbene Wand, besser lesbar bei Tageslicht.
+Suit le réglage sombre de l'appareil, et passe en Soir de 19 h à 7 h.|Follows the device's dark setting, and switches to Evening from 7 pm to 7 am.|Sigue el ajuste oscuro del dispositivo y pasa a Noche de 19 h a 7 h.|Folgt der Dunkel-Einstellung des Geräts und wechselt von 19 bis 7 Uhr zu Abend.
+Styles classiques|Classic styles|Estilos clásicos|Klassische Stile`.split('\n').forEach(l=>{const x=l.split('|');if(!TD[x[0]])TD[x[0]]=x.slice(1)});
 /* ----- Routage et démarrage ----- */
 const EX={au:vAu,pr:vPr,inf:vInf,ser:vSer,cor:vCor,ami:vAmi,lec:vLec,car:vCar,def:vDef,bil:vBil,dat:vDat,out:vOut,pdf:vPdf,inv:vInv,dem:vDem,imx:vImx};
 const g0=go;
@@ -2773,7 +2830,7 @@ const vBad=()=>M('<h1>'+esc(BF.t(24,S))+'</h1><div class="cd"><p>'+esc(BF.t(25,S
 go=function(t){prFerme();/* la position est oubliée en changeant d'écran */if(t==='pr'&&!TARIFS)t='pf';if(t!=='col')selFin();tab=t;lbl();document.documentElement.dataset.t=thm();document.documentElement.toggleAttribute('data-sty',styl());
  if(t==='au'){location.href='index.html#login';return}if(t==='pr'){location.href='index.html#pricing';return}if(EX[t]){renderNav(t);EX[t]();window.scrollTo(0,0)}else if(BF.unreadable()&&t!=='pf'){renderNav(t);vBad();window.scrollTo(0,0)}else g0(t);
  renderNav(t);hdr();mesH();ftr();if(fxT!==S.theme){fxT=S.theme;fxr()}};
-if(!TH.some(t=>t[0]===S.theme)&&!styl())S.theme='auto';
+if(!TH.some(t=>t[0]===S.theme)&&!STY.some(x=>x[0]===S.theme))S.theme='auto';
 S.bonus=S.bonus||0;
 {const m=/[?&]ref=(\w+)/.exec(location.search);if(m&&!S.refBy){S.refBy=m[1]}}
 /* corbeille : les entrées de plus de 30 jours s'effacent à l'ouverture */

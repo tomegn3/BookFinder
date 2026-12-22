@@ -33,6 +33,9 @@ Chaque couche **redéfinit** des fonctions de la précédente : en ajouter une n
 
 Styles complets (`STY` : edito, mini, premium, contemp) : `S.theme` porte leur nom, `<html>` reçoit `data-t` (couleurs) et `data-sty` (formes et disposition). Les anciens thèmes n'ont pas `data-sty`. `S.photo` et `S.fond` sont des images réduites, propres à l'appareil sauf si « Même profil partout » est activé (voir plus bas).
 
+Bibliothèque immersive (chantier 40) : style par défaut. `S.look` absent ou `'imm'` = immersive, `'classique'` = style ou couleur de `S.theme`. `S.amb` = `auto` (sombre de l'appareil, ou de 19 h à 7 h), `soir` ou `jour`. `thm()` rend `immsoir` ou `immjour` dans `data-t`, avec `data-sty`. Choisir un style classique écrit `S.look='classique'` ; `S.theme` n'est jamais modifié par l'immersive. Ces deux champs restent sur l'appareil.
+
+
 ## Pages et données partagées
 `index.html` écrit `user`, `plan`, `lang` ; `recherche.html` ajoute des livres ; `app.html` lit et écrit tout. Toujours relire `bf3` avant d'écrire.
 
