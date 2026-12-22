@@ -102,6 +102,8 @@ async function clef(neuf){const e=etat();if(!e.rt)throw err('session');if(jeton&
  const f=etat();if(f.uid!==e.uid)throw err('arret');if(r.j.refresh_token&&r.j.refresh_token!==f.rt){f.rt=r.j.refresh_token;garde(f)}
  jeton={t:r.j.id_token,f:Date.now()+(+r.j.expires_in||3600)*1000,uid:e.uid};return jeton.t}
 const doc=p=>'projects/'+CFG.project+'/databases/(default)/documents/biblio/'+p;
+/* Chantier 50 : foyer partagé. Un membre synchronise la bibliothèque du créateur (biblio/{créateur}) ; e.fo = créateur, e.fn = son prénom */
+const cible=()=>{const e=etat();return e.fo||e.uid},RAC=()=>'projects/'+CFG.project+'/databases/(default)/documents';
 async function fs(path,o){for(let k=0;;k++){const t=await clef(k>0),r=await appel(CFG.fs+'/'+path,Object.assign({},o,{headers:Object.assign({Authorization:'Bearer '+t},o&&o.body?{'Content-Type':'application/json'}:{})}));
  if(r.s===401&&!k)continue;if(r.s===401)throw err('session');if(r.s===403)throw err('acces');if(r.s===429)throw err('quota');if(r.s>=500)throw err('panne');return r}}
 /* ----- lots : les fiches réparties par identifiant ; un lot porte l'empreinte de son contenu, un lot inchangé ne voyage donc jamais ----- */
@@ -145,12 +147,14 @@ const sauve=async raw=>{if(raw===null)return;const d=new Date().toISOString(),s=
  const p=get(AV);del(AV);if(!set(AVI,JSON.stringify({d}))){if(p!==null)set(AV,p);throw err('plein')}};
 /* écrit ici sans jamais toucher au reste (thème, langue, profil, forfait) */
 function pose(L,M){const d=Object.assign({},L.d,ouvre(part(M)));if(get(K)!==L.raw)return false;if(!set(K,window.BF.court(JSON.stringify(d))))throw err('plein');try{if(typeof S!=='undefined'&&typeof tab!=='undefined'){window.BF.sync(S);vue(1)}}catch(e){}return true}
-async function passe(ok){const id=etat().uid;if(!id)return'arret';
- for(let k=0;k<6;k++){await charge();const R=await lire(id,etat().base);if(R&&R.relire)continue;if(R&&R.meme){const f=etat();if(f.uid!==id)return'arret';f.last=new Date().toISOString();f.pb='';garde(f);return'ok'}
-  if(R)await prendPhotos(id,R.d);await charge();let e=etat();if(e.uid!==id)return'arret';const L=local();let M;
+async function passe0(ok){const id=etat().uid;if(!id)return'arret';await cherche();const t=cible();
+ for(let k=0;k<6;k++){await charge();const R=await lire(t,etat().base);if(R&&R.relire)continue;if(R&&R.meme){const f=etat();if(f.uid!==id||cible()!==t)return'arret';f.last=new Date().toISOString();f.pb='';garde(f);return'ok'}
+  if(R)await prendPhotos(t,R.d);await charge();let e=etat();if(e.uid!==id||cible()!==t)return'arret';const L=local();let M,fini=false;
   if(!e.base||!R){/* première fois sur cet appareil, ou compte vide */
-   const n=L.c.it.length,r=R?R.d.it.length:0;M=R?premier(L.c,copie(R.d)):Object.assign(L.c,{bouge:[],memes:0});const q={t:R?n?'reunir':'prendre':'envoyer',n,r,m:M.memes,tot:M.it.length};
-   if(!ok||!same(ok,q)){choix=q;return'choix'}
+   const n=L.c.it.length,r=R?R.d.it.length:0;M=R?premier(L.c,copie(R.d)):Object.assign(L.c,{bouge:[],memes:0});const q=Object.assign({t:R?n?'reunir':'prendre':'envoyer',n,r,m:M.memes,tot:M.it.length},e.fo?{f:'foyer',fn:e.fn||''}:e.exf?{f:'sortie',fn:e.exf}:{});
+   if(!ok||!same(Object.assign({},ok,{seul:undefined}),q)){choix=q;return'choix'}
+   /* « seulement ceux du foyer » (ou « seulement les miens » en quittant) : ce qui est ici est gardé en copie, puis remplacé */
+   if(ok.seul&&R&&q.t==='reunir')M=Object.assign(copie(R.d),{bouge:[],memes:0});fini=true;
    await sauve(L.raw);if(R)e.base=R.d;else delete e.base}
   else{if((masse(perdus(e.base,L.c),e.base.it.length)||L.raw===null&&e.base.it.length)&&!(ok&&ok.t==='vider')){const q={t:'vider',n:L.c.it.length,r:R.d.it.length};if(ok&&ok.t==='rendre'){e=Object.assign(e,{base:{}});const b=etat().base,vu={};PARTS.forEach(p=>{const s=new Set(L.c[p].map(cle));vu[p]=b[p].filter(x=>s.has(cle(x)))});vu.favs=b.favs.filter(f=>L.c.favs.includes(f));e.base=vu}else{choix=q;return'choix'}}
    M=reunir3(e.base,L.c,R.d)}
@@ -159,15 +163,28 @@ async function passe(ok){const id=etat().uid;if(!id)return'arret';
   if(!pareil(M,L.c)){if(!pose(L,M))continue;if(R)e.base=R.d}
   if(M.bouge&&M.bouge.length)e.notes=(e.notes||[]).concat(M.bouge).slice(-20);
   /* cet appareil contient maintenant le compte + ses propres changements */
-  if(!await gardeB(id,e.base,{notes:e.notes}))return'arret';
-  if(!R||!pareil(M,R.d)){await envoiePhotos(id,M,R&&R.d);if(!await ecrire(id,M,R)){ok=ok&&ok.t==='vider'?ok:null;if(!R)ok=null;continue}}
+  if(cible()!==t)return'arret';if(!await gardeB(id,e.base,Object.assign({notes:e.notes},fini?{exf:undefined}:{})))return'arret';
+  if(!R||!pareil(M,R.d)){await envoiePhotos(t,M,R&&R.d);if(!await ecrire(t,M,R)){ok=ok&&ok.t==='vider'?ok:null;if(!R)ok=null;continue}}
   if(!await gardeB(id,part(M),{last:new Date().toISOString(),pb:''}))return'arret';
-  if(R&&R.lots&&pareil(M,R.d)&&get(K)===L.raw)dernier={uid:id,v:R.v,raw:L.raw};return'ok'}
+  if(R&&R.lots&&pareil(M,R.d)&&get(K)===L.raw)dernier={uid:t,v:R.v,raw:L.raw};return'ok'}
  throw err('panne')}
+/* changer de bibliothèque (rejoindre, quitter) : on oublie l'état commun, la prochaine fois demande quoi faire ; rien n'est effacé ici */
+function vers(fo,fn,ex){const e=etat();if(!e.uid)return;choix=null;vus=new Map();dernier={};const vieux=e.bi;delete e.base;delete e.bi;mem={};delete e.last;e.pb='';e.fc=Date.now();
+ if(fo&&fo!==e.uid){e.fo=fo;e.fn=fn||'';delete e.exf}else{delete e.fo;delete e.fn;if(ex)e.exf=ex;else delete e.exf}garde(e);if(vieux)grand.ote(vieux).catch(()=>{})}
+const vf=(d,k)=>{const f=d&&d.fields&&d.fields[k];return!f?undefined:f.arrayValue?(f.arrayValue.values||[]).map(v=>v.stringValue):f.mapValue?Object.fromEntries(Object.entries(f.mapValue.fields||{}).map(([a,b])=>[a,b.stringValue])):f.stringValue};
+/* rejoint sur un autre appareil ? Vérifié à la connexion puis toutes les 10 minutes, sans gêner si le service refuse */
+async function cherche(){const e=etat();if(e.fo||e.fc&&Date.now()-e.fc<600000)return;let l=null;
+ try{const r=await fs(RAC()+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'foyers'}],where:{fieldFilter:{field:{fieldPath:'m'},op:'ARRAY_CONTAINS',value:{stringValue:e.uid}}},limit:3}})});if(r.s===200)l=pj('{"a":'+r.x+'}')}catch(x){if(x.c!=='acces')throw x}
+ const f=etat();if(f.uid!==e.uid)return;const d=l&&(l.a||[]).map(x=>x.document).find(x=>x&&x.name.split('/').pop()!==e.uid);
+ if(d){const fo=d.name.split('/').pop();vers(fo,(vf(d,'n')||{})[fo])}else{f.fc=Date.now();garde(f)}}
+/* refus d'accès en étant membre : encore dans le foyer ? Sinon on revient à son propre compte */
+async function hors(){const e=etat();let r;try{r=await fs(RAC()+'/foyers/'+e.fo)}catch(x){if(x.c!=='acces')throw x;r={s:403}}
+ if(r.s===200&&(vf(r.j,'m')||[]).includes(e.uid))return false;if(r.s!==200&&r.s!==404&&r.s!==403)throw err('panne');vers('','',e.fn||'?');return true}
+async function passe(ok){try{return await passe0(ok)}catch(x){if(x&&x.c==='acces'&&etat().fo&&await hors())return'exfoyer';throw x}}
 const seul=f=>navigator.locks&&navigator.locks.request?navigator.locks.request('bf3_synchro',f):f();
 function lance(ok){if(!CFG.key||!etat().rt)return Promise.resolve('arret');if(!etat().ve){if(!ok&&etat().pb==='mail'&&Date.now()-vm<300000)return Promise.resolve('mail');vm=Date.now();return seul(()=>confirme()).then(v=>{affiche();return v?lance(ok):'mail'},x=>{affiche();return x&&x.c||'panne'})}if(encours){encore=true;return ok?encours.then(()=>lance(ok)):encours}
  etape='encours';affiche();
- encours=seul(()=>passe(ok)).catch(x=>{const c=x&&x.c||'panne';if(c!=='arret'){const e=etat();if(e.uid){e.pb=c;if(c==='session')delete e.rt;try{garde(e)}catch(y){}}}return c}).then(r=>{encours=null;etape='';affiche();if(r==='choix')demande();else if(r==='ok'){notes();try{window.BFS.apres()}catch(x){}}/* réseau pas encore revenu : quelques essais rapprochés avant le rythme normal */
+ encours=seul(()=>passe(ok)).catch(x=>{const c=x&&x.c||'panne';if(c!=='arret'){const e=etat();if(e.uid){e.pb=c;if(c==='session')delete e.rt;try{garde(e)}catch(y){}}}return c}).then(r=>{encours=null;etape='';affiche();if(r==='exfoyer')plus(300);if(r==='choix')demande();else if(r==='ok'){notes();try{window.BFS.apres()}catch(x){}}/* réseau pas encore revenu : quelques essais rapprochés avant le rythme normal */
  if(r==='ok')rate=0;if(encore){encore=false;plus(500)}else if((r==='reseau'||r==='panne')&&rate<4)plus([2000,4000,8000,15000][rate++]);return r});return encours}
 let minu=null,rate=0;const plus=ms=>{clearTimeout(minu);minu=setTimeout(()=>{if(choix)return;const e=etat();if(!e.rt)return;lance()},ms)};
 const change=()=>{try{const e=etat();if(e.rt&&e.bi&&!e.base)return true;return!!(e.rt&&e.base&&!pareil(e.base,serre(pj(get(K))||{})))}catch(e){return false}};
@@ -206,7 +223,7 @@ async function verifie(){await envoieLien(await clef())}
 async function confirme(){const t=await clef(true),r=await post(CFG.auth+'/accounts:lookup?key='+CFG.key,{idToken:t});if(r.s!==200)throw err('panne');
  const u=(r.j.users||[])[0]||{},v=u.emailVerified===true,e=etat();if(v){e.ve=1;if(e.pb==='mail')e.pb=''}else e.pb='mail';garde(e);return v}
 /* tout ce que ce compte a écrit, puis le compte lui-même ; les livres restent sur l'appareil */
-async function supprime(mdp){const e0=etat();if(!e0.email)throw err('session');if(mdp===null){if(!e0.gg||Date.now()-(e0.ga||0)>240000)throw err('relogin')}else await connecte(e0.email,mdp);const uid=etat().uid,R='projects/'+CFG.project+'/databases/(default)/documents',N=[];
+async function supprime(mdp){const e0=etat();if(!e0.email)throw err('session');if(mdp===null){if(!e0.gg||Date.now()-(e0.ga||0)>240000)throw err('relogin')}else await connecte(e0.email,mdp);const uid=etat().uid,R='projects/'+CFG.project+'/databases/(default)/documents',N=[];if(window.BFF)await window.BFF.efface();
  for(let tok='',k=0;k<50;k++){const r=await fs(doc(uid)+'/photos?pageSize=300&mask.fieldPaths=n'+(tok?'&pageToken='+encodeURIComponent(tok):''));if(r.s===404)break;if(r.s!==200)throw err('panne');(r.j.documents||[]).forEach(d=>N.push(d.name));tok=r.j.nextPageToken||'';if(!tok)break}
  const cherche=async(chemin,c,champ,op)=>{const q={from:[{collectionId:c}],limit:500};if(champ)q.where={fieldFilter:{field:{fieldPath:champ},op,value:{stringValue:uid}}};const r=await fs(chemin+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:q})});if(r.s!==200)throw err('panne');let l=[];try{l=JSON.parse(r.x)}catch(y){throw err('panne')}return(Array.isArray(l)?l:[]).filter(x=>x&&x.document).map(x=>x.document.name)};
  for(const d of await cherche(R,'discussions','u','ARRAY_CONTAINS')){const id=d.split('/').pop();for(const c of['messages','prets'])N.push(...await cherche(R+'/discussions/'+id,c));N.push(d)}
@@ -214,7 +231,8 @@ async function supprime(mdp){const e0=etat();if(!e0.email)throw err('session');i
  N.push(doc(uid),R+'/partages/'+uid,R+'/prives/'+uid);
  for(let i=0;i<N.length;i+=400){const r=await fs(R+':commit',{method:'POST',body:JSON.stringify({writes:N.slice(i,i+400).map(n=>({delete:n}))})});if(r.s!==200)throw err('panne')}
  const r=await post(CFG.auth+'/accounts:delete?key='+CFG.key,{idToken:await clef()});if(r.s!==200)throw err('panne');sortir();return N.length}
-window.BFS={on:()=>!!CFG.key,etat:()=>{const e=etat();return{email:e.email||'',ok:!!e.rt,gg:!!e.gg,pb:e.pb||'',last:e.last||'',etape,choix,attente:change(),avant:(pj(get(AV))||pj(get(AVI))||{}).d||''}},connecte,oubli,lance,google:()=>!!GCID,googleVa,googleRetour,inscrit,verifie,confirme,supprime,maxPh:()=>MAXPH,sortir,avant,notes:()=>etat().notes||[],lu:()=>{const e=etat();delete e.notes;if(e.uid)garde(e)},reunir3,premier,serre,pareil,decoupe,lots,apres:()=>{},
+window.BFS={on:()=>!!CFG.key,etat:()=>{const e=etat();return{email:e.email||'',ok:!!e.rt,gg:!!e.gg,fo:e.fo||'',fn:e.fn||'',exf:e.exf||'',ve:!!e.ve,pb:e.pb||'',last:e.last||'',etape,choix,attente:change(),avant:(pj(get(AV))||pj(get(AVI))||{}).d||''}},connecte,oubli,lance,google:()=>!!GCID,googleVa,googleRetour,inscrit,verifie,confirme,supprime,maxPh:()=>MAXPH,sortir,avant,notes:()=>etat().notes||[],lu:()=>{const e=etat();delete e.notes;if(e.uid)garde(e)},reunir3,premier,serre,pareil,decoupe,lots,apres:()=>{},
+ foyer:async(fo,fn,ex)=>{if(encours)try{await encours}catch(x){}await seul(async()=>vers(fo,fn,ex));affiche();plus(300)},vuExf:()=>{const e=etat();if(e.exf){delete e.exf;garde(e)}},
  /* pour amis.js et profil.js : même connexion, mêmes messages d'erreur */
  api:{fs,h96,uid:()=>{const e=etat();return e.rt?e.uid:''},racine:()=>'projects/'+CFG.project+'/databases/(default)/documents'}};
 

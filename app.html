@@ -251,7 +251,7 @@ html[data-sty][data-t=immjour] .star:not(.on){color:#8f8f8f}
 <main id="app"></main>
 <div id="md" class="md" onclick="if(event.target===this)closeM()"></div>
 <nav id="nav"></nav>
-<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script><script src="qr.js"></script><script src="pdf.js"></script><script src="partage.js"></script><script src="amis.js"></script><script src="messages.js"></script><script src="questions.js"></script><script src="profil.js"></script><script src="proches.js"></script><script src="nouveautes.js"></script><script src="carte.js"></script>
+<script src="storage.js"></script><script src="fiches.js"></script><script src="synchro.js"></script><script src="scan.js"></script><script src="qr.js"></script><script src="pdf.js"></script><script src="partage.js"></script><script src="amis.js"></script><script src="foyer.js"></script><script src="messages.js"></script><script src="questions.js"></script><script src="profil.js"></script><script src="proches.js"></script><script src="nouveautes.js"></script><script src="carte.js"></script>
 <script>
 const K={
 book:{l:'Livres',cr:'Auteur',pu:'Éditeur',co:'Collection',ic:'📖',g:['Roman','Policier','Science-fiction','Fantasy','Biographie','Histoire','Essai','BD et manga','Jeunesse','Poésie','Cuisine','Sciences','Art','Voyage','Autre']},
@@ -3111,7 +3111,8 @@ const CGU47=[MAJ47,
 const PRIV47=[MAJ47,
 `Responsable : l'éditeur de Bookfinder (voir les mentions légales). Bookfinder ne vend aucune donnée, n'affiche aucune publicité et ne mesure pas l'audience.`];
 const COMPTE47=[`Si vous créez un compte, votre adresse e-mail et votre mot de passe sont gérés par Firebase Authentication, un service de Google. Bookfinder ne voit jamais votre mot de passe. Google envoie les e-mails de confirmation et de mot de passe oublié, et garde la date de création du compte, la date de dernière connexion et, pour la sécurité, l'adresse IP utilisée.`,
-`Ces données servent seulement à vous fournir ce que vous demandez : la synchronisation et les amis. Firebase peut les traiter aux États-Unis ; Google s'engage à les protéger selon les clauses contractuelles types de la Commission européenne et le cadre de protection des données UE–États-Unis.`];
+`Ces données servent seulement à vous fournir ce que vous demandez : la synchronisation et les amis. Firebase peut les traiter aux États-Unis ; Google s'engage à les protéger selon les clauses contractuelles types de la Commission européenne et le cadre de protection des données UE–États-Unis.`,
+`Foyer partagé : si vous créez ou rejoignez un foyer, le prénom que vous choisissez et la liste des membres sont visibles par les membres de ce foyer, qui voient et peuvent modifier la bibliothèque partagée. Quand vous quittez le foyer ou supprimez votre compte, votre prénom en est retiré.`];
 const DUREE47=`Durée : vos livres restent sur votre appareil jusqu'à ce que vous les supprimiez, puis 30 jours dans sa corbeille, sauf si vous la videz. Les données en ligne sont gardées tant que le compte existe. « Supprimer mon compte » efface aussitôt le compte et tout ce qu'il contient en ligne ; vos livres restent sur l'appareil.`;
 const DROITS47=`Vos droits : vous pouvez consulter et corriger vos données dans l'appli, les récupérer avec « Exporter » et supprimer vous-même votre compte. Pour toute autre demande (accès, opposition, limitation), utilisez le contact des mentions légales. Vous pouvez aussi vous adresser à la CNIL (cnil.fr).`;
 const vInf46=vInf;
@@ -3178,5 +3179,122 @@ Pour confirmer, reconnectez-vous avec Google. Vous reviendrez ici pour la derni�
 Supprimer définitivement ?|Delete permanently?|¿Eliminar definitivamente?|Endgültig löschen?
 Dernière étape : votre compte et tout ce qu'il contient en ligne seront effacés. Vos livres restent sur cet appareil.|Last step: your account and everything it holds online will be erased. Your books stay on this device.|Último paso: se borrarán tu cuenta y todo lo que contiene en línea. Tus libros se quedan en este dispositivo.|Letzter Schritt: Ihr Konto und alles, was es online enthält, wird gelöscht. Ihre Bücher bleiben auf diesem Gerät.
 Connecté avec Google.|Signed in with Google.|Sesión iniciada con Google.|Mit Google angemeldet.`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
+/* ----- Chantier 50 : foyer partagé (foyer.js). Une bibliothèque pour plusieurs comptes, 6 au plus ; chacun peut modifier. ----- */
+let FO=null,foOcc=false;
+const foS=x=>{try{if(x===undefined)return localStorage.getItem('bf3_foyer_inv')||'';x?localStorage.setItem('bf3_foyer_inv',x):localStorage.removeItem('bf3_foyer_inv')}catch(e){}return''};
+const foE={acces:'Le foyer partagé n\'est pas encore activé sur ce service.',reseau:'Pas d\'Internet : réessayez quand le réseau sera revenu.',quota:'Limite gratuite du jour atteinte. Réessayez demain.',session:'Votre connexion a expiré : reconnectez-vous dans Profil.',conflit:'Cela vient de changer sur un autre appareil. L\'écran a été actualisé.',finie:'Cette invitation n\'est plus valable. Demandez un nouveau lien.',plein:'Le foyer a déjà 6 comptes.'},foErr=x=>foE[x&&x.c]||'Le service ne répond pas. Réessayez dans un moment.';
+const foNom=n=>n&&n!=='?'?n:'';
+async function foFait(f,ok){if(foOcc)return false;foOcc=true;document.querySelectorAll('#foy button,#dg button').forEach(b=>b.disabled=true);let bien=false;
+ try{await f();bien=true;dgx();if(ok)toast(ok)}catch(x){dgx();toast(foErr(x))}finally{foOcc=false}await foCharge();return bien}
+function foHtml(){const e=BFS.etat(),me=BFS.api.uid(),F=FO;let h='<h3>Foyer</h3>';
+ if(e.exf)h+='<p>'+(foNom(e.exf)?'Vous ne faites plus partie du foyer de '+esc(e.exf)+'.':'Vous ne faites plus partie du foyer.')+'</p><p class="mu">Vos livres restent sur cet appareil.</p><button class="lk" onclick="BFS.vuExf();foDraw()">OK</button>';
+ if(!F)return h+'<p class="mu">Chargement…</p>';
+ if(F.err)return h+'<p class="mu">'+esc(F.err)+'</p><button class="btn g" onclick="foCharge()">Réessayer</button>';
+ if(F.rien)return h+'<p class="mu">Partagez une seule bibliothèque avec les personnes qui vivent avec vous, 6 comptes au plus. Chacun peut ajouter, ranger, modifier et supprimer les livres.</p><div class="row w"><button class="btn g" onclick="foCree()">Créer un foyer</button><button class="btn g" onclick="foRecu()">J\'ai reçu une invitation</button></div>';
+ const chef=F.role==='chef',ligne=x=>'<div class="aml"><div class="ib" style="flex:1"><b>'+esc(x.p)+'</b>'+(x.u===me?' <span class="mu sm">· vous</span>':x.u===F.chef?' <span class="mu sm">· a créé le foyer</span>':'')+'</div>'+(chef&&x.u!==me?'<button class="btn g" style="margin:0" onclick="foRetire(\''+esc(x.u)+'\')">Retirer</button>':'')+'</div>';
+ const nc=(F.m.find(x=>x.u===F.chef)||{}).p||'';
+ h+=chef?'<p class="mu">Vous avez créé ce foyer : sa bibliothèque est celle de votre compte. Chaque membre peut ajouter, ranger, modifier et supprimer les livres.</p>':'<p>'+'Vous partagez la bibliothèque de '+esc(nc)+'.'+'</p><p class="mu">Chaque membre peut ajouter, ranger, modifier et supprimer les livres.</p>';
+ h+='<div>'+F.m.map(ligne).join('')+'</div>';
+ if(chef){if(F.inv.length)h+='<p class="mu" style="margin-top:12px">Invitations en attente</p>'+F.inv.map(i=>'<div class="aml"><div class="ib" style="flex:1"><span class="mu sm">'+'Valable jusqu\'au '+esc(new Date(i.fin).toLocaleDateString({en:'en-GB',es:'es-ES',de:'de-DE'}[S.lang]||'fr-FR',{day:'numeric',month:'long'}))+'</span></div><button class="btn g" style="margin:0" onclick="foAnnule(\''+esc(i.code)+'\')">Annuler</button></div>').join('');
+  h+='<div class="row w" style="margin-top:12px">'+(F.m.length+F.inv.length<BFF.MAX?'<button class="btn g" onclick="foInvite()">Inviter quelqu\'un</button>':'<p class="mu">Le foyer est complet : 6 comptes.</p>')+'</div><button class="lk sy46d" onclick="foDissout()">Dissoudre le foyer</button>'}
+ else h+='<button class="lk sy46d" onclick="foQuitte()">Quitter le foyer</button>';
+ return h}
+const foDraw=()=>{const c=$('foy');if(c)c.innerHTML=foHtml()};
+async function foCharge(){const c=$('foy');if(!c)return;const e=BFS.etat();if(!e.ok||!e.ve){c.remove();return}try{FO=await BFF.charge()}catch(x){FO={err:foErr(x)}}
+ if(FO&&FO.parti&&e.fo)await BFS.foyer('','',e.fn||'?');foDraw();foInv()}
+const foP=v=>{const p=BFF.prenom(v);if(!p)toast('Prénom : 2 à 20 caractères, sans @ : / < >.');return p};
+const foCree=()=>askd('Créer un foyer',[{id:'p',l:'Votre prénom (vu par le foyer)'}],v=>{const p=foP(v.p);if(!p)return false;setTimeout(()=>foFait(()=>BFF.cree(p),'Foyer créé. Invitez les personnes qui vivent avec vous.'),0)},'Créer');
+const foLien=c=>location.href.split(/[?#]/)[0]+'#foyer-'+c;
+async function foInvite(){let c='';if(!await foFait(async()=>{c=await BFF.invite(FO)})||!c)return;const u=foLien(c);
+ const o=dg('<h3>Votre invitation est prête</h3><p>Envoyez ce lien à une seule personne de votre foyer. Il sert une fois, pendant 7 jours.</p><p class="mu">Cette personne pourra ajouter, ranger, modifier et supprimer les livres du foyer. Elle doit avoir un compte de synchronisation.</p><input id="fo_u" readonly aria-label="Lien d\'invitation" value="'+esc(u)+'"><div class="row w">'+(navigator.share?'<button class="btn" id="fo_v">Envoyer le lien</button>':'')+'<button class="btn'+(navigator.share?' g':'')+'" id="fo_k">Copier le lien</button><button class="btn g" onclick="dgx()">Fermer</button></div>');
+ const cp=async()=>{try{await navigator.clipboard.writeText(u);toast('Lien copié.')}catch(e){const x=$('fo_u');x.focus();x.select();toast('Copiez le lien affiché.')}};o.querySelector('#fo_k').onclick=cp;const v=o.querySelector('#fo_v');if(v)v.onclick=()=>navigator.share({url:u}).then(()=>dgx(),e=>{if(!e||e.name!=='AbortError')cp()})}
+const foCode=s=>(/(?:^|#foyer-)([\w-]{22})$/.exec(String(s||'').trim())||[])[1]||'';
+const foRecu=()=>askd('J\'ai reçu une invitation',[{id:'l',l:'Collez le lien reçu'}],v=>{const c=foCode(v.l);if(!c){toast('Ce lien n\'est pas une invitation de foyer Bookfinder.');return false}foS(c);setTimeout(foInv,0)},'Continuer');
+let foQ=false;async function foInv(){const c=foS();if(!c||!FO||FO.err||foQ||tab!=='pf'||!$('foy'))return;
+ const prise=()=>$('dg')&&$('dg').classList.contains('open')&&(setTimeout(foInv,700),true);if(prise())return;foQ=true;let i;try{i=await BFF.invitation(c)}catch(x){if(x.c==='finie')foS('');toast(foErr(x));return}finally{foQ=false}
+ if(tab!=='pf'||foS()!==c||prise())return;const non=m=>{foS('');toast(m)};
+ if(i.moi)return non('C\'est votre propre invitation : envoyez-la à une personne de votre foyer.');
+ if(FO.role==='membre')return non(FO.id===i.de?'Vous faites déjà partie de ce foyer.':'Quittez d\'abord votre foyer actuel.');
+ if(FO.role==='chef'&&FO.m.length>1)return non('Vous avez créé un foyer avec d\'autres personnes : dissolvez-le d\'abord.');
+ const o=dg('<h3>'+(i.p?'Rejoindre le foyer de '+esc(i.p)+' ?':'Rejoindre ce foyer ?')+'</h3><p>Acceptez seulement si vous connaissez cette personne.</p><p class="mu">Vous partagerez une seule bibliothèque : chacun pourra ajouter, ranger, modifier et supprimer les livres. Ensuite, vous choisirez quoi faire des livres de cet appareil.</p><label>Votre prénom (vu par le foyer)</label><input id="fo_p" maxlength="20"><div class="row w"><button class="btn" id="fo_o">Rejoindre</button><button class="btn g" id="fo_n">Refuser</button></div>');
+ o.querySelector('#fo_o').onclick=()=>{const p=foP($('fo_p').value);if(!p)return;foS('');foFait(()=>BFF.rejoint(i,p,FO.role==='chef'),'Vous avez rejoint le foyer.')};o.querySelector('#fo_n').onclick=()=>{foS('');dgx()}}
+const foQuitte=()=>sured('Quitter le foyer ?','Vous ne verrez plus les changements du foyer. Ses livres restent sur cet appareil ; vous choisirez ensuite quoi garder.',()=>foFait(()=>BFF.quitte(FO),'Vous avez quitté le foyer.'),'Quitter');
+const foRetire=u=>{const x=FO&&FO.m.find(y=>y.u===u);if(!x)return;sured('Retirer '+esc(x.p)+' du foyer ?','Cette personne garde une copie des livres sur ses appareils, mais ne voit plus les changements du foyer.',()=>foFait(()=>BFF.retire(FO,u),'Personne retirée du foyer.'),'Retirer')};
+const foAnnule=c=>foFait(()=>BFF.annule(c),'Invitation annulée.');
+const foDissout=()=>sured('Dissoudre le foyer ?','Les autres membres gardent une copie des livres sur leurs appareils, mais ne voient plus vos changements. Vos livres restent sur votre compte.',()=>foFait(()=>BFF.dissout(),'Foyer dissous.'),'Dissoudre');
+/* choix à la première synchronisation d'un foyer, ou en le quittant */
+const syAsk50=syAsk;syAsk=function(){const c=BFS.etat().choix;if(!c||!c.f)return syAsk50();const P=a=>a.map(x=>'<p class="mu" style="margin:4px 0">'+x+'</p>').join(''),nm=foNom(c.fn),ex='Vous ne faites plus partie du foyer'+(nm?' de '+esc(nm):'')+'.';let t,l,b;
+ if(c.f==='foyer'){if(c.t==='reunir'){t='Rejoindre la bibliothèque du foyer';l=['Livres sur cet appareil : '+c.n,'Livres du foyer : '+c.r,'Reconnus comme identiques : '+c.m,'Si vous réunissez : '+c.tot,'Une copie de cet appareil est gardée avant.'];b=[['Réunir',c],['Seulement ceux du foyer',Object.assign({},c,{seul:1})]]}
+  else if(c.t==='prendre'){t='Afficher ici les livres du foyer ?';l=['Livres du foyer : '+c.r,'Cet appareil n\'en a aucun.'];b=[['Afficher',c]]}
+  else{t='Mettre vos livres dans le foyer ?';l=['Livres sur cet appareil : '+c.n,'Le foyer n\'a encore aucun livre.'];b=[['Les mettre',c]]}}
+ else{if(c.t==='reunir'){t='Retrouver vos propres livres ?';l=[ex,'Livres sur cet appareil : '+c.n,'Livres sur votre compte : '+c.r,'Une copie de cet appareil est gardée avant.'];b=[['Garder les deux',c],['Seulement les miens',Object.assign({},c,{seul:1})]]}
+  else if(c.t==='prendre'){t='Afficher ici les livres de votre compte ?';l=[ex,'Livres sur votre compte : '+c.r];b=[['Afficher',c]]}
+  else{t='Garder ces livres sur votre compte ?';l=[ex,'Livres sur cet appareil : '+c.n,'Votre compte est vide.'];b=[['Les garder',c]]}}
+ const o=dg('<h3>'+t+'</h3>'+P(l)+'<div class="row w" style="margin-top:14px">'+b.map((x,k)=>'<button class="btn'+(k?' g':'')+'" style="margin:0" id="d_f'+k+'">'+x[0]+'</button>').join('')+'<button class="btn g" style="margin:0" onclick="dgx()">Plus tard</button></div>');
+ b.forEach((x,k)=>{o.querySelector('#d_f'+k).onclick=()=>{dgx();BFS.lance(x[1])}})};
+/* la carte Synchronisation dit quelle bibliothèque est suivie ; la carte Foyer vient juste après */
+const syCard50=syCard;syCard=()=>{let h=syCard50();const e=BFS.etat();if(e.ok&&e.fo)h=h.replace('</b></p>','</b></p><p class="mu">'+'Bibliothèque du foyer de '+esc(foNom(e.fn)||'?')+'</p>');return h};
+const vpF=vPf;vPf=function(){vpF();const c=$('sy'),e=BFS.etat();if(c&&e.ok&&e.ve&&!$('foy')){FO=null;c.insertAdjacentHTML('afterend','<div class="cd" id="foy">'+foHtml()+'</div>');foCharge()}};
+/* lien d'invitation : gardé jusqu'à la connexion */
+(()=>{const m=/^#foyer-([\w-]{22})$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);foS(m[1]);setTimeout(()=>{go('pf');if(!BFS.etat().ok)toast('Connectez-vous dans Profil › Synchronisation : l\'invitation s\'ouvrira ensuite.')},0)})();
+PT.push([/^Vous partagez la bibliothèque de (.+)\.$/,['You share $1\'s library.','Compartes la biblioteca de $1.','Sie teilen die Bibliothek von $1.']],[/^Vous ne faites plus partie du foyer de (.+)\.$/,['You are no longer part of $1\'s household.','Ya no formas parte del hogar de $1.','Sie gehören nicht mehr zum Haushalt von $1.']],[/^Rejoindre le foyer de (.+) \?$/,['Join $1\'s household?','¿Unirte al hogar de $1?','Dem Haushalt von $1 beitreten?']],[/^Retirer (.+) du foyer \?$/,['Remove $1 from the household?','¿Quitar a $1 del hogar?','$1 aus dem Haushalt entfernen?']],[/^Bibliothèque du foyer de (.+)$/,['$1\'s household library','Biblioteca del hogar de $1','Haushaltsbibliothek von $1']],[/^Livres du foyer : (\d+)$/,['Household books: $1','Libros del hogar: $1','Bücher des Haushalts: $1']],[/^Si vous réunissez : (\d+)$/,['If you merge: $1','Si unes: $1','Nach dem Zusammenführen: $1']],[/^Valable jusqu'au (.+)$/,['Valid until $1','Válida hasta el $1','Gültig bis $1']]);
+`Foyer|Household|Hogar|Haushalt
+Foyer partagé : si vous créez ou rejoignez un foyer, le prénom que vous choisissez et la liste des membres sont visibles par les membres de ce foyer, qui voient et peuvent modifier la bibliothèque partagée. Quand vous quittez le foyer ou supprimez votre compte, votre prénom en est retiré.|Shared household: if you create or join a household, the first name you choose and the list of members are visible to the members of that household, who see and can edit the shared library. When you leave the household or delete your account, your first name is removed from it.|Hogar compartido: si creas un hogar o te unes a uno, el nombre que eliges y la lista de miembros son visibles para los miembros de ese hogar, que ven y pueden modificar la biblioteca compartida. Cuando sales del hogar o eliminas tu cuenta, tu nombre se retira de él.|Geteilter Haushalt: Wenn Sie einen Haushalt erstellen oder ihm beitreten, sind der gewählte Vorname und die Mitgliederliste für die Mitglieder dieses Haushalts sichtbar, die die geteilte Bibliothek sehen und ändern können. Wenn Sie den Haushalt verlassen oder Ihr Konto löschen, wird Ihr Vorname daraus entfernt.
+Plus tard|Later|Más tarde|Später
+vous|you|tú|Sie
+a créé le foyer|created the household|creó el hogar|hat den Haushalt erstellt
+Vous ne faites plus partie du foyer.|You are no longer part of the household.|Ya no formas parte del hogar.|Sie gehören nicht mehr zum Haushalt.
+Vos livres restent sur cet appareil.|Your books stay on this device.|Tus libros se quedan en este dispositivo.|Ihre Bücher bleiben auf diesem Gerät.
+Partagez une seule bibliothèque avec les personnes qui vivent avec vous, 6 comptes au plus. Chacun peut ajouter, ranger, modifier et supprimer les livres.|Share one library with the people you live with, up to 6 accounts. Everyone can add, shelve, edit and delete books.|Comparte una sola biblioteca con las personas que viven contigo, hasta 6 cuentas. Cada uno puede añadir, colocar, modificar y eliminar libros.|Teilen Sie eine einzige Bibliothek mit den Menschen, die mit Ihnen leben, bis zu 6 Konten. Alle können Bücher hinzufügen, einordnen, ändern und löschen.
+Créer un foyer|Create a household|Crear un hogar|Haushalt erstellen
+J'ai reçu une invitation|I received an invitation|He recibido una invitación|Ich habe eine Einladung erhalten
+Vous avez créé ce foyer : sa bibliothèque est celle de votre compte. Chaque membre peut ajouter, ranger, modifier et supprimer les livres.|You created this household: its library is your account's library. Every member can add, shelve, edit and delete books.|Creaste este hogar: su biblioteca es la de tu cuenta. Cada miembro puede añadir, colocar, modificar y eliminar libros.|Sie haben diesen Haushalt erstellt: Seine Bibliothek ist die Ihres Kontos. Jedes Mitglied kann Bücher hinzufügen, einordnen, ändern und löschen.
+Chaque membre peut ajouter, ranger, modifier et supprimer les livres.|Every member can add, shelve, edit and delete books.|Cada miembro puede añadir, colocar, modificar y eliminar libros.|Jedes Mitglied kann Bücher hinzufügen, einordnen, ändern und löschen.
+Invitations en attente|Pending invitations|Invitaciones pendientes|Offene Einladungen
+Inviter quelqu'un|Invite someone|Invitar a alguien|Jemanden einladen
+Le foyer est complet : 6 comptes.|The household is full: 6 accounts.|El hogar está completo: 6 cuentas.|Der Haushalt ist voll: 6 Konten.
+Dissoudre le foyer|Dissolve the household|Disolver el hogar|Haushalt auflösen
+Quitter le foyer|Leave the household|Salir del hogar|Haushalt verlassen
+Retirer|Remove|Quitar|Entfernen
+Le foyer partagé n'est pas encore activé sur ce service.|The shared household is not enabled on this service yet.|El hogar compartido aún no está activado en este servicio.|Der geteilte Haushalt ist bei diesem Dienst noch nicht aktiviert.
+Le foyer a déjà 6 comptes.|The household already has 6 accounts.|El hogar ya tiene 6 cuentas.|Der Haushalt hat bereits 6 Konten.
+Prénom : 2 à 20 caractères, sans @ : / < >.|First name: 2 to 20 characters, without @ : / < >.|Nombre: de 2 a 20 caracteres, sin @ : / < >.|Vorname: 2 bis 20 Zeichen, ohne @ : / < >.
+Votre prénom (vu par le foyer)|Your first name (seen by the household)|Tu nombre (visible para el hogar)|Ihr Vorname (für den Haushalt sichtbar)
+Créer|Create|Crear|Erstellen
+Foyer créé. Invitez les personnes qui vivent avec vous.|Household created. Invite the people you live with.|Hogar creado. Invita a las personas que viven contigo.|Haushalt erstellt. Laden Sie die Menschen ein, die mit Ihnen leben.
+Envoyez ce lien à une seule personne de votre foyer. Il sert une fois, pendant 7 jours.|Send this link to one person in your household. It works once, for 7 days.|Envía este enlace a una sola persona de tu hogar. Sirve una vez, durante 7 días.|Senden Sie diesen Link an eine Person Ihres Haushalts. Er gilt einmal, 7 Tage lang.
+Cette personne pourra ajouter, ranger, modifier et supprimer les livres du foyer. Elle doit avoir un compte de synchronisation.|This person will be able to add, shelve, edit and delete the household's books. They need a sync account.|Esta persona podrá añadir, colocar, modificar y eliminar los libros del hogar. Necesita una cuenta de sincronización.|Diese Person kann die Bücher des Haushalts hinzufügen, einordnen, ändern und löschen. Sie braucht ein Synchronisierungskonto.
+Ce lien n'est pas une invitation de foyer Bookfinder.|This link is not a Bookfinder household invitation.|Este enlace no es una invitación de hogar de Bookfinder.|Dieser Link ist keine Bookfinder-Haushaltseinladung.
+C'est votre propre invitation : envoyez-la à une personne de votre foyer.|This is your own invitation: send it to someone in your household.|Es tu propia invitación: envíala a una persona de tu hogar.|Das ist Ihre eigene Einladung: Senden Sie sie an eine Person Ihres Haushalts.
+Vous faites déjà partie de ce foyer.|You are already part of this household.|Ya formas parte de este hogar.|Sie gehören bereits zu diesem Haushalt.
+Quittez d'abord votre foyer actuel.|Leave your current household first.|Primero sal de tu hogar actual.|Verlassen Sie zuerst Ihren aktuellen Haushalt.
+Vous avez créé un foyer avec d'autres personnes : dissolvez-le d'abord.|You created a household with other people: dissolve it first.|Creaste un hogar con otras personas: disuélvelo primero.|Sie haben einen Haushalt mit anderen erstellt: Lösen Sie ihn zuerst auf.
+Rejoindre ce foyer ?|Join this household?|¿Unirte a este hogar?|Diesem Haushalt beitreten?
+Vous partagerez une seule bibliothèque : chacun pourra ajouter, ranger, modifier et supprimer les livres. Ensuite, vous choisirez quoi faire des livres de cet appareil.|You will share one library: everyone can add, shelve, edit and delete books. Then you will choose what to do with the books on this device.|Compartiréis una sola biblioteca: cada uno podrá añadir, colocar, modificar y eliminar libros. Después elegirás qué hacer con los libros de este dispositivo.|Sie teilen eine einzige Bibliothek: Alle können Bücher hinzufügen, einordnen, ändern und löschen. Danach wählen Sie, was mit den Büchern auf diesem Gerät geschieht.
+Rejoindre|Join|Unirme|Beitreten
+Vous avez rejoint le foyer.|You joined the household.|Te has unido al hogar.|Sie sind dem Haushalt beigetreten.
+Quitter le foyer ?|Leave the household?|¿Salir del hogar?|Haushalt verlassen?
+Vous ne verrez plus les changements du foyer. Ses livres restent sur cet appareil ; vous choisirez ensuite quoi garder.|You will no longer see the household's changes. Its books stay on this device; you will then choose what to keep.|Ya no verás los cambios del hogar. Sus libros se quedan en este dispositivo; después elegirás qué conservar.|Sie sehen die Änderungen des Haushalts nicht mehr. Seine Bücher bleiben auf diesem Gerät; danach wählen Sie, was Sie behalten.
+Quitter|Leave|Salir|Verlassen
+Vous avez quitté le foyer.|You left the household.|Has salido del hogar.|Sie haben den Haushalt verlassen.
+Cette personne garde une copie des livres sur ses appareils, mais ne voit plus les changements du foyer.|This person keeps a copy of the books on their devices but no longer sees the household's changes.|Esta persona conserva una copia de los libros en sus dispositivos, pero ya no ve los cambios del hogar.|Diese Person behält eine Kopie der Bücher auf ihren Geräten, sieht aber die Änderungen des Haushalts nicht mehr.
+Personne retirée du foyer.|Person removed from the household.|Persona quitada del hogar.|Person aus dem Haushalt entfernt.
+Invitation annulée.|Invitation cancelled.|Invitación cancelada.|Einladung zurückgezogen.
+Dissoudre le foyer ?|Dissolve the household?|¿Disolver el hogar?|Haushalt auflösen?
+Les autres membres gardent une copie des livres sur leurs appareils, mais ne voient plus vos changements. Vos livres restent sur votre compte.|The other members keep a copy of the books on their devices but no longer see your changes. Your books stay in your account.|Los demás miembros conservan una copia de los libros en sus dispositivos, pero ya no ven tus cambios. Tus libros se quedan en tu cuenta.|Die anderen Mitglieder behalten eine Kopie der Bücher auf ihren Geräten, sehen Ihre Änderungen aber nicht mehr. Ihre Bücher bleiben in Ihrem Konto.
+Dissoudre|Dissolve|Disolver|Auflösen
+Foyer dissous.|Household dissolved.|Hogar disuelto.|Haushalt aufgelöst.
+Rejoindre la bibliothèque du foyer|Join the household library|Unirte a la biblioteca del hogar|Der Haushaltsbibliothek beitreten
+Seulement ceux du foyer|Only the household's|Solo los del hogar|Nur die des Haushalts
+Afficher ici les livres du foyer ?|Show the household's books here?|¿Mostrar aquí los libros del hogar?|Die Bücher des Haushalts hier anzeigen?
+Mettre vos livres dans le foyer ?|Put your books in the household?|¿Poner tus libros en el hogar?|Ihre Bücher in den Haushalt geben?
+Le foyer n'a encore aucun livre.|The household has no books yet.|El hogar aún no tiene libros.|Der Haushalt hat noch keine Bücher.
+Les mettre|Put them in|Ponerlos|Hinzufügen
+Retrouver vos propres livres ?|Get your own books back?|¿Recuperar tus propios libros?|Ihre eigenen Bücher zurückholen?
+Garder les deux|Keep both|Conservar ambos|Beide behalten
+Seulement les miens|Only mine|Solo los míos|Nur meine
+Garder ces livres sur votre compte ?|Keep these books in your account?|¿Guardar estos libros en tu cuenta?|Diese Bücher in Ihrem Konto behalten?
+Les garder|Keep them|Guardarlos|Behalten
+Connectez-vous dans Profil › Synchronisation : l'invitation s'ouvrira ensuite.|Sign in under Profile › Sync: the invitation will open next.|Inicia sesión en Perfil › Sincronización: la invitación se abrirá después.|Melden Sie sich unter Profil › Synchronisierung an: Die Einladung öffnet sich danach.`.split('\n').forEach(l=>{const x=l.split('|');TD[x[0]]=x.slice(1)});
 save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open],#prdg.open'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>
