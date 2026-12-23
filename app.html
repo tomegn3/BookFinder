@@ -4208,5 +4208,79 @@ Essayez avec|Try with|Prueba con|Versuchen Sie es mit
 Le chercher|Search for it|Buscarlo|Danach suchen
 Bravo ! Vous savez retrouver vos livres. Ajoutez les autres quand vous voulez.|Well done! You know how to find your books. Add the others whenever you like.|¡Bien hecho! Ya sabes encontrar tus libros. Añade los demás cuando quieras.|Gut gemacht! Sie wissen jetzt, wie Sie Ihre Bücher finden. Fügen Sie die anderen hinzu, wann Sie möchten.`.split('\n').forEach(l=>{const x=l.split('|');if(x.length===4&&!TD[x[0]])TD[x[0]]=x.slice(1)});
 
+/* ===== Chantier 65 : mode librairie. En magasin, on scanne un livre et l'appli dit tout de suite si on l'a déjà, et où ===== */
+/* Rien n'est enregistré, sauf si vous touchez « Ajouter à ma wishlist » ou si vous rangez le livre.
+   La liste « Vérifiés pendant cette visite » reste en mémoire, le temps de la visite. Sans réseau, la vérification par code-barres marche quand même. */
+const lib65={cur:null,h:[],q:'',vu:''};let lib65W=0;
+const lib65N=v=>{const z=FI.isbn(v);return z&&z.v?z.v:String(v||'').replace(/[^0-9Xx]/g,'').toUpperCase()};
+function lib65Cherche(c){const k=lib65N(c.isbn),b=c.b||{},t=b.title||'',a=b.author||'';
+ const m=i=>(k&&i.isbn&&lib65N(i.isbn)===k)||(t&&fold(i.title)===fold(t)&&(!a||!i.author||fold(a)===fold(i.author)));
+ const L=S.it.filter(m);return{a:L.filter(i=>!BF.gone(i)),g:L.filter(i=>BF.gone(i)),w:S.wi.find(m),au:a?S.it.filter(i=>!BF.gone(i)&&i.author&&fold(i.author)===fold(a)&&!m(i)).length:0}}
+const lib65V=c=>{const r=lib65Cherche(c);return r.a.length?'a':r.w?'w':'n'};
+const lib65Lab={a:'Vous l\'avez',w:'Dans votre wishlist',n:'Vous ne l\'avez pas'};
+function lib65Carte(){const c=lib65.cur;if(!c)return'';const r=lib65Cherche(c),b=c.b,suiv='<button class="btn" onclick="lib65Scan(1)">Scanner le suivant</button>';
+ const tete=b?'<div class="row">'+bkImg(b)+bkTxt(b)+'</div>':'<p class="mu sm">Code-barres <span data-nt>'+esc(c.isbn)+'</span></p>';
+ if(c.st==='load'&&!r.a.length)return'<div class="cd lib65" role="status" aria-live="polite">'+tete+'<p>Recherche…</p></div>';
+ let v,bt='';
+ if(r.a.length){v='<p class="lib65v ok">✓ Vous l\'avez déjà</p>'+(r.a.length>1?'<p class="mu">Vous en avez '+r.a.length+' exemplaires.</p>':'')+r.a.map(i=>'<div class="rw lib65i" onclick="openItem('+i.id+')"><b data-nt>'+esc(i.title)+'</b>'+stat(i)+'</div>').join('')+(c.st==='load'?'<p class="mu sm">Recherche…</p>':'');bt='<div class="row w">'+suiv+'</div>'}
+ else{const ti=!!(b&&b.title);
+  v=(r.w?'<p class="lib65v wi">❤️ Il est dans votre wishlist</p><p class="mu">Vous ne l\'avez pas encore.</p>':'<p class="lib65v no">✗ Vous ne l\'avez pas</p>')+
+  (r.g.length?'<p class="mu">Vous l\'avez eu : il a été donné ou vendu.</p>':'')+
+  (ti?'':'<p class="mu sm">'+(c.st==='err'?'Pas de réseau : le titre n\'a pas pu être cherché.':'Livre introuvable dans les catalogues.')+'</p><p class="mu sm">Certains de vos livres n\'ont peut-être pas de code-barres enregistré : tapez le titre plus bas pour vérifier.</p>');
+  bt='<div class="row w">'+suiv+(ti&&!r.w?'<button class="btn g" onclick="lib65Envie()">Ajouter à ma wishlist</button>':'')+'<button class="btn g" onclick="lib65Range()">Je l\'achète : le ranger</button></div>'}
+ if(r.au)v+='<p class="mu">'+(r.au>1?'Vous avez déjà '+r.au+' autres livres de cet auteur.':'Vous avez déjà un autre livre de cet auteur.')+'</p>';
+ return'<div class="cd lib65" role="status" aria-live="polite">'+tete+v+bt+'</div>'}
+function vLib(){const f=document.activeElement&&document.activeElement.id==='lib_q',H=lib65.h;
+ M('<h1>Mode librairie</h1><p class="mu">En magasin, scannez le code-barres d\'un livre : l\'appli vous dit tout de suite si vous l\'avez déjà, et où il est rangé.</p>'+
+ (lib65.cur?lib65Carte():'<div class="cd"><button class="btn" onclick="lib65Scan(0)">Scanner un livre</button></div>')+
+ '<div class="cd"><label for="lib_q">Ou tapez un titre ou un auteur</label><input id="lib_q" value="'+esc(lib65.q)+'" placeholder="Titre ou auteur" autocomplete="off" oninput="lib65.q=this.value;lib65Tx()"><div id="lib_r" aria-live="polite"></div></div>'+
+ (H.length?'<h2>Vérifiés pendant cette visite</h2><div class="cd">'+H.map(x=>'<div class="rw"><b data-nt>'+esc(x.t)+'</b><span class="mu lib65h '+x.v+'">'+lib65Lab[x.v]+'</span></div>').join('')+'</div>':'')+
+ '<button class="btn g" onclick="lib65.cur=null;go(\'home\')">Terminer</button>');
+ lib65Tx();if(f){const e=$('lib_q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
+function lib65Tx(){const el=$('lib_r');if(!el)return;const q=fold(lib65.q.trim());if(q.length<2){el.innerHTML='';return}
+ const A=S.it.filter(i=>!BF.gone(i)&&fold([i.title,i.author].join(' ')).includes(q)).slice(0,30),W=S.wi.filter(w=>fold([w.title,w.author].join(' ')).includes(q)).slice(0,10);
+ el.innerHTML=(A.length?'<p class="lib65v ok sm">✓ Vous l\'avez déjà</p>'+A.map(i=>'<div class="rw lib65i" onclick="openItem('+i.id+')"><b data-nt>'+esc(i.title)+'</b>'+stat(i)+'</div>').join(''):'<p class="mu">Aucun livre de votre bibliothèque ne correspond.</p>')+
+ (W.length?'<p class="mu">❤️ Dans votre wishlist :</p>'+W.map(w=>'<div class="rw"><b data-nt>'+esc(w.title)+'</b><span class="mu" data-nt>'+esc(w.author||'')+'</span></div>').join(''):'')}
+function lib65Scan(suite){if(tab!=='lib')go('lib');SCAN.ouvrir({lang:S.lang,sauf:suite?lib65.vu:'',ok:async isbn=>{lib65.vu=isbn;const c=lib65.cur={isbn,st:'load'};if(tab==='lib')vLib();
+ try{const r=await findBook({title:'',author:'',isbn});c.st=r.exact?'ok':'non';if(r.exact)c.b=r.fill}catch(e){c.st='err'}
+ if(lib65.cur!==c)return;lib65.h=[{t:c.b&&c.b.title?c.b.title:isbn,v:lib65V(c)}].concat(lib65.h.filter(x=>x.t!==(c.b&&c.b.title?c.b.title:isbn))).slice(0,20);if(tab==='lib')vLib()}})}
+function lib65Envie(){const c=lib65.cur,b=c&&c.b;if(!b||!b.title)return;if(!lib65Cherche(c).w)S.wi.unshift({id:uid(),title:b.title,author:b.author||'',kind:'book',cover:b.cover||'',isbn:c.isbn});save();toast('Ajouté à votre wishlist.');
+ const h=lib65.h.find(x=>x.t===b.title);if(h&&h.v==='n')h.v='w';vLib()}
+function lib65Range(){const c=lib65.cur;if(!c)return;const b=c.b||{},r=lib65Cherche(c);lib65W=r.w?r.w.id:0;
+ pre={title:b.title||'',author:b.author||'',kind:'book',isbn:c.isbn,cover:b.cover||'',publisher:b.publisher||''};edit=null;go('add')}
+/* le livre acheté depuis le mode librairie quitte la wishlist une fois rangé */
+const si65=saveItem;saveItem=function(){const n=S.it.length,w=lib65W;const r=si65.apply(this,arguments);if(w&&S.it.length>n){S.wi=S.wi.filter(x=>x.id!==w);lib65W=0;save()}return r};
+EX.lib=vLib;
+const rn65=renderNav;renderNav=t=>rn65(t==='lib'?'home':t);
+const go65=go;go=function(t){if(t!=='add')lib65W=0;if(t!=='lib')lib65.cur=null;return go65.apply(this,arguments)};
+/* accès : sous la recherche de l'Accueil, et dans Découvrir */
+const vh65=vHome;vHome=function(){vh65();const q=$('hq');if(!q||!S.it.length||$('lib65e'))return;const z=q.closest('.rq')||q;z.insertAdjacentHTML('afterend','<button class="lk lib65e" id="lib65e" onclick="go(\'lib\')">🏬 En librairie : ai-je déjà ce livre ?</button>')};
+const vw65=vWi;vWi=function(){vw65();const a=$('app'),h=a&&a.querySelector('h1');if(!h||$('lib65d'))return;const p=[...a.querySelectorAll('button')].find(x=>/prOuvre/.test(x.getAttribute('onclick')||''));
+ const bt='<button class="btn g" id="lib65d" onclick="go(\'lib\')">🏬 Mode librairie</button>';if(p)p.insertAdjacentHTML('afterend',bt);else h.insertAdjacentHTML('afterend','<div class="row w">'+bt+'</div>')};
+(()=>{const st=document.createElement('style');st.textContent='.lib65v{font-size:22px;font-weight:800;margin:6px 0 4px}.lib65v.sm{font-size:17px}.lib65v.ok{color:var(--ok)}.lib65v.wi{color:var(--wn)}.lib65 .row.w{margin-top:10px}.lib65i{display:block;cursor:pointer;padding:8px 0}.lib65i .pl{margin-top:2px}.lib65e{display:block;margin:8px 0 4px;min-height:44px;text-align:left}.lib65h.a{color:var(--ok)}.lib65h.w{color:var(--wn)}';document.head.append(st)})();
+PT.push([/^Vous en avez (\d+) exemplaires\.$/,['You have $1 copies.','Tienes $1 ejemplares.','Sie haben $1 Exemplare.']],[/^Vous avez déjà (\d+) autres livres de cet auteur\.$/,['You already have $1 other books by this author.','Ya tienes $1 libros más de este autor.','Sie haben schon $1 weitere Bücher dieses Autors.']]);
+`Mode librairie|Bookshop mode|Modo librería|Buchhandlungsmodus
+En magasin, scannez le code-barres d'un livre : l'appli vous dit tout de suite si vous l'avez déjà, et où il est rangé.|In a shop, scan a book's barcode: the app tells you at once whether you already have it, and where it is.|En la tienda, escanea el código de barras de un libro: la app te dice al instante si ya lo tienes y dónde está.|Scannen Sie im Laden den Strichcode eines Buchs: Die App sagt Ihnen sofort, ob Sie es schon haben und wo es steht.
+Scanner un livre|Scan a book|Escanear un libro|Ein Buch scannen
+Scanner le suivant|Scan the next one|Escanear el siguiente|Das nächste scannen
+Ou tapez un titre ou un auteur|Or type a title or an author|O escribe un título o un autor|Oder geben Sie einen Titel oder Autor ein
+Titre ou auteur|Title or author|Título o autor|Titel oder Autor
+Vérifiés pendant cette visite|Checked during this visit|Comprobados en esta visita|Bei diesem Besuch geprüft
+Vous l'avez déjà|You already have it|Ya lo tienes|Sie haben es schon
+Vous l'avez|You have it|Lo tienes|Vorhanden
+Vous ne l'avez pas|You don't have it|No lo tienes|Nicht vorhanden
+Il est dans votre wishlist|It's on your wishlist|Está en tu lista de deseos|Es steht auf Ihrer Wunschliste
+Vous ne l'avez pas encore.|You don't have it yet.|Aún no lo tienes.|Sie haben es noch nicht.
+Vous l'avez eu : il a été donné ou vendu.|You used to have it: it was given away or sold.|Lo tuviste: se regaló o se vendió.|Sie hatten es: Es wurde verschenkt oder verkauft.
+Pas de réseau : le titre n'a pas pu être cherché.|No connection: the title could not be looked up.|Sin conexión: no se pudo buscar el título.|Keine Verbindung: Der Titel konnte nicht gesucht werden.
+Livre introuvable dans les catalogues.|Book not found in the catalogs.|Libro no encontrado en los catálogos.|Buch in den Katalogen nicht gefunden.
+Certains de vos livres n'ont peut-être pas de code-barres enregistré : tapez le titre plus bas pour vérifier.|Some of your books may have no barcode saved: type the title below to check.|Puede que algunos de tus libros no tengan código de barras guardado: escribe el título abajo para comprobarlo.|Einige Ihrer Bücher haben vielleicht keinen gespeicherten Strichcode: Geben Sie unten den Titel ein, um nachzusehen.
+Je l'achète : le ranger|I'm buying it: shelve it|Lo compro: guardarlo|Ich kaufe es: einräumen
+Vous avez déjà un autre livre de cet auteur.|You already have another book by this author.|Ya tienes otro libro de este autor.|Sie haben schon ein anderes Buch dieses Autors.
+Aucun livre de votre bibliothèque ne correspond.|No book in your library matches.|Ningún libro de tu biblioteca coincide.|Kein Buch in Ihrer Bibliothek passt.
+Dans votre wishlist :|On your wishlist:|En tu lista de deseos:|Auf Ihrer Wunschliste:
+Code-barres|Barcode|Código de barras|Strichcode
+En librairie : ai-je déjà ce livre ?|In a bookshop: do I already have this book?|En la librería: ¿ya tengo este libro?|In der Buchhandlung: Habe ich dieses Buch schon?`.split('\n').forEach(l=>{const x=l.split('|');if(x.length===4&&!TD[x[0]])TD[x[0]]=x.slice(1)});
+
 save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open],#prdg.open'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>

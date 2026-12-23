@@ -237,3 +237,9 @@ Ambiance Jour toute blanche et épurée (règles `html[data-sty][data-t=immjour]
 ## Chantier 64 : site, bas de page sans lien Tarifs
 - site.js : le bas de page de toutes les pages du site ne garde que le logo Bookfinder ; le lien « Tarifs » est retiré (demande de l'utilisateur). Tarifs reste accessible par le menu du haut.
 - Les 5 pages du site appellent site.js?v=64, pour que les navigateurs prennent la nouvelle version.
+
+## Chantier 65 : mode librairie
+- Écran `lib` (« Mode librairie »), ouvert depuis l'Accueil (lien sous la recherche) et depuis Découvrir.
+- On scanne un code-barres : verdict immédiat « Vous l'avez déjà » (avec l'emplacement ou le prêt), « Il est dans votre wishlist » ou « Vous ne l'avez pas ». La comparaison se fait par ISBN, puis par titre et auteur une fois le livre trouvé dans le catalogue. Par ISBN, elle marche sans réseau.
+- Boutons : « Scanner le suivant », « Ajouter à ma wishlist », « Je l'achète : le ranger » (formulaire d'ajout prérempli ; le livre quitte la wishlist une fois rangé).
+- Recherche par titre ou auteur en secours. La liste « Vérifiés pendant cette visite » n'est pas enregistrée.
