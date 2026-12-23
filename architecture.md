@@ -220,3 +220,8 @@ Ambiance Jour toute blanche et épurée (règles `html[data-sty][data-t=immjour]
 - `PAL` (couvertures de remplacement) un peu plus foncé : contraste du titre blanc ≥ 4,5.
 - Puces : zone de toucher agrandie par un `::after` invisible ; `.rcb` et le logo font au moins 44 px de haut.
 - Traduction ajoutée : « + Ajouter un autre lieu… ».
+
+## Chantier 61 : premiers pas
+- Carte d'accueil `#ob61` en haut de l'Accueil, en 3 étapes : décrire le meuble créé d'office (nom, pièce, étagères, capacité), ajouter un premier livre (scanner ou taper le titre), le retrouver avec la recherche.
+- État `S.ob61` (1 meuble fait, 2 livre ajouté, 3 terminé ou passé), propre à l'appareil. Une bibliothèque qui a déjà des livres passe directement à 3 : rien ne change pour les utilisateurs actuels.
+- « Passer l'accueil » à chaque étape ; jamais en mode invité. L'étape 3 se valide quand la recherche montre le premier livre.

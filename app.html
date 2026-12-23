@@ -4162,5 +4162,51 @@ Ajouter un autre lieu (résidence secondaire, chez des proches…)|Add another p
 /* zones de toucher plus grandes sans changer le dessin */
 (()=>{const st=document.createElement('style');st.textContent='.chip{position:relative}.chip::after{content:"";position:absolute;left:-2px;right:-2px;top:-7px;bottom:-7px}.rcb{min-height:44px}a.br{display:inline-flex;align-items:center;min-height:44px}';document.head.append(st)})();
 
+/* ----- Chantier 61 : premiers pas d'un nouvel utilisateur (3 étapes, que l'on peut passer) ----- */
+/* S.ob61 : 1 = meuble fait, 2 = premier livre ajouté, 3 = terminé ou passé. Propre à l'appareil (pas synchronisé). */
+if(S.it.length&&!S.ob61){S.ob61=3;save()}
+const ob61Def=()=>{if(S.fu.length!==1)return null;const f=S.fu[0],L=shelvesOf(f.id);return f.name==='Ma bibliothèque'&&!f.room&&L.length===4&&L.every(s=>s.cap===30)&&!S.it.length?f:null};
+const ob61Etape=()=>{if((S.ob61||0)>=3||inv57())return 0;
+ /* des livres arrivés sans passer par l'accueil (synchronisation, import) : l'accueil n'a plus lieu d'être */
+ if(S.it.length&&((S.ob61||0)<1||S.it.length>3)){S.ob61=3;save();return 0}
+ if(!S.it.length){if(!(S.ob61>=1)&&!ob61Def()){S.ob61=1;save()}return S.ob61>=1?2:1}return 3};
+const ob61Fin=(m)=>{S.ob61=3;save();if(m)toast(trS(m));go('home')};
+function ob61Meuble(){const f=ob61Def()||S.fu[0];if(!f){S.ob61=1;save();return go('home')}
+ const n=$('ob_n').value.trim(),r=$('ob_r').value.trim(),l=Math.min(30,Math.max(1,+$('ob_l').value||4)),c=Math.min(500,Math.max(1,+$('ob_c').value||30));
+ if(n)f.name=n;f.room=r;const L=shelvesOf(f.id);if(!S.it.length){S.sh=S.sh.filter(s=>s.f!==f.id);for(let k=1;k<=l;k++)S.sh.push({id:uid(),f:f.id,lv:k,cap:c})}
+ S.ob61=1;save();go('home')}
+function ob61Garde(){S.ob61=1;save();go('home')}
+function ob61Scan(){go('add');setTimeout(()=>{try{scanI()}catch(e){}},50)}
+function ob61Titre(){go('add');setTimeout(()=>{const t=$('f_t');if(t)t.focus()},50)}
+function ob61Montre(){const b=S.it[S.it.length-1],e=$('hq');if(!b||!e)return;e.value=b.title;if(typeof e.oninput==='function')e.oninput();else{hq=b.title;homeRes()}e.focus()}
+const ob61Carte=()=>{const k=ob61Etape();if(!k)return'';const tete='<p class="mu sm ob61e">Étape <span data-nt>'+k+'</span> sur <span data-nt>3</span></p>',passe='<button class="lk" onclick="ob61Fin()">Passer l\'accueil</button>';
+ if(k===1)return'<div class="cd ob61" id="ob61">'+tete+'<h3>Décrivez votre meuble</h3><p class="mu">Bookfinder retient sur quelle étagère est chaque livre. Commencez par le meuble où sont vos livres.</p><label for="ob_n">Nom du meuble</label><input id="ob_n" placeholder="Ex. Bibliothèque du salon"><label for="ob_r">Pièce</label><input id="ob_r" placeholder="Ex. Salon"><div class="row"><div><label for="ob_l">Étagères</label><input id="ob_l" type="number" value="4" min="1" max="30"></div><div><label for="ob_c">Livres par étagère</label><input id="ob_c" type="number" value="30" min="1" max="500"></div></div><div class="row w"><button class="btn" onclick="ob61Meuble()">C\'est mon meuble</button><button class="btn g" onclick="ob61Garde()">Plus tard</button></div>'+passe+'</div>';
+ if(k===2){const f=S.fu[0];return'<div class="cd ob61" id="ob61">'+tete+'<h3>Ajoutez votre premier livre</h3><p class="mu">Prenez un livre près de vous. Le plus rapide : scanner le code-barres au dos.</p>'+(f?'<p class="mu sm">Il sera rangé dans <b>'+esc((f.room?f.room+' · ':'')+f.name)+'</b>.</p>':'')+'<div class="row w"><button class="btn" onclick="ob61Scan()">Scanner le code-barres</button><button class="btn g" onclick="ob61Titre()">Taper le titre</button></div>'+passe+'</div>'}
+ const b=S.it[S.it.length-1];return'<div class="cd ob61" id="ob61">'+tete+'<h3>Retrouvez-le</h3><p class="mu">C\'est tout l\'intérêt : tapez le titre dans la recherche, l\'appli vous montre l\'étagère et la place.</p><p class="mu sm">Essayez avec <b data-nt>'+esc(b?b.title:'')+'</b>.</p><div class="row w"><button class="btn" onclick="ob61Montre()">Le chercher</button></div>'+passe+'</div>'};
+const vh61=vHome;vHome=function(){vh61();const a=$('app');if(!a)return;const h=ob61Carte();if(!h)return;
+ [...a.querySelectorAll('.cd')].forEach(c=>{const t=c.querySelector('h3');if(t&&!c.closest('#ob61')&&/^(Ajoutez votre premier livre|Add your first book|Añade tu primer libro|Fügen Sie Ihr erstes Buch hinzu)$/.test(t.textContent.trim()))c.remove()});
+ const q=$('hq'),z=q&&(q.closest('.rq')||q);if(z)z.insertAdjacentHTML('beforebegin',h);else a.insertAdjacentHTML('afterbegin',h)};
+/* étape 3 réussie dès que la recherche montre le premier livre */
+const hr61=homeRes;homeRes=function(){const r=hr61.apply(this,arguments);if(ob61Etape()===3){const q=fold(hq.trim()),b=S.it[S.it.length-1];if(b&&q.length>=2&&fold(b.title).includes(q)&&$('hres')&&$('hres').querySelector('[onclick="openItem('+b.id+')"]')){S.ob61=3;save();const c=$('ob61');if(c)c.remove();toast(trS('Bravo ! Vous savez retrouver vos livres. Ajoutez les autres quand vous voulez.'))}}return r};
+(()=>{const st=document.createElement('style');st.textContent='.ob61{border:2px solid var(--fg)}.ob61 h3{margin-top:2px}.ob61e{margin:0 0 4px;text-transform:uppercase;letter-spacing:.04em}.ob61 .lk{margin-top:8px}';document.head.append(st)})();
+`Étape|Step|Paso|Schritt
+sur|of|de|von
+Passer l'accueil|Skip the introduction|Saltar la introducción|Einführung überspringen
+Décrivez votre meuble|Describe your bookcase|Describe tu mueble|Beschreiben Sie Ihr Möbel
+Bookfinder retient sur quelle étagère est chaque livre. Commencez par le meuble où sont vos livres.|Bookfinder remembers which shelf each book is on. Start with the piece of furniture where your books are.|Bookfinder recuerda en qué estante está cada libro. Empieza por el mueble donde están tus libros.|Bookfinder merkt sich, in welchem Regal jedes Buch steht. Beginnen Sie mit dem Möbel, in dem Ihre Bücher stehen.
+Nom du meuble|Name of the bookcase|Nombre del mueble|Name des Möbels
+Pièce|Room|Habitación|Raum
+Ex. Salon|E.g. Living room|Ej. Salón|Z. B. Wohnzimmer
+C'est mon meuble|This is my bookcase|Este es mi mueble|Das ist mein Möbel
+Plus tard|Later|Más tarde|Später
+Prenez un livre près de vous. Le plus rapide : scanner le code-barres au dos.|Take a book near you. The quickest way: scan the barcode on the back.|Toma un libro cercano. Lo más rápido: escanear el código de barras de la contraportada.|Nehmen Sie ein Buch in Ihrer Nähe. Am schnellsten: den Strichcode auf der Rückseite scannen.
+Il sera rangé dans|It will be stored in|Se guardará en|Es wird eingeräumt in
+Taper le titre|Type the title|Escribir el título|Titel eingeben
+Retrouvez-le|Find it again|Encuéntralo|Finden Sie es wieder
+C'est tout l'intérêt : tapez le titre dans la recherche, l'appli vous montre l'étagère et la place.|That's the whole point: type the title in the search, the app shows you the shelf and the spot.|Esa es la idea: escribe el título en la búsqueda y la app te muestra el estante y el lugar.|Darum geht es: Titel in die Suche eingeben, die App zeigt Regal und Platz.
+Essayez avec|Try with|Prueba con|Versuchen Sie es mit
+Le chercher|Search for it|Buscarlo|Danach suchen
+Bravo ! Vous savez retrouver vos livres. Ajoutez les autres quand vous voulez.|Well done! You know how to find your books. Add the others whenever you like.|¡Bien hecho! Ya sabes encontrar tus libros. Añade los demás cuando quieras.|Gut gemacht! Sie wissen jetzt, wie Sie Ihre Bücher finden. Fügen Sie die anderen hinzu, wann Sie möchten.`.split('\n').forEach(l=>{const x=l.split('|');if(x.length===4&&!TD[x[0]])TD[x[0]]=x.slice(1)});
+
 save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open],#prdg.open'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>
