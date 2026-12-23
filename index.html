@@ -4,7 +4,18 @@
 <title>Bookfinder</title><meta name="description" content="Tapez un titre : Bookfinder vous dit sur quelle étagère est rangé votre livre.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bookfinder"><meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="site.css?v=17"></head><body>
+<link rel="stylesheet" href="site.css?v=17"><style>/* Chantier 62 : téléphone animé */
+.howg{display:grid;gap:40px;margin-top:34px;align-items:center}.howg .pas{margin:0}
+@media(min-width:860px){.howg{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}.howg .pas{grid-template-columns:1fr!important;gap:28px}}
+.ph62{width:min(300px,100%);margin:0 auto;border:9px solid #111;border-radius:38px;padding:20px 14px;background:var(--bg);min-height:290px;box-shadow:0 0 0 1px var(--bd),0 22px 50px #1c124018}
+.ph62b{display:flex;gap:8px;align-items:center;border:1px solid var(--bd);border-radius:var(--r,14px);background:var(--pap,#fff);padding:11px 12px;font-weight:700;min-height:46px}
+.ph62b svg,.ph62l svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ph62b svg{color:var(--mu)}
+#d62q:empty::before{content:attr(data-p);color:var(--mu);font-weight:400}
+.ph62c{width:2px;height:18px;background:var(--ink);animation:bl62 1s steps(1) infinite}@keyframes bl62{50%{opacity:0}}
+.ph62r{display:flex;gap:12px;margin-top:16px;border:1px solid var(--bd);border-radius:16px;padding:12px;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}.ph62r.on{opacity:1;transform:none}
+.ph62v{width:54px;height:78px;border-radius:6px;flex:none;background:#6a7965;box-shadow:0 3px 8px #0003}
+.ph62a{color:var(--mu);font-size:14px}.ph62l{margin-top:8px;color:var(--lien,#a32a0c);font-weight:700;font-size:14px;display:flex;gap:6px;align-items:flex-start}
+</style></head><body>
 <header id="hd"></header>
 <main id="root"></main>
 <footer id="ft"></footer>
@@ -40,6 +51,9 @@ ft3d|Sachez à qui vous avez prêté quoi, et depuis quand.|Know who borrowed wh
 ft6t|Vos données, à vous|Your data is yours|Tus datos son tuyos|Ihre Daten gehören Ihnen
 ft6d|Export à tout moment, sauvegarde simple.|Export anytime, simple backup.|Exporta cuando quieras, copia de seguridad simple.|Jederzeit exportieren, einfache Sicherung.
 how_t|Comment ça marche ?|How does it work?|¿Cómo funciona?|Wie funktioniert es?
+d62_ph|Titre ou auteur|Title or author|Título o autor|Titel oder Autor
+d62_loc|Salon · étagère du haut · place 4|Living room · top shelf · spot 4|Salón · estante superior · lugar 4|Wohnzimmer · oberstes Regal · Platz 4
+d62_lab|Démonstration : on tape un titre, l'appli montre où est le livre.|Demo: type a title, the app shows where the book is.|Demostración: escribes un título y la app muestra dónde está el libro.|Vorführung: Titel eingeben, die App zeigt, wo das Buch steht.
 faq_t|Questions fréquentes|Frequently asked questions|Preguntas frecuentes|Häufige Fragen
 q1|Mes données sont-elles sauvegardées ?|Is my data saved?|¿Se guardan mis datos?|Werden meine Daten gespeichert?
 a1|Elles restent sur votre appareil, sauf si vous activez la synchronisation. Exportez-les depuis votre profil pour les sauvegarder ou les transférer.|They stay on your device, unless you turn on sync. Export them from your profile to back them up or move them.|Se quedan en tu dispositivo, salvo si activas la sincronización. Expórtalos desde tu perfil para guardarlos o moverlos.|Sie bleiben auf Ihrem Gerät, außer Sie aktivieren die Synchronisierung. Exportieren Sie sie im Profil, um sie zu sichern oder zu übertragen.
@@ -90,15 +104,25 @@ function cherche(q){dq=q;const L=trouve(q),vide=!plie(q);$('eta').classList.togg
  $('ou').innerHTML='<b>'+esc(a)+'</b><span>'+esc(b)+'</span>'}
 const va=q=>{$('dq').value=q;cherche(q)};
 const tel=()=>'<div class="tel" aria-hidden="true"><div class="in"><div class="marque" style="font-size:1.05rem;min-height:0">'+logo()+'Bookfinder</div><div class="rch">'+t('y_p')+'</div><h3 style="font-size:1.05rem;margin-bottom:10px">'+t('y_h')+'</h3><div class="mur">'+[0,12,9,13,11,25,22,19,4,2,7,20].map(i=>'<div><div class="cv" style="'+coul(i)+'">'+esc(BK[i][0])+'</div><small><b>'+esc(BK[i][0])+'</b><br>'+esc(BK[i][1])+'</small></div>').join('')+'</div></div></div>';
+/* ----- Chantier 62 : téléphone animé à côté de « Comment ça marche ? » (retour de l'animation d'avant le chantier 17) ----- */
+const D62={t:"Le Voleur d'art",a:'Michael Finkel'};let d62t=0;
+const demo62=()=>'<figure class="ph62" role="img" aria-label="'+t('d62_lab')+'"><div class="ph62b" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="d62q" data-p="'+t('d62_ph')+'"></span><i class="ph62c"></i></div><div id="d62r" class="ph62r" aria-hidden="true"><div class="ph62v"></div><div><b>'+D62.t+'</b><div class="ph62a">'+D62.a+'</div><div class="ph62l"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>'+t('d62_loc')+'</span></div></div></div></figure>';
+function anim62(){clearInterval(d62t);const q=$('d62q'),r=$('d62r');if(!q||!r)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){q.textContent=D62.t;r.classList.add('on');return}
+ let i=0,ph=0,att=0;q.textContent='';r.classList.remove('on');
+ d62t=setInterval(()=>{if(!document.body.contains(q))return clearInterval(d62t);
+  if(ph===0){q.textContent=D62.t.slice(0,++i);if(i>=D62.t.length){ph=1;att=0;r.classList.add('on')}}
+  else if(ph===1){if(++att>26){ph=2;att=0;r.classList.remove('on')}}
+  else if(++att>6){q.textContent='';i=0;ph=0}},110)}
 function page(){return '<section class="bande champ hero"><div><h1>'+t('h1').replace('. ','.<br>')+'</h1><p class="sous">'+t('sub')+'</p><div class="essai"><label for="dq">'+t('e_l')+'</label><input id="dq" type="search" autocomplete="off" placeholder="'+t('e_p')+'" oninput="cherche(this.value)"></div><div class="puces">'+['Jane Eyre','Verne','Zola'].map(q=>'<button onclick="va(\''+q+'\')">'+q+'</button>').join('')+'</div><div id="ou" role="status"></div></div><div class="h2"><div class="eta" id="eta" aria-hidden="true">'+etag()+'</div><p class="mini">'+t('e_m')+'</p></div><div class="act"><button class="bt" onclick="start()">'+t('cta1')+'</button><a class="bt b2" href="#how">'+t('how_t')+'</a></div></section>'+
- '<section id="how" class="bande"><h2>'+t('how_t')+'</h2><ol class="pas">'+[1,2,3].map(i=>'<li><h3>'+t('s'+i+'t')+'</h3><p>'+t('s'+i+'d')+'</p></li>').join('')+'</ol></section>'+
+ '<section id="how" class="bande"><h2>'+t('how_t')+'</h2><div class="howg"><ol class="pas">'+[1,2,3].map(i=>'<li><h3>'+t('s'+i+'t')+'</h3><p>'+t('s'+i+'d')+'</p></li>').join('')+'</ol>'+demo62()+'</div></section>'+
  '<section id="features" class="bande" style="padding-top:0"><h2>'+t('f_t')+'</h2><div class="fct">'+[1,2,3,6].map(i=>'<div><h3>'+t('ft'+i+'t')+'</h3><p>'+t('ft'+i+'d')+'</p></div>').join('')+'</div></section>'+
  '<section id="faq" class="bande" style="padding-top:0"><h2>'+t('faq_t')+'</h2><div class="qs">'+[1,2,5,6].map(i=>'<details><summary>'+t('q'+i)+'</summary><p>'+t('a'+i)+'</p></details>').join('')+'</div><p style="margin-top:22px"><a href="aide.html">'+t('q_b')+'</a></p></section>'+
  '<section class="bande fin"><h2>'+t('p_t')+'</h2><p style="margin-top:14px;max-width:36em">'+t('p_d')+'</p><div class="act"><button class="bt" onclick="start()">'+t('cta1')+'</button><a class="bt b2" href="tarifs.html">'+t('p_b')+'</a></div></section>'}
 /* changer de style : on ne redessine que les livres, la page ne bouge pas */
 function choisit(s){setSty(s);$('eta').innerHTML=etag();$('tel').innerHTML=tel();cherche(dq)}
 const start=()=>{location.href='app.html'};
-function render(){cadre();$('root').innerHTML=page();$('dq').value=dq;cherche(dq);if($('ov').classList.contains('on'))drawAuth()}
+function render(){cadre();$('root').innerHTML=page();anim62();$('dq').value=dq;cherche(dq);if($('ov').classList.contains('on'))drawAuth()}
 const GI='<svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>';
 let am='in',pend=null;
 /* ----- connexion ----- */
