@@ -34,6 +34,6 @@ const logoF=()=>logo().replace('var(--ink)','var(--sfin)').replace('var(--bg)','
 const PAGE=location.pathname.split('/').pop()||'index.html';
 function cadre(){pose();const L=[['index.html','n_acc'],['tarifs.html','n_tar'],['aide.html','n_aid']];
  $('hd').innerHTML='<a class="marque" href="index.html">'+logo()+'Bookfinder</a><nav aria-label="Bookfinder">'+L.map(x=>'<a href="'+x[0]+'"'+(x[0]===PAGE?' aria-current="page"':'')+'>'+t(x[1])+'</a>').join('')+'</nav><select id="lg" aria-label="'+t('langue')+'" onchange="setLang(this.value)">'+LG.map(l=>'<option value="'+l+'"'+(l===lang?' selected':'')+'>'+l.toUpperCase()+'</option>').join('')+'</select><a class="bt" href="app.html">'+t('openapp')+'</a>';
- $('ft').innerHTML='<a class="marque" href="index.html">'+logoF()+'Bookfinder</a>'+[['tarifs.html','n_tar']].map(x=>'<a href="'+x[0]+'">'+t(x[1])+'</a>').join('')}
+ $('ft').innerHTML='<a class="marque" href="index.html">'+logoF()+'Bookfinder</a>'}
 function setLang(v){if(!LG.includes(v))return;lang=v;upd({lang:v});render()}
 function setSty(v){if(!STY.includes(v))return;sty=v;try{sessionStorage.setItem(K,v)}catch(e){}pose();document.querySelectorAll('.chx button').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===v))}

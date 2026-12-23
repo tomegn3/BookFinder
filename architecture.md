@@ -233,3 +233,7 @@ Ambiance Jour toute blanche et épurée (règles `html[data-sty][data-t=immjour]
 
 ## Chantier 63 : site, recherche d'essai sans suggestions
 - Page d'accueil du site : les boutons de suggestion « Jane Eyre », « Verne », « Zola » sous la recherche d'essai sont retirés (demande de l'utilisateur). La recherche d'essai et l'étagère d'exemple restent identiques.
+
+## Chantier 64 : site, bas de page sans lien Tarifs
+- site.js : le bas de page de toutes les pages du site ne garde que le logo Bookfinder ; le lien « Tarifs » est retiré (demande de l'utilisateur). Tarifs reste accessible par le menu du haut.
+- Les 5 pages du site appellent site.js?v=64, pour que les navigateurs prennent la nouvelle version.
