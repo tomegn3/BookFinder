@@ -4282,5 +4282,29 @@ Dans votre wishlist :|On your wishlist:|En tu lista de deseos:|Auf Ihrer Wunschl
 Code-barres|Barcode|Código de barras|Strichcode
 En librairie : ai-je déjà ce livre ?|In a bookshop: do I already have this book?|En la librería: ¿ya tengo este libro?|In der Buchhandlung: Habe ich dieses Buch schon?`.split('\n').forEach(l=>{const x=l.split('|');if(x.length===4&&!TD[x[0]])TD[x[0]]=x.slice(1)});
 
+/* ===== Chantier 66 : recherche à la voix sur l'Accueil, et dictée dans la langue de l'appli ===== */
+/* La reconnaissance vocale est celle du navigateur (sur iPhone : celle d'Apple). L'appli ne garde aucun son, seulement le texte compris, mis dans la recherche. */
+const v66R=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+const v66L=()=>({fr:'fr-FR',en:'en-US',es:'es-ES',de:'de-DE'})[S.lang]||'fr-FR';
+let v66Cur=null;
+/* texte dicté → recherche : sans « où est », « where is »… ni ponctuation finale */
+const v66Net=t=>String(t||'').trim().replace(/^[¿¡]+/,'').replace(/^(où (est|sont|se trouve(nt)?)|ou est|cherche|trouve|where('s| is| are)|find|dónde (está|están)|busca|wo (ist|sind)|such(e)?)\s+/i,'').replace(/^(le livre|the book|el libro|das buch)\s+/i,'').replace(/[\s.!?¿¡,;:]+$/,'').trim();
+function v66Ecoute(b,fin){const R=v66R();if(!R){toast(trS('La dictée n\'est pas disponible sur ce navigateur.'));return}
+ if(v66Cur){try{v66Cur.stop()}catch(e){}return}
+ const r=new R();v66Cur=r;r.lang=v66L();r.interimResults=false;r.maxAlternatives=1;b.classList.add('rec');b.setAttribute('aria-pressed','true');
+ r.onresult=e=>{const t=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'';if(t)fin(t)};
+ r.onerror=e=>{if(e&&(e.error==='not-allowed'||e.error==='service-not-allowed'))toast(trS('Autorisez le micro pour Bookfinder dans les réglages de votre téléphone.'))};
+ r.onend=()=>{v66Cur=null;b.classList.remove('rec');b.setAttribute('aria-pressed','false')};
+ try{r.start()}catch(e){v66Cur=null;b.classList.remove('rec');b.setAttribute('aria-pressed','false')}}
+/* la dictée du formulaire d'ajout écoute désormais dans la langue de l'appli */
+dict=function(id,b){v66Ecoute(b,t=>{const el=$(id);if(el)el.value=(el.value+' '+t).trim()})};
+function v66Cherche(b){v66Ecoute(b,t=>{const q=v66Net(t),i=$('hq');if(!i||!q)return;i.value=q;hq=q;i.dispatchEvent(new Event('input',{bubbles:true}));if(typeof i.oninput!=='function')homeRes()})}
+const vh66=vHome;vHome=function(){vh66();const i=$('hq');if(!i||!v66R()||$('v66'))return;if(!i.closest('.rq'))return;
+ const z=document.createElement('div');z.className='v66z';i.replaceWith(z);z.append(i);z.insertAdjacentHTML('beforeend','<button type="button" class="v66 mic" id="v66" aria-label="Chercher à la voix" aria-pressed="false" onclick="v66Cherche(this)">🎤</button>')};
+(()=>{const st=document.createElement('style');st.textContent='.v66z{position:relative}.v66z #hq{padding-right:58px}.v66{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:44px;margin:0;border-radius:10px;border:0;background:transparent;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}.v66.rec{background:var(--wn);color:#fff}';document.head.append(st)})();
+`Chercher à la voix|Search by voice|Buscar por voz|Per Sprache suchen
+La dictée n'est pas disponible sur ce navigateur.|Dictation is not available in this browser.|El dictado no está disponible en este navegador.|Diktieren ist in diesem Browser nicht verfügbar.
+Autorisez le micro pour Bookfinder dans les réglages de votre téléphone.|Allow the microphone for Bookfinder in your phone's settings.|Permite el micrófono para Bookfinder en los ajustes de tu teléfono.|Erlauben Sie Bookfinder das Mikrofon in den Einstellungen Ihres Telefons.`.split('\n').forEach(l=>{const x=l.split('|');if(x.length===4&&!TD[x[0]])TD[x[0]]=x.slice(1)});
+
 save();go('home');booted=true;/* rien de lisible en mémoire locale : on garde l’état de départ pour annuler tout ajout refusé */if(BF.unreadable()||!BF.stored())s0=JSON.stringify(S);BF.remind(S);addEventListener('storage',e=>{if(e.key==='bf3'&&BF.sync(S)&&tab!=='add'&&tab!=='ser'&&tab!=='ami'&&!document.querySelector('dialog[open],#prdg.open'))go(tab)});{const m=/^#info-(\w+)/.exec(location.hash);if(m)info(m[1]);const b=/^#isbn-(\d{13})$/.exec(location.hash);if(b){history.replaceState(null,'',location.pathname+location.search);edit=null;pre={isbn:b[1]};go('add');pre={}}if(location.hash==='#profil')go('pf');ouvreFu();addEventListener('hashchange',ouvreFu);ouvreAmi();addEventListener('hashchange',ouvreAmi)}
 </script><script src="auto-refresh.js"></script></body></html>

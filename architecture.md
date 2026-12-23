@@ -243,3 +243,8 @@ Ambiance Jour toute blanche et épurée (règles `html[data-sty][data-t=immjour]
 - On scanne un code-barres : verdict immédiat « Vous l'avez déjà » (avec l'emplacement ou le prêt), « Il est dans votre wishlist » ou « Vous ne l'avez pas ». La comparaison se fait par ISBN, puis par titre et auteur une fois le livre trouvé dans le catalogue. Par ISBN, elle marche sans réseau.
 - Boutons : « Scanner le suivant », « Ajouter à ma wishlist », « Je l'achète : le ranger » (formulaire d'ajout prérempli ; le livre quitte la wishlist une fois rangé).
 - Recherche par titre ou auteur en secours. La liste « Vérifiés pendant cette visite » n'est pas enregistrée.
+
+## Chantier 66 : recherche à la voix
+- Bouton 🎤 dans la recherche de l'Accueil (`#v66`, dans `.rq`), seulement si le navigateur offre la reconnaissance vocale. Le texte compris remplace la recherche ; « où est », « where is »… et la ponctuation finale sont retirés (`v66Net`).
+- Second appui : arrête l'écoute. Micro refusé : message pour l'autoriser dans les réglages.
+- `dict` (micros du formulaire d'ajout) écoute désormais dans la langue de l'appli (`v66L`) au lieu de toujours le français, et affiche un message au lieu d'une alerte si la dictée manque.
