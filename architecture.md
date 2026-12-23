@@ -230,3 +230,6 @@ Ambiance Jour toute blanche et épurée (règles `html[data-sty][data-t=immjour]
 - Site (index.html) : à côté des 3 étapes, un téléphone où « Le Voleur d'art » se tape lettre par lettre, puis la fiche et son emplacement apparaissent ; la boucle recommence. Retour de l'animation qui existait avant le chantier 17.
 - `demo62()` dessine le téléphone, `anim62()` l'anime (relancée à chaque rendu, donc au changement de langue). Avec « réduire les animations », l'état final est affiché sans mouvement.
 - Style dans un bloc `<style>` d'index.html (site.css n'est pas modifié). Textes d62_* dans les 4 langues. Sur grand écran : étapes à gauche, téléphone à droite ; sur téléphone : l'un sous l'autre.
+
+## Chantier 63 : site, recherche d'essai sans suggestions
+- Page d'accueil du site : les boutons de suggestion « Jane Eyre », « Verne », « Zola » sous la recherche d'essai sont retirés (demande de l'utilisateur). La recherche d'essai et l'étagère d'exemple restent identiques.
