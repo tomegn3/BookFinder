@@ -27,7 +27,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'
 const plie=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 /* style montré : celui essayé sur le site, sinon celui de l'application, sinon Contemporain. Essayer ici ne change pas l'application. */
 const STY=['edito','mini','premium','contemp'],K='bf-site-style';
-let sty=(()=>{let v='';try{v=sessionStorage.getItem(K)}catch(e){}return[v,S.theme,'contemp'].find(x=>STY.includes(x))})();
+let sty=(()=>{let v='';try{v=sessionStorage.getItem(K)}catch(e){}return'mini'})();/* chantier 67 : un seul style, blanc */
 const pose=()=>{document.documentElement.dataset.t=sty;document.documentElement.lang=lang;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.body).backgroundColor};
 const logo=()=>'<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" style="fill:var(--ink)"/><g style="fill:var(--bg)"><rect x="7" y="9" width="4" height="15" rx="1"/><rect x="13" y="6" width="4" height="18" rx="1"/><rect x="19" y="11" width="4" height="13" rx="1" transform="rotate(8 21 17)"/></g><circle cx="25" cy="8" r="3.2" style="fill:var(--acc)"/></svg>';
 const logoF=()=>logo().replace('var(--ink)','var(--sfin)').replace('var(--bg)','var(--fin)');

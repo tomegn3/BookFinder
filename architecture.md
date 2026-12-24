@@ -248,3 +248,8 @@ Ambiance Jour toute blanche et épurée (règles `html[data-sty][data-t=immjour]
 - Bouton 🎤 dans la recherche de l'Accueil (`#v66`, dans `.rq`), seulement si le navigateur offre la reconnaissance vocale. Le texte compris remplace la recherche ; « où est », « where is »… et la ponctuation finale sont retirés (`v66Net`).
 - Second appui : arrête l'écoute. Micro refusé : message pour l'autoriser dans les réglages.
 - `dict` (micros du formulaire d'ajout) écoute désormais dans la langue de l'appli (`v66L`) au lieu de toujours le français, et affiche un message au lieu d'une alerte si la dictée manque.
+
+## Chantier 67 : site en blanc
+- Le site n'a plus qu'un style, Minimaliste, pour tous les visiteurs (`site.js` : `sty` vaut toujours `mini` ; les pages démarrent avec `data-t="mini"`). Avant, il reprenait l'ancien style choisi dans l'appli.
+- `site.css` : le bandeau du haut (`--champ`) passe en blanc, séparé par un trait fin. Le bloc de fin, le pied de page et le bouton « Ouvrir l'appli » restent noirs.
+- Les 5 pages appellent `site.css?v=67` et `site.js?v=67`.
